@@ -1,4 +1,12 @@
-const API_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://stockpile-backend.onrender.com/api';
+const RAW_API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_BACKEND_URL ||
+  'https://stockpile-backend.onrender.com/api';
+
+// All backend routes live under /api. Normalize the configured base URL so a
+// value like "https://my-backend.onrender.com" (missing the /api suffix) still
+// reaches the API instead of 404ing at the site root.
+const API_URL = `${RAW_API_URL.trim().replace(/\/+$/, '').replace(/\/api$/, '')}/api`;
 
 /**
  * A central wrapper around fetch that automatically includes the JWT token
