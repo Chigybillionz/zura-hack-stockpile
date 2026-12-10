@@ -63,6 +63,19 @@ zura-hack-stockpile/
 
 ## 🚀 Local Development Setup
 
+### Quick Start (from the repository root)
+
+Stockpile is a monorepo with separate `backend/` and `frontend/` packages. The root `package.json` gives you convenience scripts so you can run everything from the top level:
+
+```bash
+npm run setup          # install root, backend and frontend dependencies
+npm run dev            # run backend + frontend together
+```
+
+You still need to create the `.env` files described below before the backend will connect to MongoDB and Gemini. To run a single side only: `npm run dev:backend` or `npm run dev:frontend`.
+
+> ⚠️ Do not run `npm install` / `npm run dev` inside `dechack/` without the root `package.json` — it has no scripts of its own, and npm may resolve a `package.json` in a parent folder instead.
+
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/Chigybillionz/zura-hack-stockpile.git
