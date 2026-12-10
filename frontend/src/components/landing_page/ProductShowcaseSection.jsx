@@ -7,7 +7,8 @@
  * animations run once and rest.
  */
 
-import { Mic, Lock, Wallet } from 'lucide-react';
+import { useEffect } from 'react';
+import { Wallet } from 'lucide-react';
 import useInView from './useInView';
 import { AnimatedCounter } from './motionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -20,45 +21,200 @@ const staged = (visible, delay, extraTransform = 'translateY(18px)') => ({
   transition: visible ? `opacity 650ms ${MP_EASE} ${delay}ms, transform 650ms ${MP_EASE} ${delay}ms` : 'none',
 });
 
+const ICON_PROPS = {
+  width: 28,
+  height: 28,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+};
+
+const SVG_PROPS = { ...ICON_PROPS, width: 35, height: 28, viewBox: '0 0 30 24' };
+
+function VoiceIcon() {
+  return (
+    <svg {...SVG_PROPS}>
+      <rect x="9" y="2" width="6" height="13" rx="3" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <path d="M12 19v3" />
+      <line className="showcase-voice-bar" x1="22" y1="10.5" x2="22" y2="14.5" />
+      <line className="showcase-voice-bar" x1="25" y1="7.5" x2="25" y2="17.5" />
+      <line className="showcase-voice-bar" x1="28" y1="9.5" x2="28" y2="15.5" />
+    </svg>
+  );
+}
+
+function AnalyticsIcon() {
+  return (
+    <svg {...ICON_PROPS} strokeWidth={1.8}>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M12 1.9v1.9" />
+      <path d="M12 20.2v1.9" />
+      <path d="M1.9 12h1.9" />
+      <path d="M20.2 12h1.9" />
+      <path className="showcase-analytics-check" d="M7.9 12.3l3 3 5.2-6.3" />
+    </svg>
+  );
+}
+
+function SecurityIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path className="showcase-lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+function DebtIcon() {
+  return (
+    <svg {...ICON_PROPS} className="showcase-wallet">
+      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+    </svg>
+  );
+}
+
+const FEATURES = [
+  {
+    Icon: VoiceIcon,
+    cardClass: 'showcase-card--voice',
+    title: 'Voice-First Input',
+    description:
+      'Just say "I sold 5 bags of rice for 100k" — no typing, no forms. Our AI understands natural language.',
+    color: 'bg-green-100 text-green-600',
+    highlight: 'Supports Nigerian English, Pidgin, and market lingo',
+  },
+  {
+    Icon: AnalyticsIcon,
+    cardClass: 'showcase-card--analytics',
+    title: 'Real-time Analytics',
+    description:
+      'See your profit, expenses, and trends instantly. Daily, weekly, monthly — your data, your pace.',
+    color: 'bg-blue-100 text-blue-600',
+    highlight: '7-day trend visualization',
+  },
+  {
+    Icon: SecurityIcon,
+    cardClass: 'showcase-card--security',
+    title: 'Bank-Grade Security',
+    description:
+      '256-bit encryption protects your data. Offline-first design means you can record even without internet.',
+    color: 'bg-red-100 text-red-500',
+    highlight: 'Works offline, syncs when connected',
+  },
+  {
+    Icon: DebtIcon,
+    cardClass: 'showcase-card--debt',
+    title: 'Smart Debt Management',
+    description:
+      'Track who owes you and who you owe. Generate polite WhatsApp reminders automatically.',
+    color: 'bg-purple-100 text-purple-600',
+    highlight: 'WhatsApp reminder integration',
+  },
+];
+
+function FeatureCard({ feature, index }) {
+  const [cardRef, cardInView] = useInView({ threshold: 0.15 });
+  const { Icon } = feature;
+
+  return (
+    <div
+      ref={cardRef}
+      data-visible={cardInView ? 'true' : 'false'}
+      style={{ '--i': index }}
+      className={`showcase-card group rounded-3xl border border-gray-100 bg-[#F9FAFB] p-6 md:p-8 ${feature.cardClass}`}
+    >
+      {/* Icon */}
+      <div
+        className={`mb-6 flex h-14 w-14 items-center justify-center rounded-2xl ${feature.color} transition-transform duration-300 group-hover:rotate-3 group-hover:scale-110`}
+      >
+        <Icon />
+      </div>
+
+      {/* Content */}
+      <div className="flex-1">
+        <h3 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">
+          {feature.title}
+        </h3>
+        <p className="font-medium leading-relaxed text-gray-600">
+          {feature.description}
+        </p>
+
+        {/* Highlight */}
+        <div className="showcase-check mt-4 flex items-start gap-2">
+          <svg
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#064E3B]"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clipRule="evenodd"
+            />
+          </svg>
+          <span className="text-sm font-semibold text-green-700">
+            {feature.highlight}
+          </span>
+        </div>
+      </div>
+
+      {/* Decorative element */}
+      <div
+        className={`mt-6 h-1 w-full rounded-full ${feature.color} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 export default function ProductShowcaseSection() {
   const [sectionRef, sectionInView] = useInView({ threshold: 0.15 });
+  const [zoneRef, sectionOnScreen] = useInView({ threshold: 0, once: false });
   const { t } = useLanguage();
 
-  const features = [
-    {
-      icon: Mic,
-      title: 'Voice-First Input',
-      description:
-        'Just say "I sold 5 bags of rice for 100k" — no typing, no forms. Our AI understands natural language.',
-      color: 'bg-green-100 text-green-600',
-      highlight: 'Supports Nigerian English, Pidgin, and market lingo',
-    },
-    {
-      img: '/icons/realtime.png',
-      title: 'Real-time Analytics',
-      description:
-        'See your profit, expenses, and trends instantly. Daily, weekly, monthly — your data, your pace.',
-      color: 'bg-blue-100 text-blue-600',
-      imgClass: 'h-1/2 w-1/2 object-contain',
-      highlight: '7-day trend visualization',
-    },
-    {
-      icon: Lock,
-      title: 'Bank-Grade Security',
-      description:
-        '256-bit encryption protects your data. Offline-first design means you can record even without internet.',
-      color: 'bg-red-100 text-red-500',
-      highlight: 'Works offline, syncs when connected',
-    },
-    {
-      icon: Wallet,
-      title: 'Smart Debt Management',
-      description:
-        'Track who owes you and who you owe. Generate polite WhatsApp reminders automatically.',
-      color: 'bg-purple-100 text-purple-600',
-      highlight: 'WhatsApp reminder integration',
-    },
-  ];
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !sectionOnScreen) return undefined;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = window.matchMedia('(min-width: 768px)');
+    if (reduced.matches || !desktop.matches) return undefined;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const rect = section.getBoundingClientRect();
+      const viewport = window.innerHeight || 1;
+      const progress = Math.min(
+        Math.max((viewport - rect.top) / (viewport + rect.height), 0),
+        1
+      );
+      section.style.setProperty('--parallax', `${((0.5 - progress) * 24).toFixed(2)}px`);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      section.style.removeProperty('--parallax');
+    };
+  }, [sectionOnScreen, sectionRef]);
 
   return (
     <section
@@ -66,7 +222,7 @@ export default function ProductShowcaseSection() {
       data-reveal="fade-up"
       className="bg-white py-20 md:py-28 border-t border-gray-200/60"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+      <div ref={zoneRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Section header */}
         <div className="mx-auto mb-16 max-w-3xl text-center md:mb-20">
           {/* Eyebrow credential chip. "Built" icon by Icons8 (see footer attribution). */}
@@ -111,64 +267,18 @@ export default function ProductShowcaseSection() {
 
         {/* Feature Cards Grid */}
         <div className="mb-16 grid gap-6 md:grid-cols-2 lg:gap-8">
-          {features.map((feature, index) => (
+          {[0, 1].map((column) => (
             <div
-              key={feature.title}
-              className="group rounded-3xl border border-gray-100 bg-[#F9FAFB] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-gray-200/50 md:p-8"
-              style={staged(sectionInView, index * 110)}
+              key={column}
+              className={`flex flex-col gap-6 lg:gap-8 ${column === 1 ? 'showcase-column--right' : ''}`}
             >
-              {/* Icon */}
-              <div
-                className={`mb-6 flex h-14 w-14 items-center justify-center rounded-2xl ${feature.color} transition-transform duration-300 group-hover:rotate-3 group-hover:scale-110`}
-              >
-                {feature.img ? (
-                  <img
-                    src={feature.img}
-                    alt=""
-                    aria-hidden="true"
-                    width="28"
-                    height="28"
-                    className={feature.imgClass}
-                  />
-                ) : (
-                  <feature.icon size={28} />
-                )}
-              </div>
-
-              {/* Content */}
-              <div className="flex-1">
-                <h3 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">
-                  {feature.title}
-                </h3>
-                <p className="font-medium leading-relaxed text-gray-600">
-                  {feature.description}
-                </p>
-
-                {/* Highlight */}
-                <div className="mt-4 flex items-start gap-2">
-                  <svg
-                    className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#064E3B]"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span className="text-sm font-semibold text-green-700">
-                    {feature.highlight}
-                  </span>
-                </div>
-              </div>
-
-              {/* Decorative element */}
-              <div
-                className={`mt-6 h-1 w-full rounded-full ${feature.color} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
-                aria-hidden="true"
-              />
+              {FEATURES.slice(column * 2, column * 2 + 2).map((feature, row) => (
+                <FeatureCard
+                  key={feature.title}
+                  feature={feature}
+                  index={column * 2 + row}
+                />
+              ))}
             </div>
           ))}
         </div>

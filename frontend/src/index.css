@@ -130,3 +130,148 @@ button {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ────────────────────────────────────────────────────────────────
+   Showcase feature cards
+   - Entrance: transform/opacity transition, 90ms stagger from --i
+   - Hover lift uses the `translate` property so it never fights the
+     entrance `transform`
+   - Icon detail animations start once the card's own observer fires
+   ──────────────────────────────────────────────────────────────── */
+
+.showcase-card {
+  --reveal-delay: calc(var(--i, 0) * 90ms);
+  --icon-start: 760ms;
+  --icon-ms: 620ms;
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+  translate: 0 0;
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay),
+    translate 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+.showcase-card[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.showcase-card--voice { --icon-ms: 560ms; }
+.showcase-card--analytics { --icon-ms: 620ms; }
+.showcase-card--security { --icon-ms: 340ms; }
+.showcase-card--debt { --icon-ms: 520ms; }
+
+@media (hover: hover) {
+  .showcase-card:hover {
+    translate: 0 -4px;
+    border-color: #e5e7eb;
+  }
+}
+
+.showcase-check {
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--icon-start, 760ms) + var(--icon-ms, 620ms) + 200ms);
+}
+
+.showcase-card[data-visible="true"] .showcase-check {
+  opacity: 1;
+}
+
+.showcase-voice-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.15);
+}
+
+.showcase-card[data-visible="true"] .showcase-voice-bar {
+  animation: showcase-bar-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + var(--icon-start)) forwards;
+}
+
+.showcase-card[data-visible="true"] .showcase-voice-bar:nth-of-type(2) {
+  animation-delay: calc(var(--reveal-delay) + var(--icon-start) + 90ms);
+}
+
+.showcase-card[data-visible="true"] .showcase-voice-bar:nth-of-type(3) {
+  animation-delay: calc(var(--reveal-delay) + var(--icon-start) + 180ms);
+}
+
+.showcase-analytics-check {
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+}
+
+.showcase-card[data-visible="true"] .showcase-analytics-check {
+  animation: showcase-check-draw 620ms ease-out calc(var(--reveal-delay) + var(--icon-start)) forwards;
+}
+
+.showcase-lock-shackle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: translateY(-6px);
+}
+
+.showcase-card[data-visible="true"] .showcase-lock-shackle {
+  animation: showcase-shackle-close 340ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + var(--icon-start)) forwards;
+}
+
+.showcase-wallet {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-6deg);
+}
+
+.showcase-card[data-visible="true"] .showcase-wallet {
+  animation: showcase-wallet-settle 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + var(--icon-start)) forwards;
+}
+
+.showcase-column--right {
+  transform: translate3d(0, var(--parallax, 0px), 0);
+}
+
+@keyframes showcase-bar-rise {
+  from { transform: scaleY(0.15); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes showcase-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes showcase-shackle-close {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes showcase-wallet-settle {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(0deg); }
+}
+
+@media (max-width: 767px) {
+  .showcase-column--right {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-card,
+  .showcase-check,
+  .showcase-voice-bar,
+  .showcase-analytics-check,
+  .showcase-lock-shackle,
+  .showcase-wallet {
+    opacity: 1;
+    transform: none;
+    translate: none;
+    transition: none;
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+
+  .showcase-column--right {
+    transform: none;
+  }
+}
