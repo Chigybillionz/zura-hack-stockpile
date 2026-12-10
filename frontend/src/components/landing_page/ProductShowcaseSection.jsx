@@ -68,12 +68,27 @@ export default function ProductShowcaseSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Section header */}
         <div className="mx-auto mb-16 max-w-3xl text-center md:mb-20">
-          <div
-            data-reveal="data-entrance"
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800 shadow-sm"
-          >
-            <Mic size={13} className="text-emerald-600" />
-            <span>Built for African Market Commerce</span>
+          {/* Eyebrow credential chip. "Built" icon by Icons8 (see footer attribution). */}
+          <div className="mb-6 flex justify-center">
+            <div
+              data-reveal="data-entrance"
+              className="group inline-flex items-center gap-3 rounded-full border border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/80 py-1.5 pl-1.5 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_30px_-14px_rgba(6,78,59,0.45)] ring-1 ring-white/50"
+            >
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-emerald-900/10">
+                <img
+                  src="/icons/built.png"
+                  alt=""
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  className="h-5 w-5 object-contain transition-transform duration-300 group-hover:scale-110"
+                />
+              </span>
+              <span className="h-4 w-px bg-emerald-900/15" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-emerald-900">
+                Built for African Market Commerce
+              </span>
+            </div>
           </div>
           <h2
             data-reveal="data-entrance"

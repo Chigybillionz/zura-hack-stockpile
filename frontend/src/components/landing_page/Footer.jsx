@@ -212,9 +212,30 @@ export default function Footer({ onNavigate }) {
 
         {/* Bottom Bar: Copyright, System Status, Social Icons */}
         <div className="border-t border-gray-200/80 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-          <p className="font-medium text-center md:text-left">
-            {getCopy('landing_footer_rights', '© 2026 Stockpile Technologies Ltd. All rights reserved.')}
-          </p>
+          <div className="text-center md:text-left">
+            <p className="font-medium">
+              {getCopy('landing_footer_rights', '© 2026 Stockpile Technologies Ltd. All rights reserved.')}
+            </p>
+            <p className="mt-1 text-[11px] text-gray-400">
+              <a
+                href="https://icons8.com/icon/GCWDNsWzIamt/built"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Built
+              </a>{' '}
+              icon by{' '}
+              <a
+                href="https://icons8.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Icons8
+              </a>
+            </p>
+          </div>
 
           <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
