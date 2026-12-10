@@ -142,12 +142,26 @@ export default function VoiceAISection({ onNavigate }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Section header */}
         <div className="mx-auto mb-16 max-w-3xl text-center md:mb-20">
-          <div
-            data-reveal="data-entrance"
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800 shadow-sm"
-          >
-            <Mic size={13} className="text-emerald-600" />
-            <span>Voice-First Ledger Protocol</span>
+          <div className="mb-5 flex justify-center">
+            <div
+              data-reveal="data-entrance"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-900/10 bg-white/80 py-1 pl-1 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_30px_-16px_rgba(6,78,59,0.45)] ring-1 ring-white/60"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-[10px] bg-emerald-50 shadow-sm ring-1 ring-emerald-900/10">
+                <img
+                  src="/icons/voice.png"
+                  alt=""
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  className="h-4 w-4 object-contain transition-transform duration-300 group-hover:scale-110"
+                />
+              </span>
+              <span className="h-3.5 w-px bg-emerald-900/15" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-emerald-900">
+                Voice-First Ledger Protocol
+              </span>
+            </div>
           </div>
           <h2
             data-reveal="data-entrance"

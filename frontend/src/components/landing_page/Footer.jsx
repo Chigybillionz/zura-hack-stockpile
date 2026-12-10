@@ -225,7 +225,7 @@ export default function Footer({ onNavigate }) {
               >
                 Built
               </a>
-              {' '}and{' '}
+              {', '}
               <a
                 href="https://icons8.com/icon/5394/realtime"
                 target="_blank"
@@ -233,6 +233,15 @@ export default function Footer({ onNavigate }) {
                 className="hover:text-emerald-700 transition-colors"
               >
                 Realtime
+              </a>
+              {' '}and{' '}
+              <a
+                href="https://icons8.com/icon/2672/voice"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Voice
               </a>{' '}
               icons by{' '}
               <a
