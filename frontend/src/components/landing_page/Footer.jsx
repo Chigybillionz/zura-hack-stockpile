@@ -224,8 +224,17 @@ export default function Footer({ onNavigate }) {
                 className="hover:text-emerald-700 transition-colors"
               >
                 Built
+              </a>
+              {' '}and{' '}
+              <a
+                href="https://icons8.com/icon/5394/realtime"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Realtime
               </a>{' '}
-              icon by{' '}
+              icons by{' '}
               <a
                 href="https://icons8.com"
                 target="_blank"

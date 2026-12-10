@@ -7,7 +7,7 @@
  * animations run once and rest.
  */
 
-import { Mic, BarChart2, Lock, Wallet } from 'lucide-react';
+import { Mic, Lock, Wallet } from 'lucide-react';
 import useInView from './useInView';
 import { AnimatedCounter } from './motionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -34,11 +34,12 @@ export default function ProductShowcaseSection() {
       highlight: 'Supports Nigerian English, Pidgin, and market lingo',
     },
     {
-      icon: BarChart2,
+      img: '/icons/realtime.png',
       title: 'Real-time Analytics',
       description:
         'See your profit, expenses, and trends instantly. Daily, weekly, monthly — your data, your pace.',
       color: 'bg-blue-100 text-blue-600',
+      imgClass: 'h-1/2 w-1/2 object-contain',
       highlight: '7-day trend visualization',
     },
     {
@@ -120,7 +121,18 @@ export default function ProductShowcaseSection() {
               <div
                 className={`mb-6 flex h-14 w-14 items-center justify-center rounded-2xl ${feature.color} transition-transform duration-300 group-hover:rotate-3 group-hover:scale-110`}
               >
-                <feature.icon size={28} />
+                {feature.img ? (
+                  <img
+                    src={feature.img}
+                    alt=""
+                    aria-hidden="true"
+                    width="28"
+                    height="28"
+                    className={feature.imgClass}
+                  />
+                ) : (
+                  <feature.icon size={28} />
+                )}
               </div>
 
               {/* Content */}
