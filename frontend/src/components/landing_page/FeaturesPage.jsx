@@ -1,4 +1,4 @@
-import { Mic, BarChart2, Lock, Wallet } from 'lucide-react';
+import { Mic, Lock, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import MarketingNavbar from './MarketingNavbar';
 
@@ -56,7 +56,14 @@ export default function FeaturesPage({ onNavigate }) {
           {/* Card 2 */}
           <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
             <div className="w-12 h-12 rounded-full bg-blue-50 text-[#064E3B] flex items-center justify-center mb-6">
-              <BarChart2 size={22} />
+              <img
+                src="/icons/realtime-emerald.png"
+                alt=""
+                aria-hidden="true"
+                width="24"
+                height="24"
+                className="h-6 w-6 object-contain"
+              />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Real-time Insights</h3>
             <p className="text-gray-600 text-sm leading-relaxed font-medium">

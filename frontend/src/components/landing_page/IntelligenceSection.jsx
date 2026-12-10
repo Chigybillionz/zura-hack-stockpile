@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp, TrendingDown, Sparkles, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
+import { TrendingUp, TrendingDown, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
 import useInView from './useInView';
 import { AnimatedCounter } from './motionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -93,7 +93,14 @@ export default function IntelligenceSection() {
             data-reveal="data-entrance"
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800 shadow-sm"
           >
-            <Sparkles size={13} className="text-emerald-600" />
+            <img
+              src="/icons/realtime-emerald.png"
+              alt=""
+              aria-hidden="true"
+              width="14"
+              height="14"
+              className="h-3.5 w-3.5 object-contain"
+            />
             <span>Real-time Merchant Intelligence</span>
           </div>
 
