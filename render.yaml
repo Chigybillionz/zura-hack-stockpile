@@ -20,3 +20,16 @@ services:
         sync: false
       - key: ELEVENLABS_API_KEY
         sync: false
+      # Premade voice; the code default (Rachel) is a library voice and
+      # returns 402 on free ElevenLabs plans.
+      - key: ELEVENLABS_VOICE_ID
+        value: EXAVITQu4vr4xnSDxMaL
+      # Optional: reset-code email. Without these, codes are only logged.
+      # - key: SMTP_SERVICE
+      #   value: gmail
+      # - key: SMTP_USER
+      #   sync: false
+      # - key: SMTP_PASS
+      #   sync: false
+      # - key: SMTP_FROM
+      #   value: "Stockpile <your-sender@gmail.com>"

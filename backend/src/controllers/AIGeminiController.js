@@ -129,13 +129,13 @@ If the transaction is a credit sale (e.g. "I gave Ibrahim 2 cartons of Indomie o
 }
 
 Rules:
-- transcript: Mandatory. Provide the exact or closest phonetic words spoken in English, Pidgin, Efik/Ibibio, Yoruba, Hausa, or Igbo.
+- transcript: Mandatory. When a transcript is provided above, copy it EXACTLY word for word — do not correct, translate, paraphrase, or add/remove words. Otherwise provide the exact or closest phonetic words spoken in English, Pidgin, Efik/Ibibio, Yoruba, Hausa, or Igbo.
 - type: Must be "Income", "Expense", "CREDIT", or "UNKNOWN_AMOUNT".
   - Use "Income" for sales, goods sold, money received, revenue.
   - Use "Expense" for purchases, supplies, transport, fuel, bills.
   - Use "CREDIT" if a customer owes money, bought on credit, or will pay later.
   - Use "UNKNOWN_AMOUNT" if no monetary amount or trade price was spoken.
-- amount: IMPORTANT: Return a strict integer number (e.g. 5000, 10000). Convert spoken words ("five thousand", "ten thousand", "two million", "tọsin duọp", "tọsin ition", "dubu biyar", "egberun marun", "puku ise"), abbreviations ("5k", "10k", "20k"), and currency mentions ("₦5000", "5000 naira") into numbers. If no amount was mentioned, set amount to 0 and type to "UNKNOWN_AMOUNT".
+- amount: IMPORTANT: Return a strict integer number (e.g. 5000, 10000). The amount MUST be the number actually spoken in the transcript — never invent, round, or change a number. Convert spoken words ("five thousand", "ten thousand", "two million", "tọsin duọp", "tọsin ition", "dubu biyar", "egberun marun", "puku ise"), abbreviations ("5k", "10k", "20k"), and currency mentions ("₦5000", "5000 naira") into numbers. If no amount was mentioned, set amount to 0 and type to "UNKNOWN_AMOUNT".
 - description: Brief summary of what was bought/sold/owed.
 - category: One of ["Dry Goods", "Grains", "Produce", "Textiles", "Electronics", "Transport", "Utilities", "Other"].
 - creditDetails: ONLY include this if type is "CREDIT". Include customerName and dueDate (in YYYY-MM-DD if mentioned, otherwise null).
@@ -293,8 +293,6 @@ const transcribeAndAnalyze = async (req, res) => {
       return res.status(200).json({ ...data, cached: false });
     }
 
-    const prompt = buildAnalysisPrompt();
-
     const analysisPromise = (async () => {
       // Speech-to-Text: ElevenLabs Scribe is primary; if it is missing or
       // fails, fall through to Gemini's multimodal audio understanding.
@@ -325,6 +323,12 @@ const transcribeAndAnalyze = async (req, res) => {
         };
       }
 
+      // Build the prompt AFTER transcription so the real transcript can be
+      // embedded in it. Previously this was built before STT and sent with
+      // no transcript and no audio, so Gemini invented the wording and the
+      // amount instead of extracting them.
+      const prompt = buildAnalysisPrompt(sttTranscript || null);
+
       const response = await generateWithQuotaHandling(
         sttTranscript !== null ? [{ text: prompt }] : [
           { inlineData: { data: audioBase64, mimeType } },
@@ -336,9 +340,10 @@ const transcribeAndAnalyze = async (req, res) => {
       if (!jsonMatch) throw new Error("No JSON found in AI response");
       const parsed = JSON.parse(jsonMatch[0]);
 
-      // Normalize data fields
+      // Normalize data fields. When STT produced the transcript, show the
+      // merchant those exact words — never Gemini's rewritten version.
       const result = {
-        transcript: (parsed.transcript || sttTranscript || "").trim(),
+        transcript: sttTranscript !== null ? sttTranscript : (parsed.transcript || "").trim(),
         type: parsed.type || "Income",
         amount: typeof parsed.amount === "number" ? parsed.amount : (parseInt(parsed.amount, 10) || 0),
         description: parsed.description || "Voice trade entry",
@@ -348,10 +353,16 @@ const transcribeAndAnalyze = async (req, res) => {
         sttProvider: sttTranscript !== null ? "elevenlabs" : "gemini",
       };
 
-      // Fallback deterministic amount extraction if amount was not extracted or is 0
-      if ((result.amount === 0 || result.type === "UNKNOWN_AMOUNT") && result.transcript) {
+      // Reconcile the amount against the transcript the merchant will see.
+      // The deterministic extractor is the source of truth when it finds a
+      // number in those words; a mismatched model amount is a hallucination
+      // (e.g. transcript says "five thousand" but amount came back 50000).
+      if (result.transcript) {
         const extracted = extractAmountFromTranscript(result.transcript);
-        if (extracted && extracted.amount > 0) {
+        if (extracted && extracted.amount > 0 && extracted.amount !== result.amount) {
+          console.warn(
+            `[ai] amount mismatch: model=${result.amount} extractor=${extracted.amount} ("${extracted.raw}") transcript="${result.transcript.slice(0, 120)}" — using extractor amount`
+          );
           result.amount = extracted.amount;
           result.detectedAmountRaw = extracted.raw;
           if (result.type === "UNKNOWN_AMOUNT") {
