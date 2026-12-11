@@ -373,8 +373,8 @@ export default function PaymentModal({
     const text = `--- STOCKPILE PAYMENT RECEIPT ---
 Ref: ${receiptData.reference}
 Amount: ₦${receiptData.amount.toLocaleString()}
-Beneficiary: ${receiptData.recipient}
-Bank: ${receiptData.bank} (${receiptData.accountNumber})
+Sent To: ${receiptData.recipient}
+Sent To ID: ${receiptData.accountNumber}
 Purpose: ${receiptData.category}
 Date: ${receiptData.timestamp}
 Status: COMPLETED / VERIFIED`;
@@ -446,7 +446,7 @@ Status: COMPLETED / VERIFIED`;
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: isDesktop ? 18 : 16, fontWeight: 800, letterSpacing: "-0.2px" }}>
-                {step === 1 && "Make Payment / Transfer"}
+                {step === 1 && "Pay / Transfer to a Stockpile Trader"}
                 {step === 2 &&
                   (pinMode === "create"
                     ? "Set Up Trade PIN (Step 1 of 2)"
@@ -455,8 +455,8 @@ Status: COMPLETED / VERIFIED`;
                     : "Authorize Payment")}
                 {step === 3 && "Payment Receipt"}
               </h3>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "#a7f3d0", fontWeight: 500 }}>
-                {step === 1 && "Send shop cash directly to another Stockpile trader"}
+              <p style={{ margin: "2px 0 0", fontSize: 12, color: "#a7f3d0", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {step === 1 && "Send shop cash to another Stockpile trader"}
                 {step === 2 &&
                   (pinMode === "create"
                     ? "Create your 4-digit security PIN for shop transactions"
@@ -506,7 +506,7 @@ Status: COMPLETED / VERIFIED`;
                 {/* Recipient */}
                 <div>
                   <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                    Stockpile Trader To Send To
+                    Stockpile Merchant or Trader to Send To
                   </label>
                   {isSearchingMerchant && (
                     <span style={{ fontSize: 11, color: "#10b981", fontWeight: 600 }}>Searching...</span>
@@ -865,7 +865,7 @@ Status: COMPLETED / VERIFIED`;
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "#64748b" }}>To Beneficiary:</span>
+                    <span style={{ color: "#64748b" }}>To:</span>
                     <strong style={{ color: "#0f172a", textAlign: "right" }}>
                       {recipientName || recipientQuery.trim()}
                     </strong>
@@ -1229,15 +1229,13 @@ Status: COMPLETED / VERIFIED`;
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "#64748b" }}>Beneficiary:</span>
+                  <span style={{ color: "#64748b" }}>Sent To:</span>
                   <span style={{ fontWeight: 700, color: "#0f172a" }}>{receiptData.recipient}</span>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "#64748b" }}>Destination:</span>
-                  <span style={{ fontWeight: 600, color: "#0f172a" }}>
-                    {receiptData.bank} ({receiptData.accountNumber})
-                  </span>
+                  <span style={{ color: "#64748b" }}>Sent To ID:</span>
+                  <span style={{ fontWeight: 600, color: "#0f172a" }}>{receiptData.accountNumber}</span>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between" }}>

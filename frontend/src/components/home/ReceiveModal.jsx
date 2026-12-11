@@ -44,7 +44,7 @@ export default function ReceiveModal({
 🏷️ Stockpile Trader Tag: ${storeTag}
 📧 Email: ${email || "Not set"}
 
-You can pay me or send credit repayments directly on Stockpile! Just enter my tag ${storeTag} or email in the 'Pay / Transfer' modal.`;
+You can pay me or send credit repayments directly on Stockpile! Just enter my tag ${storeTag} or email in the 'Pay / Transfer to another Stockpile trader' modal.`;
     navigator.clipboard.writeText(text);
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2200);
@@ -53,7 +53,7 @@ You can pay me or send credit repayments directly on Stockpile! Just enter my ta
   const handleShareWhatsApp = () => {
     const message = encodeURIComponent(
       `🏪 *Pay or Repay ${businessName || "My Shop"} on Stockpile*\n\n` +
-        `You can transfer funds or credit repayments directly to my shop cash ledger using my Stockpile Tag:\n\n` +
+        `You can pay me or send credit repayments directly on Stockpile using my Stockpile Trader Tag:\n\n` +
         `🏷️ *Tag:* ${storeTag}\n` +
         `📧 *Email:* ${email || "Registered Merchant"}\n\n` +
         `Simply open Stockpile, tap *Pay / Transfer*, choose *Stockpile Trader Tag*, and enter *${storeTag}* to send payment instantly!`
@@ -260,7 +260,7 @@ You can pay me or send credit repayments directly on Stockpile! Just enter my ta
               <Sparkles size={14} color="#059669" />
               How Other Merchants Pay You:
             </div>
-            Other merchants simply go to <strong>Pay / Transfer</strong>, select <strong>Stockpile Trader Tag</strong>, and enter your tag <strong>{storeTag}</strong> or your email. Funds will instantly reflect in your live shop cash!
+            Other merchants simply open <strong>Pay / Transfer</strong>, choose <strong>Stockpile Trader Tag</strong>, and enter your tag <strong>{storeTag}</strong> or your email. The payment reflects instantly in your live shop cash!
           </div>
 
           {/* Action Buttons */}
