@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   X,
   Send,
-  Building2,
   Phone,
   ArrowRight,
   ShieldCheck,
@@ -10,40 +9,20 @@ import {
   Copy,
   Check,
   AlertCircle,
-  Lock,
   Receipt,
-  Sparkles,
   KeyRound,
   ArrowLeft,
-  Wallet,
   Clock3,
   Trash2,
 } from "lucide-react";
 import useIsDesktop from "../../hooks/useIsDesktop";
 import {
-  createTransaction,
   deleteTransaction,
   lookupMerchant,
   transferToMerchant,
 } from "../../services/transactionService";
 import TransactionWindowNotice from "../transactions/TransactionWindowNotice";
-import { setupPin, verifyPin, checkHasPin } from "../../services/authService";
-
-const POPULAR_BANKS = [
-  "Access Bank",
-  "GTBank",
-  "Zenith Bank",
-  "OPay",
-  "PalmPay",
-  "Moniepoint",
-  "Kuda Bank",
-  "UBA",
-  "First Bank",
-  "Fidelity Bank",
-  "Stanbic IBTC",
-  "Sterling Bank",
-  "Wema Bank / ALAT",
-];
+import { checkHasPin, setupPin, verifyPin } from "../../services/authService";
 
 const CATEGORIES = [
   { id: "INVENTORY_RESTOCK", label: "Supplier Purchase / Goods", type: "Expense" },
@@ -58,23 +37,16 @@ export default function PaymentModal({
   isOpen,
   onClose,
   currentBalance = 0,
-  businessName = "My Shop",
-  email,
-  onNavigate,
   onPaymentSuccess,
 }) {
   const isDesktop = useIsDesktop(768);
-  const userEmail = email || localStorage.getItem("email") || "";
 
   // Step 1: Details, Step 2: PIN Authorization / Setup, Step 3: Receipt
   const [step, setStep] = useState(1);
-  const [recipientType, setRecipientType] = useState("bank"); // 'bank' or 'phone'
 
   // Form Fields
-  const [bankName, setBankName] = useState(POPULAR_BANKS[0]);
-  const [accountNumber, setAccountNumber] = useState("");
+  const [recipientQuery, setRecipientQuery] = useState("");
   const [recipientName, setRecipientName] = useState("");
-  const [phoneOrTag, setPhoneOrTag] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0].id);
   const [narration, setNarration] = useState("");
@@ -108,9 +80,8 @@ export default function PaymentModal({
   useEffect(() => {
     if (isOpen) {
       setStep(1);
-      setAccountNumber("");
+      setRecipientQuery("");
       setRecipientName("");
-      setPhoneOrTag("");
       setAmount("");
       setNarration("");
       setPin("");
@@ -130,6 +101,7 @@ export default function PaymentModal({
       setHasUserPin(localHasPin);
       setPinMode(localHasPin ? "verify" : "create");
 
+      const userEmail = localStorage.getItem("email") || "";
       if (userEmail) {
         checkHasPin(userEmail)
           .then((res) => {
@@ -144,73 +116,50 @@ export default function PaymentModal({
           });
       }
     }
-  }, [isOpen, userEmail]);
+  }, [isOpen]);
 
-  // Recipient resolution: Bank account or Real Stockpile Merchant lookup
+  // Recipient resolution: Real Stockpile Merchant lookup
   useEffect(() => {
-    if (recipientType === "bank") {
-      setResolvedMerchant(null);
-      setMerchantSearchResults([]);
-      if (accountNumber.length === 10) {
-        const sampleNames = [
-          "Alhaji Musa Agro Supplies",
-          "Chidinma Provisions Ltd",
-          "Emeka Electricals & Hardware",
-          "Bisi Fabrics & Textiles",
-          "Mallam Garba Wholesale",
-          "Mama Tunde General Goods",
-          "Ibrahim Grain Merchants",
-          "Grace & Sons Ventures",
-        ];
-        const lastDigit = parseInt(accountNumber.slice(-1), 10) || 0;
-        setRecipientName(sampleNames[lastDigit % sampleNames.length]);
-      } else {
-        setRecipientName("");
-      }
-    } else {
-      // Stockpile Merchant Lookup
-      const query = phoneOrTag.trim().replace(/^@/, "");
-      if (query.length >= 2) {
-        setIsSearchingMerchant(true);
-        const timer = setTimeout(async () => {
-          try {
-            const results = await lookupMerchant(query);
-            if (Array.isArray(results) && results.length > 0) {
-              setMerchantSearchResults(results);
-              const exact =
-                results.find(
-                  (m) =>
-                    m.email?.toLowerCase() === query.toLowerCase() ||
-                    m.businessName?.toLowerCase() === query.toLowerCase() ||
-                    m.traderTag?.toLowerCase() === query.toLowerCase()
-                ) || results[0];
-              setResolvedMerchant(exact);
-              setRecipientName(
-                `${exact.businessName || exact.email}${exact.location ? ` (${exact.location})` : ""}`
-              );
+    if (recipientQuery.trim().length >= 2) {
+      setIsSearchingMerchant(true);
+      const timer = setTimeout(async () => {
+        try {
+          const results = await lookupMerchant(recipientQuery.trim());
+          if (Array.isArray(results) && results.length > 0) {
+            setMerchantSearchResults(results);
+            const exact =
+              results.find(
+                (m) =>
+                  m.email?.toLowerCase() === recipientQuery.trim().toLowerCase() ||
+                  m.businessName?.toLowerCase() === recipientQuery.trim().toLowerCase() ||
+                  m.traderTag?.toLowerCase() === recipientQuery.trim().toLowerCase()
+              ) || results[0];
+            setResolvedMerchant(exact);
+            setRecipientName(
+              `${exact.businessName || exact.email}${exact.location ? ` (${exact.location})` : ""}`
+            );
+          } else {
+            setMerchantSearchResults([]);
+            setResolvedMerchant(null);
+            if (recipientQuery.trim().length >= 6) {
+              setRecipientName(`Stockpile Trader (${recipientQuery.trim()})`);
             } else {
-              setMerchantSearchResults([]);
-              setResolvedMerchant(null);
-              if (query.length >= 6) {
-                setRecipientName(`Stockpile Trader (${query})`);
-              } else {
-                setRecipientName("");
-              }
+              setRecipientName("");
             }
-          } catch (err) {
-            console.warn("Merchant lookup error:", err);
-          } finally {
-            setIsSearchingMerchant(false);
           }
-        }, 250);
-        return () => clearTimeout(timer);
-      } else {
-        setMerchantSearchResults([]);
-        setResolvedMerchant(null);
-        setRecipientName("");
-      }
+        } catch (err) {
+          console.warn("Merchant lookup error:", err);
+        } finally {
+          setIsSearchingMerchant(false);
+        }
+      }, 250);
+      return () => clearTimeout(timer);
+    } else {
+      setMerchantSearchResults([]);
+      setResolvedMerchant(null);
+      setRecipientName("");
     }
-  }, [accountNumber, phoneOrTag, recipientType]);
+  }, [recipientQuery]);
 
   const numAmount = Number(amount) || 0;
   const isBalanceExceeded = numAmount > currentBalance && currentBalance > 0;
@@ -264,8 +213,7 @@ export default function PaymentModal({
   const handleProceedToPin = (e) => {
     e.preventDefault();
     if (!numAmount || numAmount <= 0) return;
-    if (recipientType === "bank" && accountNumber.length < 10) return;
-    if (recipientType === "phone" && phoneOrTag.length < 6) return;
+    if (!recipientQuery.trim() || recipientQuery.trim().length < 4) return;
 
     setPin("");
     setPinError("");
@@ -299,6 +247,7 @@ export default function PaymentModal({
       setIsSubmitting(true);
       setPinError("");
       try {
+        const userEmail = localStorage.getItem("email") || "";
         if (userEmail) {
           await setupPin(userEmail, pin);
         }
@@ -319,6 +268,7 @@ export default function PaymentModal({
       setIsSubmitting(true);
       setPinError("");
       try {
+        const userEmail = localStorage.getItem("email") || "";
         if (userEmail) {
           await verifyPin(userEmail, pin);
         }
@@ -337,44 +287,27 @@ export default function PaymentModal({
       const effectiveRecipient =
         resolvedMerchant?.businessName ||
         recipientName ||
-        (recipientType === "bank" ? `${bankName} (${accountNumber})` : phoneOrTag);
+        recipientQuery.trim();
       const financialClass =
         category === "INVENTORY_RESTOCK" ? "INVENTORY_RESTOCK" : "OPERATING_EXPENSE";
-      const txDescription = `${effectiveRecipient} - ${selectedCat?.label || "Payment"}${
+      const txDescription = `${effectiveRecipient} - ${selectedCat?.label || "Transfer"}${
         narration ? ` (${narration})` : ""
       }`;
 
       let savedTx = null;
 
       // Direct Stockpile Merchant P2P Transfer (Syncs both accounts in MongoDB)
-      if (recipientType === "phone") {
-        const transferRes = await transferToMerchant({
-          recipientIdentifier: resolvedMerchant?.email || resolvedMerchant?._id || phoneOrTag,
-          amount: numAmount,
-          category: selectedCat?.label || "Credit Repayment",
-          description: narration,
-          pin: pin,
-        });
-        if (!transferRes?.success || !transferRes.transaction) {
-          throw new Error("The merchant transfer could not be completed. Please try again.");
-        }
-        savedTx = transferRes.transaction;
+      const transferRes = await transferToMerchant({
+        recipientIdentifier: resolvedMerchant?.email || resolvedMerchant?._id || recipientQuery.trim(),
+        amount: numAmount,
+        category: selectedCat?.label || "Transfer to Merchant",
+        description: narration,
+        pin: pin,
+      });
+      if (!transferRes?.success || !transferRes.transaction) {
+        throw new Error("The merchant transfer could not be completed. Please try again.");
       }
-
-      // External Bank Account Payout
-      if (recipientType === "bank" && !savedTx) {
-        try {
-          savedTx = await createTransaction({
-            type: "Expense",
-            amount: numAmount,
-            category: selectedCat?.label || "Supplier Payment",
-            description: txDescription,
-            financialClass: financialClass,
-          });
-        } catch (apiErr) {
-          console.warn("Backend API not reachable, saving locally:", apiErr);
-        }
-      }
+      savedTx = transferRes.transaction;
 
       const txRef = `SP-${Date.now().toString().slice(-6)}-${Math.floor(
         1000 + Math.random() * 9000
@@ -384,14 +317,12 @@ export default function PaymentModal({
         reference: txRef,
         amount: numAmount,
         recipient: effectiveRecipient,
-        bank: recipientType === "bank" ? bankName : "Stockpile Direct Wallet",
-        accountNumber: recipientType === "bank" ? accountNumber : (resolvedMerchant?.email || phoneOrTag),
-        category: selectedCat?.label || "Supplier Payment",
+        bank: "Stockpile Direct Wallet",
+        accountNumber: resolvedMerchant?.email || resolvedMerchant?._id || recipientQuery.trim(),
+        category: selectedCat?.label || "Transfer to Merchant",
         financialClass: financialClass,
-        // Only a single-sided ledger entry can be erased; a merchant transfer hits two accounts
-        canErase: recipientType === "bank" && Boolean(savedTx?._id),
+        canErase: Boolean(savedTx?._id),
         createdAt: savedTx?.createdAt || new Date().toISOString(),
-        sender: businessName || "Stockpile Shop",
         timestamp: new Date().toLocaleString("en-US", {
           month: "short",
           day: "numeric",
@@ -407,7 +338,7 @@ export default function PaymentModal({
         onPaymentSuccess({
           amount: numAmount,
           description: txDescription,
-          category: selectedCat?.label || "Supplier Payment",
+          category: selectedCat?.label || "Transfer to Merchant",
           receipt,
         });
       }
@@ -525,7 +456,7 @@ Status: COMPLETED / VERIFIED`;
                 {step === 3 && "Payment Receipt"}
               </h3>
               <p style={{ margin: "2px 0 0", fontSize: 12, color: "#a7f3d0", fontWeight: 500 }}>
-                {step === 1 && "Direct payout to bank account or Stockpile trader"}
+                {step === 1 && "Send shop cash directly to another Stockpile trader"}
                 {step === 2 &&
                   (pinMode === "create"
                     ? "Create your 4-digit security PIN for shop transactions"
@@ -560,482 +491,330 @@ Status: COMPLETED / VERIFIED`;
 
         {/* ── Modal Body ── */}
         <div style={{ padding: isDesktop ? "28px" : "20px", overflowY: "auto" }}>
-          {/* ══════════════════════════════════════════════════════
-              STEP 1: PAYMENT DETAILS
+                        {/* ══════════════════════════════════════════════════════
+              STEP 1: SEND TO STOCKPILE TRADER
           ══════════════════════════════════════════════════════ */}
           {step === 1 && (
             <form onSubmit={handleProceedToPin}>
               <div
                 style={{
-                  display: isDesktop ? "grid" : "flex",
-                  gridTemplateColumns: isDesktop ? "1fr 1fr" : undefined,
-                  flexDirection: isDesktop ? undefined : "column",
-                  gap: isDesktop ? 24 : 16,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 18,
                 }}
               >
-                {/* ── Left Column: Beneficiary & Bank Details ── */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  {/* Recipient Type Tabs */}
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                      Payout Destination
-                    </label>
+                {/* Recipient */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                    Stockpile Trader To Send To
+                  </label>
+                  {isSearchingMerchant && (
+                    <span style={{ fontSize: 11, color: "#10b981", fontWeight: 600 }}>Searching...</span>
+                  )}
+                  <input
+                    type="text"
+                    placeholder="e.g. musa@store.com, @musa, or Alhaji Musa"
+                    value={recipientQuery}
+                    onChange={(e) => setRecipientQuery(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "11px 14px",
+                      borderRadius: 12,
+                      border: resolvedMerchant ? "2px solid #10b981" : "1px solid #cbd5e1",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: "#0f172a",
+                      marginTop: 5,
+                      outline: "none",
+                    }}
+                  />
+
+                  {/* Verified Merchant Profile Badge */}
+                  {resolvedMerchant ? (
                     <div
                       style={{
-                        display: "flex",
-                        background: "#f1f5f9",
+                        marginTop: 8,
+                        padding: "10px 12px",
                         borderRadius: 12,
-                        padding: 3,
-                        marginTop: 6,
-                        gap: 4,
+                        background: "#ecfdf5",
+                        border: "1px solid #a7f3d0",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 3,
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => setRecipientType("bank")}
-                        style={{
-                          flex: 1,
-                          padding: "9px 12px",
-                          borderRadius: 10,
-                          border: "none",
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 6,
-                          background: recipientType === "bank" ? "#ffffff" : "transparent",
-                          color: recipientType === "bank" ? "#064e3b" : "#64748b",
-                          boxShadow: recipientType === "bank" ? "0 2px 4px rgba(0,0,0,0.06)" : "none",
-                        }}
-                      >
-                        <Building2 size={15} />
-                        <span>Commercial Bank</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRecipientType("phone")}
-                        style={{
-                          flex: 1,
-                          padding: "9px 12px",
-                          borderRadius: 10,
-                          border: "none",
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 6,
-                          background: recipientType === "phone" ? "#ffffff" : "transparent",
-                          color: recipientType === "phone" ? "#064e3b" : "#64748b",
-                          boxShadow: recipientType === "phone" ? "0 2px 4px rgba(0,0,0,0.06)" : "none",
-                        }}
-                      >
-                        <Phone size={15} />
-                        <span>Stockpile Trader Tag</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {recipientType === "bank" ? (
-                    <>
-                      {/* Bank Select */}
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                          Beneficiary Bank
-                        </label>
-                        <select
-                          value={bankName}
-                          onChange={(e) => setBankName(e.target.value)}
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <CheckCircle2 size={16} color="#10b981" />
+                        <strong style={{ fontSize: 13, color: "#065f46" }}>
+                          {resolvedMerchant.businessName || resolvedMerchant.email}
+                        </strong>
+                        <span
                           style={{
-                            width: "100%",
-                            padding: "11px 14px",
-                            borderRadius: 12,
-                            border: "1px solid #cbd5e1",
-                            fontSize: 13.5,
-                            fontWeight: 600,
-                            color: "#0f172a",
-                            marginTop: 5,
-                            outline: "none",
-                            backgroundColor: "#f8fafc",
+                            fontSize: 9.5,
+                            fontWeight: 800,
+                            background: "#10b981",
+                            color: "#ffffff",
+                            padding: "1px 6px",
+                            borderRadius: 10,
                           }}
                         >
-                          {POPULAR_BANKS.map((b) => (
-                            <option key={b} value={b}>
-                              {b}
-                            </option>
-                          ))}
-                        </select>
+                          Verified Stockpile Merchant
+                        </span>
                       </div>
-
-                      {/* Account Number */}
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                          10-Digit Account Number
-                        </label>
-                        <input
-                          type="text"
-                          maxLength={10}
-                          placeholder="e.g. 0123456789"
-                          value={accountNumber}
-                          onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
-                          style={{
-                            width: "100%",
-                            padding: "11px 14px",
-                            borderRadius: 12,
-                            border: "1px solid #cbd5e1",
-                            fontSize: 14,
-                            fontWeight: 700,
-                            color: "#0f172a",
-                            marginTop: 5,
-                            outline: "none",
-                            letterSpacing: "0.08em",
-                          }}
-                        />
-
-                        {/* Resolved Name Preview Card */}
-                        {recipientName ? (
-                          <div
-                            style={{
-                              marginTop: 8,
-                              fontSize: 12.5,
-                              fontWeight: 700,
-                              color: "#065f46",
-                              background: "#ecfdf5",
-                              border: "1px solid #a7f3d0",
-                              padding: "9px 12px",
-                              borderRadius: 10,
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
-                          >
-                            <CheckCircle2 size={16} color="#10b981" />
-                            <span>{recipientName}</span>
-                          </div>
-                        ) : (
-                          accountNumber.length > 0 &&
-                          accountNumber.length < 10 && (
-                            <div style={{ marginTop: 6, fontSize: 11, color: "#94a3b8" }}>
-                              Enter 10 digits to auto-verify account name
-                            </div>
-                          )
-                        )}
+                      <div style={{ fontSize: 11, color: "#047857" }}>
+                        {resolvedMerchant.location ? `📍 ${resolvedMerchant.location} · ` : ""}
+                        {resolvedMerchant.category || "Trader"} · {resolvedMerchant.email}
                       </div>
-                    </>
+                    </div>
                   ) : (
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                          Stockpile Merchant / Trader Tag
-                        </label>
-                        {isSearchingMerchant && (
-                          <span style={{ fontSize: 11, color: "#10b981", fontWeight: 600 }}>Searching...</span>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="e.g. musa@store.com, @musa, or Alhaji Musa"
-                        value={phoneOrTag}
-                        onChange={(e) => setPhoneOrTag(e.target.value)}
+                    recipientName && (
+                      <div
                         style={{
-                          width: "100%",
-                          padding: "11px 14px",
-                          borderRadius: 12,
-                          border: resolvedMerchant ? "2px solid #10b981" : "1px solid #cbd5e1",
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: "#0f172a",
-                          marginTop: 5,
-                          outline: "none",
+                          marginTop: 8,
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          color: "#065f46",
+                          background: "#ecfdf5",
+                          padding: "9px 12px",
+                          borderRadius: 10,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
                         }}
-                      />
-
-                      {/* Verified Merchant Profile Badge */}
-                      {resolvedMerchant ? (
-                        <div
-                          style={{
-                            marginTop: 8,
-                            padding: "10px 12px",
-                            borderRadius: 12,
-                            background: "#ecfdf5",
-                            border: "1px solid #a7f3d0",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 3,
-                          }}
-                        >
-                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            <CheckCircle2 size={16} color="#10b981" />
-                            <strong style={{ fontSize: 13, color: "#065f46" }}>
-                              {resolvedMerchant.businessName || resolvedMerchant.email}
-                            </strong>
-                            <span
-                              style={{
-                                fontSize: 9.5,
-                                fontWeight: 800,
-                                background: "#10b981",
-                                color: "#ffffff",
-                                padding: "1px 6px",
-                                borderRadius: 10,
-                              }}
-                            >
-                              Verified Stockpile Merchant
-                            </span>
-                          </div>
-                          <div style={{ fontSize: 11, color: "#047857" }}>
-                            {resolvedMerchant.location ? `📍 ${resolvedMerchant.location} · ` : ""}
-                            {resolvedMerchant.category || "Trader"} · {resolvedMerchant.email}
-                          </div>
-                        </div>
-                      ) : (
-                        recipientName && (
-                          <div
-                            style={{
-                              marginTop: 8,
-                              fontSize: 12.5,
-                              fontWeight: 700,
-                              color: "#065f46",
-                              background: "#ecfdf5",
-                              padding: "9px 12px",
-                              borderRadius: 10,
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
-                          >
-                            <CheckCircle2 size={16} color="#10b981" />
-                            <span>{recipientName}</span>
-                          </div>
-                        )
-                      )}
-
-                      {/* Multiple matches suggestion pills */}
-                      {merchantSearchResults.length > 1 && (
-                        <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                          <span style={{ fontSize: 10.5, color: "#64748b", fontWeight: 700 }}>Matches:</span>
-                          {merchantSearchResults.map((m) => (
-                            <button
-                              key={m._id}
-                              type="button"
-                              onClick={() => {
-                                setResolvedMerchant(m);
-                                setPhoneOrTag(m.businessName || m.email);
-                                setRecipientName(`${m.businessName || m.email}${m.location ? ` (${m.location})` : ""}`);
-                              }}
-                              style={{
-                                background: resolvedMerchant?._id === m._id ? "#d1fae5" : "#f1f5f9",
-                                border: "1px solid #cbd5e1",
-                                borderRadius: 14,
-                                padding: "3px 8px",
-                                fontSize: 11,
-                                fontWeight: 600,
-                                color: "#0f172a",
-                                cursor: "pointer",
-                              }}
-                            >
-                              {m.businessName || m.email}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                      >
+                        <CheckCircle2 size={16} color="#10b981" />
+                        <span>{recipientName}</span>
+                      </div>
+                    )
                   )}
 
-                  {/* Narration */}
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                      Payment Note / Invoice Ref (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. supplier payment for goods"
-                      value={narration}
-                      onChange={(e) => setNarration(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "10px 14px",
-                        borderRadius: 12,
-                        border: "1px solid #cbd5e1",
-                        fontSize: 13,
-                        color: "#0f172a",
-                        marginTop: 5,
-                        outline: "none",
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* ── Right Column: Amount, Category & Balance ── */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  {/* Amount Input */}
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                        Amount to Pay (₦)
-                      </label>
-                      <span style={{ fontSize: 11, color: "#64748b" }}>
-                        Shop Cash: <strong>₦{currentBalance.toLocaleString()}</strong>
-                      </span>
-                    </div>
-
-                    <div style={{ position: "relative", marginTop: 5 }}>
-                      <span
-                        style={{
-                          position: "absolute",
-                          left: 14,
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          fontSize: 22,
-                          fontWeight: 800,
-                          color: "#064e3b",
-                        }}
-                      >
-                        ₦
-                      </span>
-                      <input
-                        type="text"
-                        placeholder="0"
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-                        style={{
-                          width: "100%",
-                          padding: "12px 14px 12px 38px",
-                          borderRadius: 12,
-                          border: isBalanceExceeded ? "2px solid #ef4444" : "1px solid #cbd5e1",
-                          fontSize: 22,
-                          fontWeight: 900,
-                          color: "#0f172a",
-                          outline: "none",
-                          fontFamily: "'Inter Tight', system-ui, sans-serif",
-                        }}
-                      />
-                    </div>
-
-                    {/* Quick Add Chips */}
-                    <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-                      {[1000, 5000, 10000, 50000].map((chip) => (
+                  {/* Multiple matches suggestion pills */}
+                  {merchantSearchResults.length > 1 && (
+                    <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                      <span style={{ fontSize: 10.5, color: "#64748b", fontWeight: 700 }}>Matches:</span>
+                      {merchantSearchResults.map((m) => (
                         <button
-                          key={chip}
+                          key={m._id}
                           type="button"
-                          onClick={() => setAmount(String((Number(amount) || 0) + chip))}
+                          onClick={() => {
+                            setResolvedMerchant(m);
+                            setRecipientQuery(m.businessName || m.email);
+                            setRecipientName(`${m.businessName || m.email}${m.location ? ` (${m.location})` : ""}`);
+                          }}
                           style={{
-                            background: "#f1f5f9",
-                            border: "1px solid #e2e8f0",
-                            borderRadius: 16,
-                            padding: "4px 10px",
-                            fontSize: 11.5,
-                            fontWeight: 700,
+                            background: resolvedMerchant?._id === m._id ? "#d1fae5" : "#f1f5f9",
+                            border: "1px solid #cbd5e1",
+                            borderRadius: 14,
+                            padding: "3px 8px",
+                            fontSize: 11,
+                            fontWeight: 600,
                             color: "#0f172a",
                             cursor: "pointer",
-                            transition: "all 0.12s ease",
                           }}
                         >
-                          +₦{chip >= 1000 ? `${chip / 1000}k` : chip}
+                          {m.businessName || m.email}
                         </button>
                       ))}
                     </div>
+                  )}
+                </div>
 
-                    {isBalanceExceeded && (
-                      <div
-                        style={{
-                          marginTop: 6,
-                          fontSize: 11.5,
-                          color: "#ef4444",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 4,
-                          fontWeight: 600,
-                        }}
-                      >
-                        <AlertCircle size={13} />
-                        <span>Amount exceeds current live shop balance</span>
-                      </div>
-                    )}
+                {/* Narration */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                    Payment Note (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. repayment for last goods"
+                    value={narration}
+                    onChange={(e) => setNarration(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "10px 14px",
+                      borderRadius: 12,
+                      border: "1px solid #cbd5e1",
+                      fontSize: 13,
+                      color: "#0f172a",
+                      marginTop: 5,
+                      outline: "none",
+                    }}
+                  />
+                </div>
+
+                {/* Amount Input */}
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                      Amount to Send (₦)
+                    </label>
+                    <span style={{ fontSize: 11, color: "#64748b" }}>
+                      Shop Cash: <strong>₦{currentBalance.toLocaleString()}</strong>
+                    </span>
                   </div>
 
-                  {/* Category Selection */}
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                      Expense Ledger Category
-                    </label>
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
+                  <div style={{ position: "relative", marginTop: 5 }}>
+                    <span
                       style={{
-                        width: "100%",
-                        padding: "11px 14px",
-                        borderRadius: 12,
-                        border: "1px solid #cbd5e1",
-                        fontSize: 13.5,
-                        fontWeight: 600,
-                        color: "#0f172a",
-                        marginTop: 5,
-                        outline: "none",
-                        backgroundColor: "#f8fafc",
+                        position: "absolute",
+                        left: 14,
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        fontSize: 22,
+                        fontWeight: 800,
+                        color: "#064e3b",
                       }}
                     >
-                      {CATEGORIES.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.label}
-                        </option>
-                      ))}
-                    </select>
+                      ₦
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="0"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
+                      style={{
+                        width: "100%",
+                        padding: "12px 14px 12px 38px",
+                        borderRadius: 12,
+                        border: isBalanceExceeded ? "2px solid #ef4444" : "1px solid #cbd5e1",
+                        fontSize: 22,
+                        fontWeight: 900,
+                        color: "#0f172a",
+                        outline: "none",
+                        fontFamily: "'Inter Tight', system-ui, sans-serif",
+                      }}
+                    />
                   </div>
 
-                  {/* Summary / Fee Box */}
-                  <div
-                    style={{
-                      background: "#f8fafc",
-                      borderRadius: 14,
-                      padding: "12px 14px",
-                      border: "1px solid #e2e8f0",
-                      fontSize: 12,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 6,
-                      marginTop: "auto",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#64748b" }}>Transfer Rail Fee:</span>
-                      <span style={{ color: "#10b981", fontWeight: 700 }}>₦0.00 (Free)</span>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#64748b" }}>Available Cash After Debit:</span>
-                      <strong style={{ color: isBalanceExceeded ? "#ef4444" : "#0f172a" }}>
-                        ₦{balanceAfterDebit.toLocaleString()}
-                      </strong>
-                    </div>
+                  {/* Quick Add Chips */}
+                  <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                    {[1000, 5000, 10000, 50000].map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setAmount(String((Number(amount) || 0) + chip))}
+                        style={{
+                          background: "#f1f5f9",
+                          border: "1px solid #e2e8f0",
+                          borderRadius: 16,
+                          padding: "4px 10px",
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          color: "#0f172a",
+                          cursor: "pointer",
+                          transition: "all 0.12s ease",
+                        }}
+                      >
+                        +₦{chip >= 1000 ? `${chip / 1000}k` : chip}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Action Button */}
-                  <button
-                    type="submit"
-                    disabled={numAmount <= 0 || (recipientType === "bank" && accountNumber.length < 10)}
-                    style={{
-                      background:
-                        numAmount > 0 ? "linear-gradient(135deg, #052e1d 0%, #064e3b 100%)" : "#cbd5e1",
-                      color: "#ffffff",
-                      border: "none",
-                      borderRadius: 14,
-                      padding: "14px",
-                      fontSize: 14,
-                      fontWeight: 800,
-                      cursor: numAmount > 0 ? "pointer" : "not-allowed",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      boxShadow: numAmount > 0 ? "0 4px 14px rgba(6, 78, 59, 0.25)" : "none",
-                    }}
-                  >
-                    <span>Proceed to Authorization</span>
-                    <ArrowRight size={17} />
-                  </button>
+                  {isBalanceExceeded && (
+                    <div
+                      style={{
+                        marginTop: 6,
+                        fontSize: 11.5,
+                        color: "#ef4444",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <AlertCircle size={13} />
+                      <span>Amount exceeds current live shop balance</span>
+                    </div>
+                  )}
                 </div>
+
+                {/* Category Selection */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                    Expense Ledger Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "11px 14px",
+                      borderRadius: 12,
+                      border: "1px solid #cbd5e1",
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color: "#0f172a",
+                      marginTop: 5,
+                      outline: "none",
+                      backgroundColor: "#f8fafc",
+                    }}
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Summary / Fee Box */}
+                <div
+                  style={{
+                    background: "#f8fafc",
+                    borderRadius: 14,
+                    padding: "12px 14px",
+                    border: "1px solid #e2e8f0",
+                    fontSize: 12,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                    marginTop: "auto",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span style={{ color: "#64748b" }}>Transfer Rail Fee:</span>
+                    <span style={{ color: "#10b981", fontWeight: 700 }}>₦0.00 (Free)</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span style={{ color: "#64748b" }}>Available Cash After Debit:</span>
+                    <strong style={{ color: isBalanceExceeded ? "#ef4444" : "#0f172a" }}>
+                      ₦{balanceAfterDebit.toLocaleString()}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Action Button */}
+                <button
+                  type="submit"
+                  disabled={numAmount <= 0 || !recipientQuery.trim() || recipientQuery.trim().length < 4}
+                  style={{
+                    background:
+                      numAmount > 0 && recipientQuery.trim().length >= 4
+                        ? "linear-gradient(135deg, #052e1d 0%, #064e3b 100%)"
+                        : "#cbd5e1",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: 14,
+                    padding: "14px",
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor:
+                      numAmount > 0 && recipientQuery.trim().length >= 4
+                        ? "pointer"
+                        : "not-allowed",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    boxShadow:
+                      numAmount > 0 && recipientQuery.trim().length >= 4
+                        ? "0 4px 14px rgba(6, 78, 59, 0.25)"
+                        : "none",
+                  }}
+                >
+                  <span>Proceed to Authorization</span>
+                  <ArrowRight size={17} />
+                </button>
               </div>
             </form>
           )}
@@ -1088,21 +867,14 @@ Status: COMPLETED / VERIFIED`;
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <span style={{ color: "#64748b" }}>To Beneficiary:</span>
                     <strong style={{ color: "#0f172a", textAlign: "right" }}>
-                      {recipientName || (recipientType === "bank" ? `${bankName} (${accountNumber})` : phoneOrTag)}
+                      {recipientName || recipientQuery.trim()}
                     </strong>
                   </div>
-
-                  {recipientType === "bank" && (
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#64748b" }}>Bank:</span>
-                      <span style={{ color: "#0f172a", fontWeight: 600 }}>{bankName}</span>
-                    </div>
-                  )}
 
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <span style={{ color: "#64748b" }}>Category:</span>
                     <span style={{ color: "#0f172a", fontWeight: 600 }}>
-                      {CATEGORIES.find((c) => c.id === category)?.label || "Supplier Payment"}
+                      {CATEGORIES.find((c) => c.id === category)?.label || "Transfer to Merchant"}
                     </span>
                   </div>
 
@@ -1629,3 +1401,4 @@ Status: COMPLETED / VERIFIED`;
     </div>
   );
 }
+

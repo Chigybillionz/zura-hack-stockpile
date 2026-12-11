@@ -105,14 +105,11 @@ export default function Homepage({
         transactionsList={transactionsList}
       />
 
-      {/* ── Make Payment / Transfer Modal ── */}
+      {/* ── Send to Stockpile Trader Modal ── */}
       <PaymentModal
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         currentBalance={balance}
-        businessName={businessName}
-        email={email}
-        onNavigate={onNavigate}
         onPaymentSuccess={handlePaymentSuccess}
       />
 
