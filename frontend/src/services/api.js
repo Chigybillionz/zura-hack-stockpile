@@ -39,7 +39,7 @@ export const apiClient = async (endpoint, options = {}) => {
       }
       const fallbackMessage =
         response.status === 404
-          ? 'This action is not available on the server yet (404). The backend needs to be redeployed.'
+          ? 'Not found (404). Check that VITE_API_URL or VITE_BACKEND_URL points to the correct backend and includes /api.'
           : `API request failed (${response.status})`;
       const error = new Error(data.error || data.message || fallbackMessage);
       error.status = response.status;
