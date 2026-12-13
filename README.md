@@ -6,6 +6,14 @@ Built for the **ZuraHack Hackathon**: AI-powered solutions to solve real local p
 
 ---
 
+## 🎯 Hackathon Track
+
+**AI and Agents** — assistants, automations and tools that use AI to save people real time. Think study buddies, bookkeeping agents, voice assistants in local languages.
+
+Stockpile fits this track as a **bookkeeping agent with a voice assistant in local languages**: the merchant speaks a trade in Pidgin, Efik, Yoruba, Igbo or Hausa, and the AI logs the sale, nets repayments and keeps the books. The merchant does not type anything, so the bookkeeping saves real time.
+
+---
+
 ## 📱 Overview
 
 **Stockpile** bridges informal African market commerce into the formal financial ecosystem. Traditional accounting apps fail in open-air markets because traders cannot type while measuring goods or haggling. Stockpile solves this with hands-free **AI voice trade logging** (via Google Gemini), an **audited financial netting engine**, and a **credit ledger** that records money in, money out and credit sales, so the merchant always has clean books to show a lender.
