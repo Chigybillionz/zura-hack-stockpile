@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { VoiceRecorder } from '../../services/voiceRecorder';
 import Header from '../home/Header';
 import NavigationBar from '../home/NavigationBar';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 function MicrophoneIcon() {
   return (
@@ -33,6 +34,12 @@ function StopIcon() {
 }
 
 export default function Listeng({ onNavigate, businessName }) {
+  const { t } = useLanguage();
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const recorderRef = useRef(null);
   const timerRef = useRef(null);
   const isStartingRef = useRef(false);
@@ -53,7 +60,7 @@ export default function Listeng({ onNavigate, businessName }) {
         timerRef.current = null;
       }
       setIsRecording(false);
-      setMicError("Recording stopped unexpectedly. Tap Start Recording to continue.");
+      setMicError(tRef.current("pulse_mic_error"));
     };
 
     return () => {
@@ -99,8 +106,8 @@ export default function Listeng({ onNavigate, businessName }) {
       console.error("Microphone start failed:", err);
       setMicError(
         err.message?.includes("Permission") || err.message?.includes("denied")
-          ? "Microphone access was denied. Please allow microphone permissions in your browser to record your trade."
-          : `Could not access microphone: ${err.message || "Unknown error"}`
+          ? t("pulse_mic_denied")
+          : t("pulse_mic_failed", { error: err.message || "Unknown error" })
       );
     } finally {
       isStartingRef.current = false;
@@ -175,7 +182,7 @@ export default function Listeng({ onNavigate, businessName }) {
               cursor: 'default',
             }}
           >
-            Log a Trade
+            {t("pulse_mode_trade")}
           </button>
           <button
             type="button"
@@ -191,14 +198,14 @@ export default function Listeng({ onNavigate, businessName }) {
               cursor: 'pointer',
             }}
           >
-            Ask AI Coach
+            {t("pulse_mode_coach")}
           </button>
         </div>
 
         <button 
           className="listening-mic" 
           type="button" 
-          aria-label="Recording toggle"
+          aria-label={t("pulse_start_btn")}
           style={!isRecording ? { boxShadow: 'none', background: '#d1d5db', color: '#4b5563', animation: 'none' } : {}}
           onClick={!isRecording ? handleStartRecording : handleStopAndAnalyze}
         >
@@ -222,13 +229,13 @@ export default function Listeng({ onNavigate, businessName }) {
         </button>
 
         <h1 id="listening-title">
-          {isRecording ? `Listening... (${formatTimer(recordSeconds)})` : "Pulse AI Ready"}
+          {isRecording ? `${t("pulse_listening_state")} (${formatTimer(recordSeconds)})` : t("pulse_title_ready")}
         </h1>
 
         <p>
           {isRecording 
-            ? 'Go ahead, tell me about your trade (e.g., "Sold 2 bags of garri for 15k" or "I sell am 5k")' 
-            : 'Tap Start Recording to log your trade via voice.'}
+            ? t("pulse_listening_prompt") 
+            : t("pulse_recording_prompt")}
         </p>
 
         {micError && (
@@ -260,7 +267,7 @@ export default function Listeng({ onNavigate, businessName }) {
               <div style={{ width: 20, height: 20, flexShrink: 0, marginRight: 4 }}>
                 <MicrophoneIcon />
               </div>
-              <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
+              <span>{isStarting ? t("pulse_starting_state") : t("pulse_start_btn")}</span>
             </button>
           ) : (
             <button 
@@ -269,7 +276,7 @@ export default function Listeng({ onNavigate, businessName }) {
               onClick={handleStopAndAnalyze}
             >
               <StopIcon />
-              <span>Stop &amp; Analyze</span>
+              <span>{t("pulse_stop_btn")}</span>
             </button>
           )}
           <button 
@@ -277,7 +284,7 @@ export default function Listeng({ onNavigate, businessName }) {
             className="listening-cancel cursor-pointer"
             onClick={() => onNavigate && onNavigate('home')}
           >
-            Cancel
+            {t("common_cancel")}
           </button>
         </div>
       </section>

@@ -20,13 +20,6 @@ import { VoiceRecorder } from "../../services/voiceRecorder";
 import { getCoachSnapshot, askBusinessCoach } from "../../services/geminiService";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-const QUICK_QUESTIONS = [
-  "Who owe me money pass?",
-  "How much I gain this week?",
-  "How much I spend this week?",
-  "How my business dey today?",
-];
-
 const COACH_LANGUAGES = ["English", "Pidgin", "Efik", "Yoruba", "Igbo", "Hausa"];
 
 function fmtNaira(val) {
@@ -246,6 +239,13 @@ export default function VoiceCoach({ onNavigate, businessName = "My Store", emai
   const weekProfit = snapshot?.thisWeek?.netProfit ?? 0;
   const totalOwed = snapshot?.debtors?.totalOwed ?? 0;
   const topDebtor = snapshot?.debtors?.topDebtors?.[0];
+
+  const quickQuestions = [
+    t("coach_quick_q1"),
+    t("coach_quick_q2"),
+    t("coach_quick_q3"),
+    t("coach_quick_q4"),
+  ];
 
   const storeLocation = snapshot?.merchant?.location || localStorage.getItem("location") || "Calabar Market";
 
@@ -497,10 +497,10 @@ export default function VoiceCoach({ onNavigate, businessName = "My Store", emai
         {/* Suggested Quick-Ask Chips */}
         <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
-            Quick Questions
+            {t("coach_quick_header")}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {QUICK_QUESTIONS.map((q) => (
+            {quickQuestions.map((q) => (
               <button
                 key={q}
                 type="button"
@@ -542,7 +542,7 @@ export default function VoiceCoach({ onNavigate, businessName = "My Store", emai
             type="text"
             value={questionInput}
             onChange={(e) => setQuestionInput(e.target.value)}
-            placeholder={t("coach_placeholder", 'Ask e.g. "Who owe me money pass?"')}
+            placeholder={t("coach_placeholder")}
             style={{
               flex: 1,
               border: "none",
