@@ -122,7 +122,9 @@ function Icon({ name }) {
     ),
     language: (
       <>
-        <path d="M4 6h9M8.5 4v2M6 18l5-12M4 18h9M16 20l4-10 4 10M17.5 16h5" />
+        {/* Email icon by Icons8: https://icons8.com/icon/85467/email */}
+        <rect x="3" y="5.5" width="18" height="13" rx="2" />
+        <path d="m3.6 7 8.4 5.8L20.4 7" />
       </>
     ),
     lock: (
@@ -138,8 +140,12 @@ function Icon({ name }) {
     ),
     support: (
       <>
-        <path d="M5 15v-3a7 7 0 0 1 14 0v3" />
-        <path d="M5 15h4v5H7a2 2 0 0 1-2-2v-3ZM19 15h-4v5h2a2 2 0 0 0 2-2v-3Z" />
+        {/* Support agent: head, headset band, ear cups and mic boom. */}
+        <circle cx="12" cy="10" r="3.2" />
+        <path d="M5.5 15v-2.5a6.5 6.5 0 0 1 13 0V15" />
+        <rect x="4" y="14" width="3.5" height="5.5" rx="1.6" />
+        <rect x="16.5" y="14" width="3.5" height="5.5" rx="1.6" />
+        <path d="M16.5 19.5v.4a2.4 2.4 0 0 1-2.4 2.4H12" />
       </>
     ),
     faq: (
