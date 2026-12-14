@@ -62,7 +62,8 @@ export default function Signup({
 
     try {
       console.log("Sending signup request to backend...");
-      const res = await signup(trimmedBusiness, trimmedEmail, password);
+      // Send the language picked on this screen so it is saved on the account.
+      const res = await signup(trimmedBusiness, trimmedEmail, password, language);
       console.log("Signup successful!");
       
       if (setBusinessName) setBusinessName(trimmedBusiness);

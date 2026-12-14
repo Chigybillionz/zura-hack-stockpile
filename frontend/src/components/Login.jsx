@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { login } from "../services/authService";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useLanguage, resolveUserLanguage } from "../i18n/LanguageContext";
 import FlowLayout from "./layout/FlowLayout";
 import TermsOfService from "./TermsOfService";
 import PrivacyPolicy from "./PrivacyPolicy";
@@ -67,15 +67,16 @@ export default function Login({
           localStorage.setItem('location', res.user.location || "");
           localStorage.setItem('businessType', res.user.businessType || "Retail");
           localStorage.setItem('hasPin', res.user.hasPin ? 'true' : 'false');
-          if (res.user.language) {
-            setLanguage(res.user.language, false);
-          }
           if (setBusinessName) setBusinessName(res.user.businessName || "");
           if (setEmail) setEmail(res.user.email || emailToUse);
           if (setProfilePicture) setProfilePicture(res.user.profilePicture || "");
           if (setLocationStr) setLocationStr(res.user.location || "");
           if (setBusinessType) setBusinessType(res.user.businessType || "Retail");
         }
+        // The account's own language decides the screens after login. An account
+        // with no saved language opens in English, so a choice that another
+        // person made on this device does not follow this user around.
+        setLanguage(resolveUserLanguage(res.user && res.user.language), false);
       }
 
       setIsNewUser(false);

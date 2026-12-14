@@ -15,7 +15,10 @@ const generateToken = (id) => {
 
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 
-const signup = async (businessName, email, password) => {
+// Languages the app and the AI coach support.
+const ALLOWED_LANGUAGES = ['English', 'Pidgin', 'Efik', 'Yoruba', 'Igbo', 'Hausa'];
+
+const signup = async (businessName, email, password, language) => {
   const existingUser = await WelcomeUser.findOne({ email });
   if (existingUser) {
     throw new Error('Email is already registered');
@@ -24,7 +27,10 @@ const signup = async (businessName, email, password) => {
   const user = await WelcomeUser.create({
     businessName,
     email,
-    password
+    password,
+    // Save the language the person picked on the signup screen, if it is valid.
+    // Without one, the model default (English) applies.
+    ...(ALLOWED_LANGUAGES.includes(language) ? { language } : {})
   });
 
   const token = generateToken(user._id);
@@ -115,9 +121,8 @@ const updateProfile = async (email, profileData) => {
  * Updates the user's preferred application language
  */
 const updateLanguage = async (email, language) => {
-  const allowed = ['English', 'Pidgin', 'Efik', 'Yoruba', 'Igbo', 'Hausa'];
-  if (!allowed.includes(language)) {
-    throw new Error(`Invalid language. Allowed: ${allowed.join(', ')}`);
+  if (!ALLOWED_LANGUAGES.includes(language)) {
+    throw new Error(`Invalid language. Allowed: ${ALLOWED_LANGUAGES.join(', ')}`);
   }
   const user = await WelcomeUser.findOne({ email });
   if (!user) {

@@ -2,13 +2,13 @@ const { signup, login, setTradePin, verifyTradePin, hasTradePin, generateResetPi
 
 const handleSignup = async (req, res) => {
   try {
-    const { businessName, email, password } = req.body;
+    const { businessName, email, password, language } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
-    const { user, token } = await signup(businessName, email, password);
+    const { user, token } = await signup(businessName, email, password, language);
 
     res.status(201).json({ 
       message: 'Account created successfully',

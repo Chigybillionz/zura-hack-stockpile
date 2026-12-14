@@ -14,7 +14,17 @@ export const LANGUAGE_IDS = {
   ha: "Hausa",
 };
 
-const STORAGE_KEY = "appLanguage";
+export const DEFAULT_LANGUAGE = "English";
+
+export const STORAGE_KEY = "appLanguage";
+
+/**
+ * The language to show for an account.
+ * If the account has no saved language, or an unknown one, use English.
+ */
+export function resolveUserLanguage(userLanguage) {
+  return userLanguage && translations[userLanguage] ? userLanguage : DEFAULT_LANGUAGE;
+}
 
 function getInitialLanguage() {
   try {
@@ -23,7 +33,7 @@ function getInitialLanguage() {
   } catch (err) {
     // localStorage unavailable (private mode) — fall through to default.
   }
-  return "English";
+  return DEFAULT_LANGUAGE;
 }
 
 const LanguageContext = createContext();

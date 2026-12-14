@@ -45,7 +45,7 @@ import DataPortability from "./components/DataPortability";
 import Ledger from "./components/ledger";
 import AIConfirmation from "./components/ai_confirmation";
 import AppShell from "./components/layout/AppShell";
-import { LanguageProvider } from "./i18n/LanguageContext";
+import { LanguageProvider, resolveUserLanguage } from "./i18n/LanguageContext";
 import "./App.css";
 
 // Single source of truth: page id (used everywhere as onNavigate("id")) -> URL path.
@@ -179,10 +179,11 @@ function App() {
               localStorage.setItem('businessType', u.businessType || "Retail");
               localStorage.setItem('category', u.category || "Dry Goods");
               localStorage.setItem('hasPin', u.hasPin ? 'true' : 'false');
-              if (u.language) {
-                localStorage.setItem('appLanguage', u.language);
-                window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: u.language }));
-              }
+              // Always apply the account language. English is the default, so a
+              // leftover choice from another user on this device gets replaced.
+              const accountLanguage = resolveUserLanguage(u.language);
+              localStorage.setItem('appLanguage', accountLanguage);
+              window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: accountLanguage }));
               setBusinessName(u.businessName || "");
               setEmail(u.email || "");
               setProfilePicture(u.profilePicture || "");

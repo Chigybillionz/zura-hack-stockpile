@@ -3,10 +3,11 @@ import apiClient from './api';
 /**
  * Signs up a new user with business name, email, and password
  */
-export const signup = async (businessName, email, password) => {
+export const signup = async (businessName, email, password, language) => {
   return apiClient('/welcome-auth/signup', {
     method: 'POST',
-    body: JSON.stringify({ businessName, email, password }),
+    // language is optional: the account opens in English when it is missing.
+    body: JSON.stringify({ businessName, email, password, language }),
   });
 };
 
