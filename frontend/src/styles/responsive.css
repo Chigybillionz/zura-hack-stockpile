@@ -3896,86 +3896,86 @@
 }
 
 /* =====================================================================
-   LOGOUT — responsive confirmation page
+   LOGOUT - confirmation page
    ===================================================================== */
 .logout-page {
   min-height: 100svh;
   background:
-    radial-gradient(circle at top left, rgba(5, 46, 22, 0.05), transparent 22%),
-    radial-gradient(circle at bottom right, rgba(245, 242, 219, 0.6), transparent 30%),
-    linear-gradient(180deg, #fbfbf3 0%, #f2f4ec 100%);
-  color: #08150e;
+    radial-gradient(820px 460px at 8% -12%, rgba(5, 46, 22, 0.08), transparent 62%),
+    radial-gradient(680px 460px at 108% 112%, rgba(176, 141, 41, 0.12), transparent 58%),
+    linear-gradient(180deg, #fbfaf2 0%, #f1f3ea 100%);
+  color: #071d12;
 }
 
 .logout-shell {
-  width: min(100%, 1240px);
+  width: min(100%, 1120px);
   min-height: 100svh;
   margin: 0 auto;
-  padding: 20px 20px 40px;
+  padding: 16px 16px 28px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 6px;
 }
 
 .logout-topbar {
   display: grid;
-  grid-template-columns: 54px 1fr 54px;
+  grid-template-columns: 46px 1fr 46px;
   align-items: center;
-  gap: 14px;
-}
-
-.logout-back,
-.logout-avatar {
-  width: 54px;
-  height: 54px;
-  border: 0;
-  border-radius: 50%;
-  padding: 0;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 22px rgba(8, 21, 14, 0.08);
-  cursor: pointer;
+  gap: 12px;
+  padding-top: 4px;
 }
 
 .logout-back {
+  width: 44px;
+  height: 44px;
+  padding: 0;
   display: grid;
   place-items: center;
-  color: #08150e;
+  border: 1px solid rgba(7, 29, 18, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #071d12;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(7, 29, 18, 0.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.logout-back svg,
-.logout-avatar img {
-  width: 100%;
-  height: 100%;
+.logout-back svg {
+  width: 20px;
+  height: 20px;
   display: block;
 }
 
-.logout-avatar img {
-  object-fit: cover;
+.logout-back:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(7, 29, 18, 0.1);
 }
 
-.logout-titleblock {
+.logout-back:active {
+  transform: translateY(0);
+}
+
+.logout-back:focus-visible,
+.logout-confirm:focus-visible,
+.logout-cancel:focus-visible {
+  outline: 3px solid rgba(15, 81, 50, 0.35);
+  outline-offset: 2px;
+}
+
+.logout-wordmark {
   text-align: center;
-}
-
-.logout-titleblock p {
-  margin: 0 0 5px;
-  color: #74807a;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.logout-titleblock h1 {
-  margin: 0;
-  color: #08150e;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #56615a;
+}
+
+.logout-topspacer {
+  display: block;
 }
 
 .logout-content {
@@ -3983,149 +3983,314 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 0;
+  padding: 20px 0 8px;
 }
 
 .logout-card {
   width: 100%;
-  max-width: 560px;
-  padding: 40px 26px 32px;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(8, 21, 14, 0.05);
-  box-shadow: 0 26px 60px rgba(8, 21, 14, 0.12);
-  text-align: center;
+  max-width: 460px;
+  padding: 24px 20px 20px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(7, 29, 18, 0.06);
+  box-shadow:
+    0 1px 2px rgba(7, 29, 18, 0.05),
+    0 28px 60px -28px rgba(7, 29, 18, 0.28);
+}
+
+.logout-card-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
 }
 
 .logout-badge {
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 26px;
-  border-radius: 50%;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
-  color: #08150e;
-  background: #e7ecfb;
+  color: #0f5132;
+  background: #e9f2ec;
+  border: 1px solid rgba(15, 81, 50, 0.12);
 }
 
 .logout-badge svg {
-  width: 46px;
-  height: 46px;
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 
-.logout-card h2 {
-  margin: 0 auto 14px;
-  max-width: 18ch;
-  color: #052e16;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 28px;
+.logout-eyebrow {
+  margin: 0 0 3px;
+  font-size: 10.5px;
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7d8881;
 }
 
-.logout-card p {
-  margin: 0 auto 28px;
-  max-width: 40ch;
-  color: #55605a;
-  font-size: 16px;
+.logout-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: #052e16;
+  text-wrap: balance;
+}
+
+.logout-copy {
+  margin: 0 0 16px;
+  font-size: 14px;
   line-height: 1.55;
+  color: #56615a;
+}
+
+.logout-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #f7f8f3;
+  border: 1px solid rgba(7, 29, 18, 0.06);
+  margin-bottom: 16px;
+}
+
+.logout-account-avatar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #0f5132;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.logout-account-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.logout-account-copy strong,
+.logout-account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout-account-copy strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #071d12;
+}
+
+.logout-account-copy small {
+  font-size: 12.5px;
+  color: #74807a;
+}
+
+.logout-notes {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.logout-notes li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #56615a;
+}
+
+.logout-notes li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0f5132;
+  box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.12);
 }
 
 .logout-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  gap: 10px;
+  padding-top: 2px;
 }
 
 .logout-confirm,
 .logout-cancel {
   width: 100%;
-  min-height: 60px;
-  border-radius: 16px;
-  font-size: 17px;
-  font-weight: 800;
+  min-height: 50px;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .logout-confirm {
   border: 0;
-  background: #071d0f;
+  background: #071d12;
   color: #ffffff;
-  box-shadow: 0 16px 30px rgba(7, 29, 15, 0.24);
+  box-shadow: 0 14px 26px -12px rgba(7, 29, 18, 0.7);
 }
 
 .logout-confirm:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 38px rgba(7, 29, 15, 0.3);
+  background: #0b2c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 18px 30px -12px rgba(7, 29, 18, 0.6);
+}
+
+.logout-confirm:active {
+  transform: translateY(0);
 }
 
 .logout-cancel {
-  border: 2px solid #071d0f;
-  background: transparent;
-  color: #071d0f;
+  border: 1px solid rgba(7, 29, 18, 0.14);
+  background: #ffffff;
+  color: #071d12;
 }
 
 .logout-cancel:hover {
-  background: rgba(7, 29, 15, 0.05);
+  background: #f7f8f3;
+  border-color: rgba(7, 29, 18, 0.26);
 }
 
-@media (min-width: 521px) {
+.logout-confirm:disabled,
+.logout-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.logout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(600px 400px at 50% 30%, rgba(255, 255, 255, 0.08), transparent 70%),
+    #071d12;
+}
+
+.logout-overlay p {
+  margin: 0;
+  color: #e7efe9;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.logout-spinner {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #d8e8dd;
+  animation: logoutSpin 0.9s linear infinite;
+}
+
+@media (min-width: 560px) {
   .logout-shell {
-    padding: 26px 26px 44px;
+    padding: 24px 24px 36px;
   }
 
-  .logout-titleblock h1 {
-    font-size: 34px;
+  .logout-topbar {
+    grid-template-columns: 50px 1fr 50px;
+  }
+
+  .logout-back {
+    width: 48px;
+    height: 48px;
   }
 
   .logout-card {
-    padding: 48px 40px 40px;
+    max-width: 480px;
+    padding: 30px 28px 26px;
   }
 
-  .logout-card h2 {
-    font-size: 32px;
+  .logout-title {
+    font-size: 23px;
+  }
+
+  .logout-copy {
+    font-size: 14.5px;
+  }
+
+  .logout-notes li {
+    font-size: 13.5px;
   }
 }
 
 @media (min-width: 1024px) {
-  .logout-topbar {
-    grid-template-columns: 64px 1fr 64px;
-    gap: 18px;
+  .logout-shell {
+    padding: 28px 32px 40px;
   }
 
-  .logout-back,
-  .logout-avatar {
-    width: 64px;
-    height: 64px;
+  .logout-back {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
   }
 
-  .logout-titleblock h1 {
-    font-size: 40px;
+  .logout-wordmark {
+    font-size: 13px;
+    letter-spacing: 0.26em;
   }
 
   .logout-card {
-    max-width: 600px;
-    padding: 56px 52px 44px;
+    max-width: 520px;
+    padding: 34px 34px 30px;
+    border-radius: 26px;
   }
 
   .logout-badge {
-    width: 108px;
-    height: 108px;
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
   }
 
-  .logout-badge svg {
-    width: 52px;
-    height: 52px;
+  .logout-title {
+    font-size: 25px;
   }
 
-  .logout-card h2 {
-    font-size: 36px;
+  .logout-copy {
+    font-size: 15px;
   }
 
-  .logout-card p {
-    font-size: 17px;
+  .logout-actions {
+    gap: 11px;
+  }
+
+  .logout-confirm,
+  .logout-cancel {
+    min-height: 52px;
+    font-size: 15.5px;
   }
 }
 
