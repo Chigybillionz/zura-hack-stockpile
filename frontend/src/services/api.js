@@ -1,7 +1,7 @@
 const RAW_API_URL =
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_BACKEND_URL ||
-  'https://stockpile-backend.onrender.com/api';
+  'https://zura-hack-stockpile.onrender.com/api';
 
 // All backend routes live under /api. Normalize the configured base URL so a
 // value like "https://my-backend.onrender.com" (missing the /api suffix) still

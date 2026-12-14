@@ -29,7 +29,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
         if (!userEmail) return;
 
         // Try to fetch from backend first
-        const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://marketpulse-jaxo.onrender.com/api";
+        const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
         const response = await fetch(`${apiUrl}/welcome-auth/profile?email=${encodeURIComponent(userEmail)}`);
         
         // For now, use localStorage as fallback
@@ -85,7 +85,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
     try {
       const userEmail = email || localStorage.getItem("email");
-      const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://marketpulse-jaxo.onrender.com/api";
+      const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
 
       const response = await fetch(`${apiUrl}/welcome-auth/email`, {
         method: "PUT",

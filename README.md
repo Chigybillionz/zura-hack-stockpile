@@ -167,12 +167,12 @@ You can host the Node.js backend on **[Render](https://render.com)** using eithe
 6. **Deploy**:
    - Click **Create Web Service**.
    - Render will build and deploy your service. Once live, you will get a public URL like:
-     `https://stockpile-backend.onrender.com`
+     `https://zura-hack-stockpile.onrender.com`
 
 7. **Connect Frontend to Render Backend**:
    - In your frontend deployment (e.g. Vercel) or local `.env.local`, set:
      ```env
-     VITE_API_URL=https://stockpile-backend.onrender.com/api
+     VITE_API_URL=https://zura-hack-stockpile.onrender.com/api
      ```
 
 ---

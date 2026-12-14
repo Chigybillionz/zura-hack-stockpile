@@ -39,7 +39,7 @@ export const requestDataExport = async (format = 'CSV', pin = null, email = null
  */
 export const downloadExportFile = async (exportId, fileName, email = null) => {
   try {
-    const API_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://marketpulse-jaxo.onrender.com/api';
+    const API_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://zura-hack-stockpile.onrender.com/api';
     const token = localStorage.getItem('token');
     const query = email ? `?email=${encodeURIComponent(email)}` : '';
 
