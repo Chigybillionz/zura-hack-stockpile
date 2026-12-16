@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 
 const DEFAULT_IMAGES = [
   "/login-welcome-bg.png",

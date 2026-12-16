@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TrendingUp, TrendingDown, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
 import useInView from './useInView';
 import { AnimatedCounter } from './motionPrimitives';

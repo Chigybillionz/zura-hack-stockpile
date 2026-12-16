@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Volume2, Play, Sparkles } from 'lucide-react';
+import { Volume2, Play } from 'lucide-react';
 
 export default function MarketPulse({ onNavigate }) {
   const [hovered, setHovered] = useState(false);

@@ -10,6 +10,7 @@ Branch: `cleanup/production-readiness`
 - Removed duplicate translation keys whose later values were already the effective values at runtime.
 - Scoped local variables in financial engine switch cases to remove declaration hazards without changing calculations.
 - Added root `npm run lint` and included the database-free backend suite in root `npm test`.
+- Removed unused frontend imports and a dead wallet calculation; rendered components are unchanged.
 
 ## Deliberately skipped
 

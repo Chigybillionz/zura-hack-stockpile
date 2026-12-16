@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import {
-  FileText,
-  TrendingUp,
-  TrendingDown,
   ArrowRight,
   X,
   BellRing,
-  Sparkles,
-  CheckCircle2
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 

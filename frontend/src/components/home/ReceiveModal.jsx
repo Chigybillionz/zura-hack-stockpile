@@ -1,14 +1,12 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   X,
   Copy,
   Check,
   Share2,
-  Store,
   ShieldCheck,
   Sparkles,
   QrCode,
-  ArrowRight,
 } from "lucide-react";
 import useIsDesktop from "../../hooks/useIsDesktop";
 

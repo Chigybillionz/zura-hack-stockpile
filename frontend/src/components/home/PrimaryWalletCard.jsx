@@ -1,14 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Eye,
   EyeOff,
-  TrendingUp,
-  TrendingDown,
-  Sparkles,
-  Mic,
-  ArrowUpRight,
-  ArrowDownRight,
-  CheckCircle2,
   Send,
   QrCode,
 } from 'lucide-react';
@@ -44,7 +37,6 @@ export default function PrimaryWalletCard({
   // Audited Financial Calculations
   const todayFinancials = calculateFinancials(filterTodayTransactions(transactionsList || []));
   const effectiveProfit = netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
-  const effectiveCashFlow = netCashFlow !== null && netCashFlow !== undefined ? netCashFlow : (todayFinancials.netCashFlow || (moneyIn - moneyOut));
   const effectiveInflow = todayFinancials.totalCashInflow || moneyIn;
   const effectiveOutflow = todayFinancials.totalCashOutflow || moneyOut;
   const isProfit = effectiveProfit >= 0;
