@@ -42,6 +42,7 @@ Branch: `cleanup/production-readiness`
 - Split backend startup into `src/app.js`, `src/server.js`, and `src/config/{env,db}.js`; importing the app no longer opens a listener or connects to MongoDB.
 - Converted backend tests to `node:test` files and replaced direct database integration scripts with tests that connect only to a pinned `mongodb-memory-server` instance. Added auth-token and cross-trader debtor access tests.
 - Rewrote the README, moved Gemini and Vercel deployment guides into `docs/`, and documented the voice-to-ledger request flow in `docs/ARCHITECTURE.md`.
+- Added a push/pull-request GitHub Actions workflow, an MIT `LICENSE`, and a contributor setup and commit guide.
 
 ## Deliberately skipped
 
