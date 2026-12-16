@@ -55,7 +55,7 @@ Branch: `cleanup/production-readiness`
 - Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
 - The jscpd scan still reports repeated CSS responsive rules and repeated JSX shells. They were left untouched in this pass because consolidating responsive selectors or replacing separate page markup can alter rendered behavior; the requested named-file decompositions also need focused, screen-by-screen validation.
 - The configured Vercel URL could not be reached from the available web checker, so the deployed app's live availability and repo link ownership were not independently confirmed. The README identifies the Vercel host from the existing Render CORS configuration and Git remote.
-- Pre-existing visual edits in `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
+- Pre-existing edits in `README.md`, `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
 - Pre-existing edits in `frontend/src/components/coach/VoiceCoach.jsx` and `frontend/src/components/profile.jsx` were preserved, with narrow lint fixes applied. Their whole-file changes were included in commit `bf77bd8` when those files were staged; review that combined commit diff if the original edits need separate attribution.
 - Outer workspace build logs were left untouched.
 
@@ -79,3 +79,4 @@ Branch: `cleanup/production-readiness`
 - After `f222437`, frontend lint, build, frontend tests, and backend tests passed (4 frontend and 26 backend tests). The build still had a 756.55 kB entry chunk warning before route splitting.
 - After `7a3e8d7`, format check, lint, build, and both test suites passed.
 - After `8fbded8`, format check, lint, build, and both test suites passed. The initial JavaScript chunk is 289.38 kB (93.11 kB gzipped); route screens are separate chunks.
+- After `07bc84f`, format check, lint, build, and both test suites passed. All four market-category WebP assets are below 200 kB.
