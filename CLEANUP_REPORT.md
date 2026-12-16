@@ -15,6 +15,7 @@ Branch: `cleanup/production-readiness`
 - Declared the notification count loader before its effect and documented its silent fallback.
 - Removed unused frontend parameters, state values, catches, and imports while retaining existing requests and state updates.
 - Removed an unused analysis guard ref and icon helper; the prior ref was never read and did not affect requests or screens.
+- Used state for the Pulse audio element's render-time URL while retaining the ref for imperative playback and cleanup.
 
 ## Deliberately skipped
 

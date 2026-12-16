@@ -63,6 +63,7 @@ export default function WeeklyPulse({ onNavigate, businessName, initialPeriod = 
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [errorMsg, setErrorMsg] = useState("");
   const [script, setScript] = useState("");
+  const [audioUrl, setAudioUrl] = useState(null);
   const [ttsUsed, setTtsUsed] = useState(true); // false = browser voice fallback
   const [stats, setStats] = useState(null);
 
@@ -111,9 +112,11 @@ export default function WeeklyPulse({ onNavigate, businessName, initialPeriod = 
       if (data.audioBase64 && data.mimeType) {
         if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
         audioUrlRef.current = base64ToBlobUrl(data.audioBase64, data.mimeType);
+        setAudioUrl(audioUrlRef.current);
         setTtsUsed(true);
         setDuration(0); // real duration arrives with loadedmetadata
       } else {
+        setAudioUrl(null);
         setTtsUsed(false);
         setDuration(estimateDuration(data.script));
       }
@@ -681,10 +684,10 @@ export default function WeeklyPulse({ onNavigate, businessName, initialPeriod = 
         <NavigationBar onNavigate={onNavigate} currentPage="pulse" />
 
         {/* Hidden audio element for real TTS playback */}
-        {ttsUsed && audioUrlRef.current && (
+        {ttsUsed && audioUrl && (
           <audio
             ref={audioRef}
-            src={audioUrlRef.current}
+            src={audioUrl}
             preload="metadata"
             onLoadedMetadata={handleLoadedMetadata}
             onTimeUpdate={handleTimeUpdate}
