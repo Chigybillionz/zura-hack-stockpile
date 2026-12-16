@@ -7,6 +7,7 @@ Branch: `cleanup/production-readiness`
 - Replaced the backend's placeholder `npm test` command with the existing database-free unit tests.
 - Changed request logging to record method, response status, and duration without URLs or query data.
 - Removed the hardcoded JWT signing fallback; token issuance now requires the configured `JWT_SECRET`.
+- Removed duplicate translation keys whose later values were already the effective values at runtime.
 
 ## Deliberately skipped
 
