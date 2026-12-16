@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import useInView from './useInView';
+import useInView from '../../hooks/useInView';
 
 /**
  * Count-up number that starts when it scrolls into view (runs once).

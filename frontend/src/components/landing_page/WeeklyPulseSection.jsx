@@ -8,7 +8,7 @@
  */
 
 import { BarChart2, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
-import useInView from './useInView';
+import useInView from '../../hooks/useInView';
 import { AnimatedCounter } from './motionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 

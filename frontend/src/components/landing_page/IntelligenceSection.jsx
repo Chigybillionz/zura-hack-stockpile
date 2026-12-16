@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
-import useInView from './useInView';
+import useInView from '../../hooks/useInView';
 import { AnimatedCounter } from './motionPrimitives';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
