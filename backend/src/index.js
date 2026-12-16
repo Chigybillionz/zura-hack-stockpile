@@ -38,7 +38,15 @@ app.use('/api/transactions', transactionRoutes);
 app.use('/api/debtors', require('./routes/DebtorRoutes'));
 app.use('/api/notifications', require('./routes/NotificationRoutes'));
 app.use('/api/portability', require('./routes/PortabilityRoutes'));
-app.use('/api/ai', strictLimiter, require('./routes/AIRoutes'));
+let aiRoutes;
+app.use('/api/ai', strictLimiter, (req, res, next) => {
+  try {
+    aiRoutes ||= require('./routes/AIRoutes');
+    return aiRoutes(req, res, next);
+  } catch (error) {
+    return next(error);
+  }
+});
 app.use('/api/savings', require('./routes/SavingsRoutes'));
 
 app.get('/', (req, res) => res.status(200).json({
@@ -59,13 +67,15 @@ app.use((error, req, res, next) => {
 });
 
 async function startServer() {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is required. Set it before starting the backend.');
+  const requiredVariables = ['MONGO_URI', 'JWT_SECRET', 'GEMINI_API_KEY'];
+  const missingVariables = requiredVariables.filter((name) => !process.env[name]?.trim());
+  if (missingVariables.length) {
+    throw new Error(`Missing required environment variables: ${missingVariables.join(', ')}`);
+  }
   if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGINS?.trim()) {
     throw new Error('CORS_ORIGINS is required in production.');
   }
-  const mongoUri = process.env.MONGO_URI || (process.env.NODE_ENV === 'production' ? null : 'mongodb://localhost:27017/marketpulse');
-  if (!mongoUri) throw new Error('MONGO_URI is required in production.');
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(process.env.MONGO_URI);
   const port = process.env.PORT || 5000;
   const server = app.listen(port, '0.0.0.0', () => console.log(`Stockpile API listening on port ${port}`));
 

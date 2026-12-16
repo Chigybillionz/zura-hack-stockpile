@@ -3,9 +3,8 @@ import apiClient from './api';
 /**
  * Check if the authenticated user has a Trade PIN configured
  */
-export const checkPinRequirement = async (email) => {
-  const query = email ? `?email=${encodeURIComponent(email)}` : '';
-  return apiClient(`/portability/check-pin${query}`, {
+export const checkPinRequirement = async () => {
+  return apiClient('/portability/check-pin', {
     method: 'GET',
   });
 };
@@ -13,9 +12,8 @@ export const checkPinRequirement = async (email) => {
 /**
  * Fetch all export history records for the current user
  */
-export const getExportHistory = async (email) => {
-  const query = email ? `?email=${encodeURIComponent(email)}` : '';
-  return apiClient(`/portability/history${query}`, {
+export const getExportHistory = async () => {
+  return apiClient('/portability/history', {
     method: 'GET',
   });
 };
@@ -23,13 +21,12 @@ export const getExportHistory = async (email) => {
 /**
  * Request a new data export with optional Trade PIN authorization
  */
-export const requestDataExport = async (format = 'CSV', pin = null, email = null) => {
+export const requestDataExport = async (format = 'CSV', pin = null) => {
   return apiClient('/portability/export', {
     method: 'POST',
     body: JSON.stringify({
       format,
       pin,
-      email,
     }),
   });
 };
@@ -37,27 +34,12 @@ export const requestDataExport = async (format = 'CSV', pin = null, email = null
 /**
  * Download a previously saved export file
  */
-export const downloadExportFile = async (exportId, fileName, email = null) => {
+export const downloadExportFile = async (exportId, fileName) => {
   try {
-    const API_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://zura-hack-stockpile.onrender.com/api';
-    const token = localStorage.getItem('token');
-    const query = email ? `?email=${encodeURIComponent(email)}` : '';
-
-    const headers = {};
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const response = await fetch(`${API_URL}/portability/download/${exportId}${query}`, {
+    const blob = await apiClient(`/portability/download/${encodeURIComponent(exportId)}`, {
       method: 'GET',
-      headers,
+      responseType: 'blob',
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to download file (${response.status})`);
-    }
-
-    const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

@@ -64,7 +64,7 @@ zura-hack-stockpile/
 
 ### Web & API
 - **Frontend:** React `^19.0.0`, Vite, TailwindCSS, Lucide React, React Router DOM
-- **Backend:** Node.js `>=18.0.0`, Express `^5.0.0`, MongoDB, Mongoose, JWT, Bcrypt
+- **Backend:** Node.js `>=20`, Express `^5.0.0`, MongoDB, Mongoose, JWT, Bcrypt
 - **Voice AI:** ElevenLabs Scribe (speech-to-text) with Google Gemini audio analysis and fallback
 
 ---
@@ -118,8 +118,6 @@ npm install
 Create a `.env.local` file in `frontend/`:
 ```env
 VITE_API_URL=http://localhost:5000/api
-VITE_GEMINI_API_KEY=your_gemini_api_key
-VITE_APP_NAME=Stockpile
 ```
 Start frontend:
 ```bash

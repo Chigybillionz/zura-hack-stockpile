@@ -4,6 +4,9 @@ Branch: `cleanup/production-readiness`
 
 ## Changed
 
+- Centralized frontend API URL selection and `/api` normalization in `frontend/src/config.js`; the frontend now reads only `VITE_API_URL`. Email and portability requests use the shared authenticated API client, including blob downloads.
+- Replaced frontend environment examples with the single API URL setting and documented backend variables as required or optional. Renamed the example email sender to Stockpile and the local MongoDB database to `stockpile_dev`.
+- Backend startup now checks `MONGO_URI`, `JWT_SECRET`, and `GEMINI_API_KEY` together and reports missing variable names without values. Gemini routes load after startup validation.
 - Removed email-only API authentication. Account and data endpoints now require JWT access tokens, and PIN/password recovery uses five-minute, purpose-bound tokens issued only after OTP verification.
 - Protected every debtor route and scoped debtor reads, updates, and linked transaction cleanup to the authenticated trader's account. Existing debtor email ownership is migrated when an account email changes.
 - Required `JWT_SECRET` at startup and `MONGO_URI` plus `CORS_ORIGINS` in production, and delayed HTTP listening until MongoDB connects. Added SIGTERM/SIGINT shutdown handling.

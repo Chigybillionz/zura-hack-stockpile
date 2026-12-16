@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiClient } from "../services/api";
 import {
   ChevronLeft,
   Edit3,
@@ -29,8 +30,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
         if (!userEmail) return;
 
         // Try to fetch from backend first
-        const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
-        await fetch(`${apiUrl}/welcome-auth/profile?email=${encodeURIComponent(userEmail)}`);
+        await apiClient(`/welcome-auth/profile/${encodeURIComponent(userEmail)}`, { method: "GET" });
         
         // For now, use localStorage as fallback
         const savedStatus = localStorage.getItem("emailChangeStatus");
@@ -84,23 +84,10 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
     setEmailError("");
 
     try {
-      const userEmail = email || localStorage.getItem("email");
-      const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
-
-      const response = await fetch(`${apiUrl}/welcome-auth/email`, {
+      const data = await apiClient("/welcome-auth/email", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({ email: userEmail, newEmail: newEmail.trim() }),
+        body: JSON.stringify({ newEmail: newEmail.trim() }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to update email");
-      }
 
       // Update local state
       if (setEmail) setEmail(newEmail.trim());

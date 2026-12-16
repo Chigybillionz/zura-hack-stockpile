@@ -1,12 +1,4 @@
-const RAW_API_URL =
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_BACKEND_URL ||
-  'https://zura-hack-stockpile.onrender.com/api';
-
-// All backend routes live under /api. Normalize the configured base URL so a
-// value like "https://my-backend.onrender.com" (missing the /api suffix) still
-// reaches the API instead of 404ing at the site root.
-const API_URL = `${RAW_API_URL.trim().replace(/\/+$/, '').replace(/\/api$/, '')}/api`;
+import { API_BASE_URL } from '../config';
 
 /**
  * A central wrapper around fetch that automatically includes the JWT token
@@ -14,6 +6,7 @@ const API_URL = `${RAW_API_URL.trim().replace(/\/+$/, '').replace(/\/api$/, '')}
  */
 export const apiClient = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
+  const { responseType = 'json', ...requestOptions } = options;
   
   const headers = {
     'Content-Type': 'application/json',
@@ -27,12 +20,13 @@ export const apiClient = async (endpoint, options = {}) => {
   }
 
   const config = {
-    ...options,
+    ...requestOptions,
     headers,
   };
 
   try {
-    const response = await fetch(`${API_URL}${endpoint}`, config);
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    if (responseType === 'blob' && response.ok) return await response.blob();
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -41,7 +35,7 @@ export const apiClient = async (endpoint, options = {}) => {
       }
       const fallbackMessage =
         response.status === 404
-          ? 'Not found (404). Check that VITE_API_URL or VITE_BACKEND_URL points to the correct backend and includes /api.'
+          ? 'Not found (404). Check that VITE_API_URL points to the correct backend and includes /api.'
           : `API request failed (${response.status})`;
       const error = new Error(data.error || data.message || fallbackMessage);
       error.status = response.status;

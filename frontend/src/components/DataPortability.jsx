@@ -34,8 +34,8 @@ export default function DataPortability({ onNavigate, onBack, profilePicture, em
       setIsLoading(true);
       try {
         const [historyRes, pinRes] = await Promise.allSettled([
-          getExportHistory(activeEmail),
-          checkPinRequirement(activeEmail),
+          getExportHistory(),
+          checkPinRequirement(),
         ]);
 
         if (isMounted) {
@@ -97,7 +97,7 @@ export default function DataPortability({ onNavigate, onBack, profilePicture, em
   const handleDownloadExisting = async (record) => {
     try {
       showToast(`Downloading ${record.name}...`);
-      await downloadExportFile(record.id, record.name, activeEmail);
+      await downloadExportFile(record.id, record.name);
     } catch (err) {
       console.error("Failed to download export:", err);
       showToast(`Error downloading file: ${err.message}`);
@@ -121,7 +121,7 @@ export default function DataPortability({ onNavigate, onBack, profilePicture, em
     setPinError("");
 
     try {
-      const res = await requestDataExport(format.toUpperCase(), pinValue, activeEmail);
+      const res = await requestDataExport(format.toUpperCase(), pinValue);
 
       if (res && res.success && res.exportRecord) {
         // Add new database record to local state
@@ -131,7 +131,7 @@ export default function DataPortability({ onNavigate, onBack, profilePicture, em
         if (res.downloadData) {
           triggerClientDownload(res.downloadData, res.fileName, res.mimeType || "text/plain");
         } else if (res.exportRecord.id) {
-          await downloadExportFile(res.exportRecord.id, res.exportRecord.name, activeEmail);
+          await downloadExportFile(res.exportRecord.id, res.exportRecord.name);
         }
 
         setShowPinModal(false);
