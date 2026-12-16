@@ -30,7 +30,7 @@ Branch: `cleanup/production-readiness`
 - Removed unread savings loading/stats state and the unused stats request; the savings plan/history shown to users is unchanged.
 - Deferred initial notification and Pulse data-loader calls to the next microtask so effects do not trigger synchronous state updates.
 - Added explicit hook dependencies and stable callbacks for async loaders and form sync effects; allowed the language provider's stable hook/constants exports in Fast Refresh lint.
-- Recompressed the four market category PNGs with lossless DEFLATE settings; decompressed pixel data was verified byte-for-byte identical. Combined asset size decreased by about 1.0 MB.
+- Converted the four market category images to visually matching WebP at quality 80; each is below 200 kB (combined size about 382 kB versus 5.8 MB for the optimized PNGs). Updated the app references and removed the unused PNG originals after searching the repository.
 - Established `backend/src/utils/financialEngine.js` as the canonical money calculation module; the frontend now imports it through a thin adapter, preserving the existing calculations across both runtimes.
 - Reused the backend phone normalizer in the frontend WhatsApp service and added shared number, naira, date, and time formatters used by backend messages and frontend screens.
 - Kept the existing API service as the shared network/error layer and updated the savings and WhatsApp helpers to use shared utilities rather than repeated local logic.
@@ -51,7 +51,6 @@ Branch: `cleanup/production-readiness`
 
 - The deployed Vercel domain could not be confirmed from repository configuration; Render currently has `https://zura-hack-stockpile.vercel.app` as the CORS origin. Confirm this alias or replace it in Render's `CORS_ORIGINS` before deployment. No wildcard Vercel origin was added.
 - MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
-- The requested WebP conversion of the four market category images remains incomplete. No local WebP conversion tool is available in this environment; the prior lossless PNG optimization preserves exact decoded pixels but leaves assets above the requested 200 kB target. Do not replace them with regenerated imagery because that would alter the demo visuals.
 - Extraction of the named oversized screen components and backend services/controllers remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; remaining files need smaller follow-up changes.
 - Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
 - The jscpd scan still reports repeated CSS responsive rules and repeated JSX shells. They were left untouched in this pass because consolidating responsive selectors or replacing separate page markup can alter rendered behavior; the requested named-file decompositions also need focused, screen-by-screen validation.
@@ -76,7 +75,7 @@ Branch: `cleanup/production-readiness`
 - After `409e39e`, frontend lint, build, and tests pass, and all 26 backend `node:test` tests pass using in-memory MongoDB. The frontend bundle remains 757.92 kB (200.11 kB gzipped).
 - Backend and frontend `npm audit --omit=dev` report zero vulnerabilities after updating the backend production lockfile.
 - Phase 1 validation uses the existing database-free backend test suite; database integration suites remain skipped to avoid unverified database writes.
-- The four category PNGs decreased from 6,812,894 bytes combined to 5,807,450 bytes combined. Their decompressed pixel data is unchanged.
+- The four optimized category PNGs had totaled 5,807,450 bytes; the visually inspected WebP replacements total about 382 kB, each below the 200 kB target.
 - After `f222437`, frontend lint, build, frontend tests, and backend tests passed (4 frontend and 26 backend tests). The build still had a 756.55 kB entry chunk warning before route splitting.
 - After `7a3e8d7`, format check, lint, build, and both test suites passed.
 - After `8fbded8`, format check, lint, build, and both test suites passed. The initial JavaScript chunk is 289.38 kB (93.11 kB gzipped); route screens are separate chunks.
