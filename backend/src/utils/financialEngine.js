@@ -16,11 +16,12 @@ const DEFAULT_ESTIMATED_COST_RATIO = 0.75;
 function classifyTransaction(tx) {
   if (tx.financialClass) return tx.financialClass;
 
-  const desc = (tx.description || '').toLowerCase();
+  const desc = (tx.description || tx.title || '').toLowerCase();
   const cat = (tx.category || '').toLowerCase();
   const source = (tx.source || '').toLowerCase();
   const isCreditRec = Boolean(
     tx.isCreditRecovery ||
+    tx.type === 'recovery' ||
     cat.includes('credit repayment') ||
     source.includes('credit payment') ||
     desc.includes('debt recovered') ||
@@ -42,7 +43,9 @@ function classifyTransaction(tx) {
     return 'CREDIT_SALE';
   }
 
-  if (tx.type === 'Income') {
+  const isIncome = tx.type === 'Income' || tx.type === 'credit' || tx.isPositive === true;
+
+  if (isIncome) {
     if (cat.includes('loan') || desc.includes('loan') || desc.includes('borrowed') || cat.includes('borrow')) {
       return 'LOAN_BORROWED';
     }
@@ -104,14 +107,23 @@ function classifyTransaction(tx) {
 /**
  * Computes Cost of Goods Sold for a sale transaction
  */
-function computeCogsForTransaction(tx) {
-  if (tx.cogs !== undefined && tx.cogs > 0) return Number(tx.cogs);
-  if (tx.costPrice !== undefined && tx.costPrice > 0) {
+function computeCogsForTransaction(tx, productCatalog = []) {
+  if (tx.cogs !== undefined && Number(tx.cogs) > 0) return Number(tx.cogs);
+  if (tx.costPrice !== undefined && Number(tx.costPrice) > 0) {
     return Number(tx.costPrice) * (Number(tx.quantity) || 1);
   }
 
-  // Fallback: estimate cost based on retail margin
-  const amount = Number(tx.amount) || 0;
+  const description = (tx.description || tx.title || '').toLowerCase();
+  const matchedProduct = (productCatalog || []).find(
+    (product) => product?.name && description.includes(product.name.toLowerCase())
+  );
+  if (matchedProduct && Number(matchedProduct.costPrice) > 0) {
+    return Number(matchedProduct.costPrice) * (Number(tx.quantity) || 1);
+  }
+
+  const amount = typeof tx.amount === 'string'
+    ? Number(tx.amount.replace(/[^0-9.]/g, ''))
+    : Number(tx.amount) || 0;
   return Math.round(amount * DEFAULT_ESTIMATED_COST_RATIO);
 }
 
@@ -119,7 +131,7 @@ function computeCogsForTransaction(tx) {
  * Computes complete financial analytics for a collection of transactions
  */
 function calculateFinancials(transactions = [], options = {}) {
-  const { previousCashBalance = 0 } = options;
+  const { productCatalog = [], previousCashBalance = 0 } = options;
 
   let salesRevenue = 0;
   let creditSales = 0;
@@ -149,7 +161,9 @@ function calculateFinancials(transactions = [], options = {}) {
   };
 
   for (const rawTx of transactions) {
-    const amount = Number(rawTx.amount) || 0;
+    const amount = typeof rawTx.amount === 'string'
+      ? Number(rawTx.amount.replace(/[^0-9.]/g, ''))
+      : Number(rawTx.amount) || 0;
     const fClass = classifyTransaction(rawTx);
     const tx = { ...rawTx, financialClass: fClass, computedAmount: amount };
 
@@ -157,7 +171,7 @@ function calculateFinancials(transactions = [], options = {}) {
       case 'SALES_REVENUE':
         salesRevenue += amount;
         cashSales += amount;
-        const cogsAmount = computeCogsForTransaction(rawTx);
+        const cogsAmount = computeCogsForTransaction(rawTx, productCatalog);
         totalCogs += cogsAmount;
         categorizedBreakdown.revenue.push(tx);
         break;
@@ -165,7 +179,7 @@ function calculateFinancials(transactions = [], options = {}) {
       case 'CREDIT_SALE':
         salesRevenue += amount;
         creditSales += amount;
-        const creditCogs = computeCogsForTransaction(rawTx);
+        const creditCogs = computeCogsForTransaction(rawTx, productCatalog);
         totalCogs += creditCogs;
         categorizedBreakdown.revenue.push(tx);
         break;
@@ -277,9 +291,21 @@ function calculateFinancials(transactions = [], options = {}) {
   };
 }
 
+function filterTodayTransactions(transactions = []) {
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+  return (transactions || []).filter((transaction) => {
+    const date = new Date(transaction.date || transaction.createdAt || transaction.rawDate || Date.now());
+    return date >= startOfDay && date <= endOfDay;
+  });
+}
+
 module.exports = {
   classifyTransaction,
   computeCogsForTransaction,
   calculateFinancials,
+  filterTodayTransactions,
   DEFAULT_ESTIMATED_COST_RATIO,
 };
