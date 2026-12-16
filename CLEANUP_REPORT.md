@@ -37,6 +37,11 @@ Branch: `cleanup/production-readiness`
 - Split translation dictionaries by language and load selected non-English dictionaries lazily; added a test that each language has the same key set as English.
 - Extracted route definitions from `App.jsx` into `routes.jsx` and `paths.js` without changing route paths or guards.
 - Ran `npx jscpd frontend/src backend/src`: 155 clone blocks remain (CSS 66, JavaScript 26, JSX 63; 4.93% of analyzed lines). The scan no longer reports duplicated financial-engine or phone-normalization implementations.
+- Renamed lowercase React component files to PascalCase with `git mv`, corrected the `listeng.jsx` filename to `Listening.jsx`, and updated imports while keeping the app's route IDs unchanged.
+- Renamed `frontend/public/marketcateoryimages/` to `market-category-images/` and updated the four category asset URLs.
+- Split backend startup into `src/app.js`, `src/server.js`, and `src/config/{env,db}.js`; importing the app no longer opens a listener or connects to MongoDB.
+- Converted backend tests to `node:test` files and replaced direct database integration scripts with tests that connect only to a pinned `mongodb-memory-server` instance. Added auth-token and cross-trader debtor access tests.
+- Rewrote the README, moved Gemini and Vercel deployment guides into `docs/`, and documented the voice-to-ledger request flow in `docs/ARCHITECTURE.md`.
 
 ## Deliberately skipped
 
@@ -45,6 +50,7 @@ Branch: `cleanup/production-readiness`
 - Route-level JavaScript splitting and extraction of the large screen components were deferred. Lazy routes can add a loading state between existing screens, which risks diverging from the demo. The current main JavaScript bundle remains 833.71 kB (220.11 kB gzipped) and triggers Vite's 500 kB warning.
 - Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
 - The jscpd scan still reports repeated CSS responsive rules and repeated JSX shells. They were left untouched in this pass because consolidating responsive selectors or replacing separate page markup can alter rendered behavior; the requested named-file decompositions also need focused, screen-by-screen validation.
+- The configured Vercel URL could not be reached from the available web checker, so the deployed app's live availability and repo link ownership were not independently confirmed. The README identifies the Vercel host from the existing Render CORS configuration and Git remote.
 - Pre-existing visual edits in `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
 - Pre-existing edits in `frontend/src/components/coach/VoiceCoach.jsx` and `frontend/src/components/profile.jsx` were preserved, with narrow lint fixes applied. Their whole-file changes were included in commit `bf77bd8` when those files were staged; review that combined commit diff if the original edits need separate attribution.
 - Outer workspace build logs were left untouched.
@@ -62,6 +68,7 @@ Branch: `cleanup/production-readiness`
 - Frontend build and tests pass; backend and root test commands pass.
 - Phase 2 frontend lint, build, and tests pass; backend database-free tests pass. The frontend build still reports the existing large-bundle and ineffective dynamic-import warnings.
 - After `ca17fd3`, frontend lint, build, and tests pass, as do the database-free backend tests. The main bundle is 757.91 kB (200.11 kB gzipped); the large-chunk and ineffective dynamic-import warnings remain.
+- After `409e39e`, frontend lint, build, and tests pass, and all 26 backend `node:test` tests pass using in-memory MongoDB. The frontend bundle remains 757.92 kB (200.11 kB gzipped).
 - Backend and frontend `npm audit --omit=dev` report zero vulnerabilities after updating the backend production lockfile.
 - Phase 1 validation uses the existing database-free backend test suite; database integration suites remain skipped to avoid unverified database writes.
 - The four category PNGs decreased from 6,812,894 bytes combined to 5,807,450 bytes combined. Their decompressed pixel data is unchanged.
