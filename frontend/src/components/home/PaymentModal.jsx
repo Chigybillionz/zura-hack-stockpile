@@ -56,7 +56,7 @@ export default function PaymentModal({
   const [isSearchingMerchant, setIsSearchingMerchant] = useState(false);
 
   // PIN & Security State
-  const [hasUserPin, setHasUserPin] = useState(() => localStorage.getItem("hasPin") === "true");
+  const [, setHasUserPin] = useState(() => localStorage.getItem("hasPin") === "true");
   // pinMode: 'verify' (existing user) | 'create' (first-time step 1) | 'confirm' (first-time step 2)
   const [pinMode, setPinMode] = useState("verify");
   const [pin, setPin] = useState("");
@@ -271,7 +271,7 @@ export default function PaymentModal({
         if (userEmail) {
           await verifyPin(userEmail, pin);
         }
-      } catch (err) {
+      } catch {
         setIsSubmitting(false);
         triggerShake("Incorrect Trade PIN. Please try again.");
         return;

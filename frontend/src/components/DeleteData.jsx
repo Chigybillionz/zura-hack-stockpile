@@ -99,20 +99,13 @@ export default function DeleteData({ onNavigate, onBack, email }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const [deletionInfo, setDeletionInfo] = useState(null);
 
   const activeEmail = email || localStorage.getItem("email") || "";
   const canDelete = confirmText.trim().toUpperCase() === "DELETE";
 
   useEffect(() => {
     if (activeEmail) {
-      getDeletionStatus(activeEmail)
-        .then((res) => {
-          if (res && res.hasRequest) {
-            setDeletionInfo(res);
-          }
-        })
-        .catch(() => {});
+      getDeletionStatus(activeEmail).catch(() => null);
     }
   }, [activeEmail]);
 

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export default function Email({ onNavigate, onBack, email, setEmail }) {
-  const [isChanging, setIsChanging] = useState(false);
+  const isChanging = false;
   const [changeStatus, setChangeStatus] = useState({
     remainingChanges: 3,
     cooldownDays: 0,
@@ -30,7 +30,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
         // Try to fetch from backend first
         const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
-        const response = await fetch(`${apiUrl}/welcome-auth/profile?email=${encodeURIComponent(userEmail)}`);
+        await fetch(`${apiUrl}/welcome-auth/profile?email=${encodeURIComponent(userEmail)}`);
         
         // For now, use localStorage as fallback
         const savedStatus = localStorage.getItem("emailChangeStatus");

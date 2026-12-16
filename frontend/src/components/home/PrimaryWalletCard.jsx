@@ -12,7 +12,6 @@ export default function PrimaryWalletCard({
   moneyIn = 0,
   moneyOut = 0,
   netProfit = null,
-  netCashFlow = null,
   transactionsList = [],
   onOpenPayment,
   onOpenReceive,

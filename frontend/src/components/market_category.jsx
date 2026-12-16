@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { updateProfile, updateCategory } from "../services/authService";
+import { updateCategory } from "../services/authService";
 import { useLanguage } from "../i18n/LanguageContext";
 
 const CATEGORIES = [

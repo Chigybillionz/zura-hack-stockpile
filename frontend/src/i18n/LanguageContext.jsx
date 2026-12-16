@@ -30,7 +30,7 @@ function getInitialLanguage() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && translations[saved]) return saved;
-  } catch (err) {
+  } catch {
     // localStorage unavailable (private mode) — fall through to default.
   }
   return DEFAULT_LANGUAGE;
@@ -45,7 +45,7 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, language);
-    } catch (err) {
+    } catch {
       // ignore persistence failures
     }
   }, [language]);
@@ -75,7 +75,7 @@ export function LanguageProvider({ children }) {
       setLanguageState(lang);
       try {
         localStorage.setItem(STORAGE_KEY, lang);
-      } catch (e) {
+      } catch {
         // ignore
       }
 
@@ -89,7 +89,7 @@ export function LanguageProvider({ children }) {
               .then(({ updateLanguage }) => updateLanguage(email, lang))
               .catch((err) => console.warn("Failed to sync language to backend:", err));
           }
-        } catch (e) {
+        } catch {
           // ignore background sync errors
         }
       }

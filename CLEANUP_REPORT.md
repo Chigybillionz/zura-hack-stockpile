@@ -13,6 +13,7 @@ Branch: `cleanup/production-readiness`
 - Removed unused frontend imports and a dead wallet calculation; rendered components are unchanged.
 - Clarified local savings fallbacks and removed redundant initial assignments without changing fallback results.
 - Declared the notification count loader before its effect and documented its silent fallback.
+- Removed unused frontend parameters, state values, catches, and imports while retaining existing requests and state updates.
 
 ## Deliberately skipped
 

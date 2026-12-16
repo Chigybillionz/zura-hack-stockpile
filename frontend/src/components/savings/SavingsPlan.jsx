@@ -1,18 +1,9 @@
 import { useState, useEffect } from 'react';
 import {
   PiggyBank,
-  TrendingUp,
-  TrendingDown,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
-  Clock,
-  ArrowRight,
-  ChevronRight,
-  Wallet,
-  Calendar,
   Sparkles,
-  ArrowDownLeft,
   X,
   History,
   Info,
@@ -34,9 +25,9 @@ export default function SavingsPlan({
   transactionsList = [],
 }) {
   const isDesktop = useIsDesktop();
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [plan, setPlan] = useState(null);
-  const [stats, setStats] = useState({ totalSaved: 0, savedThisWeek: 0, savedThisMonth: 0 });
+  const [, setStats] = useState({ totalSaved: 0, savedThisWeek: 0, savedThisMonth: 0 });
   const [history, setHistory] = useState([]);
   const [notice, setNotice] = useState(null);
 
@@ -77,7 +68,7 @@ export default function SavingsPlan({
       setNotice(`✅ Recorded: You set aside ${fmt(plan.recommendation.recommendedAmount)} into your personal account/safe!`);
       await loadAllSavingsData();
       setTimeout(() => setNotice(null), 4000);
-    } catch (err) {
+    } catch {
       alert('Could not update status. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -97,7 +88,7 @@ export default function SavingsPlan({
       setNotice(`✅ Recorded: You set aside ${fmt(val)} for personal savings today!`);
       await loadAllSavingsData();
       setTimeout(() => setNotice(null), 4000);
-    } catch (err) {
+    } catch {
       alert('Could not record custom amount. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -111,7 +102,7 @@ export default function SavingsPlan({
       setNotice('Noted: You chose to keep all cash inside your business today.');
       await loadAllSavingsData();
       setTimeout(() => setNotice(null), 4000);
-    } catch (err) {
+    } catch {
       alert('Could not update status. Please try again.');
     } finally {
       setIsSubmitting(false);

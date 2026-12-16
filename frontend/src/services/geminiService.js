@@ -51,7 +51,7 @@ export const askBusinessCoach = async ({
   });
 };
 
-export const generateTextResponse = async (prompt) => {
+export const generateTextResponse = async () => {
   try {
     // Phase 3 note: moved to backend, this function isn't used by the app yet.
     // If needed in the future, create a backend endpoint for text completion.
@@ -63,7 +63,7 @@ export const generateTextResponse = async (prompt) => {
   }
 };
 
-export const analyzeMarketTrend = async (description) => {
+export const analyzeMarketTrend = async () => {
   try {
     console.warn("analyzeMarketTrend is deprecated in frontend");
     return "Not implemented on backend yet.";

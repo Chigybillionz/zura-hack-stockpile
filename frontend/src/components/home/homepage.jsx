@@ -30,7 +30,6 @@ export default function Homepage({
   netCashFlow = null,
   transactionsList = [],
   setBalance,
-  setMoneyIn,
   setMoneyOut,
   setTransactionsList,
   onDeleteTransaction,

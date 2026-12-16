@@ -102,7 +102,6 @@ function TransactionCard({ item, t, onErase }) {
 
 export default function History({
   onNavigate,
-  balance,
   transactionsList,
   businessName,
   onDeleteTransaction,

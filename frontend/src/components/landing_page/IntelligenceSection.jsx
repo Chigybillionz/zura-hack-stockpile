@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { TrendingUp, TrendingDown, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
 import useInView from './useInView';
 import { AnimatedCounter } from './motionPrimitives';
-import { useLanguage } from '../../i18n/LanguageContext';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -14,8 +12,6 @@ const staged = (visible, delay) => ({
 
 export default function IntelligenceSection() {
   const [sectionRef, sectionInView] = useInView({ threshold: 0.15 });
-  const { t } = useLanguage();
-  const [hoveredDay, setHoveredDay] = useState(null);
 
   const dailyTrend = [
     { day: 'Mon', revenue: 320000, expenses: 240000, profit: 80000, label: '₦80k net' },
@@ -340,8 +336,6 @@ export default function IntelligenceSection() {
                       <div
                         key={idx}
                         className="flex items-center gap-3 text-xs"
-                        onMouseEnter={() => setHoveredDay(item.day)}
-                        onMouseLeave={() => setHoveredDay(null)}
                       >
                         <span className="w-8 font-semibold text-gray-500">{item.day}</span>
                         <div className="flex-1 flex flex-col gap-1">
