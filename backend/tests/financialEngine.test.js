@@ -1,14 +1,12 @@
 const { calculateFinancials, classifyTransaction } = require('../src/utils/financialEngine');
+const { test } = require('node:test');
+const strictAssert = require('node:assert/strict');
 
 function assert(condition, message) {
-  if (!condition) {
-    console.error(`❌ FAILED: ${message}`);
-    process.exit(1);
-  } else {
-    console.log(`✅ PASSED: ${message}`);
-  }
+  strictAssert.ok(condition, message);
 }
 
+test('financial engine nets sales, credit and cash flows correctly', () => {
 console.log('--------------------------------------------------');
 console.log('🧪 TESTING STOCKPILE FINANCIAL CALCULATION ENGINE');
 console.log('--------------------------------------------------\n');
@@ -159,3 +157,4 @@ console.log('\nTest 8: Full Day Multi-Transaction Simulation');
 }
 
 console.log('\n🎉 ALL 8 SCENARIOS PASSED WITH 100% ACCOUNTING ACCURACY!');
+});

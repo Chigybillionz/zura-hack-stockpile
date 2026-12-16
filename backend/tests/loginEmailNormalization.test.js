@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { test } = require('node:test');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const WelcomeUser = require('../src/models/WelcomeUser');
@@ -21,7 +23,7 @@ async function runLoginEmailNormalizationTest() {
     };
   };
   jwt.sign = () => 'unit-test-token';
-  process.env.JWT_SECRET = 'test-only-placeholder';
+  process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 
   try {
     const result = await login('  MERCHANT@Example.com  ', 'correct-password');
@@ -41,7 +43,4 @@ async function runLoginEmailNormalizationTest() {
   }
 }
 
-runLoginEmailNormalizationTest().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+test('login normalizes email before account lookup', runLoginEmailNormalizationTest);

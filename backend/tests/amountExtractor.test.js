@@ -1,3 +1,5 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
 const { extractAmountFromTranscript } = require('../src/utils/amountExtractor');
 
 const testCases = [
@@ -17,23 +19,9 @@ const testCases = [
   { input: "Chidinma bought something", expected: null }
 ];
 
-let failed = 0;
-console.log("=== Testing Amount Extractor ===");
-for (const tc of testCases) {
-  const res = extractAmountFromTranscript(tc.input);
-  const amount = res ? res.amount : null;
-  const pass = amount === tc.expected;
-  if (pass) {
-    console.log(`[PASS] "${tc.input}" => ${amount}`);
-  } else {
-    console.error(`[FAIL] "${tc.input}" => Expected: ${tc.expected}, Got: ${amount}`);
-    failed++;
-  }
-}
-
-if (failed === 0) {
-  console.log("=== ALL TEST CASES PASSED ===");
-} else {
-  console.error(`=== ${failed} TESTS FAILED ===`);
-  process.exit(1);
+for (const testCase of testCases) {
+  test(`extracts amount from ${JSON.stringify(testCase.input)}`, () => {
+    const result = extractAmountFromTranscript(testCase.input);
+    assert.equal(result?.amount ?? null, testCase.expected);
+  });
 }

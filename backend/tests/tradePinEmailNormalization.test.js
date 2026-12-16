@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { test } = require('node:test');
 const bcrypt = require('bcryptjs');
 const WelcomeUser = require('../src/models/WelcomeUser');
 const { verifyTradePin, hasTradePin } = require('../src/services/WelcomeAuthService');
@@ -23,7 +24,4 @@ async function runTradePinUserIdTest() {
   }
 }
 
-runTradePinUserIdTest().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+test('trade PIN service looks up accounts by authenticated user ID', runTradePinUserIdTest);
