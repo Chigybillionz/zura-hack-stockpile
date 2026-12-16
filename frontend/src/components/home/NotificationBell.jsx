@@ -32,6 +32,15 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const panelRef = useRef(null);
 
+  async function fetchUnreadCount() {
+    try {
+      const data = await getUnreadCount();
+      setUnreadCount(data.count || 0);
+    } catch {
+      // Keep the current badge count if notifications are unavailable.
+    }
+  }
+
   // Close panel when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -74,15 +83,6 @@ export default function NotificationBell() {
     const interval = setInterval(fetchUnreadCount, 60000);
     return () => clearInterval(interval);
   }, []);
-
-  async function fetchUnreadCount() {
-    try {
-      const data = await getUnreadCount();
-      setUnreadCount(data.count || 0);
-    } catch (err) {
-      // Silent fail — don't break UI if backend is down
-    }
-  }
 
   async function fetchNotifications() {
     setLoading(true);

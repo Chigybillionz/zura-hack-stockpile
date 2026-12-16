@@ -12,6 +12,7 @@ Branch: `cleanup/production-readiness`
 - Added root `npm run lint` and included the database-free backend suite in root `npm test`.
 - Removed unused frontend imports and a dead wallet calculation; rendered components are unchanged.
 - Clarified local savings fallbacks and removed redundant initial assignments without changing fallback results.
+- Declared the notification count loader before its effect and documented its silent fallback.
 
 ## Deliberately skipped
 
