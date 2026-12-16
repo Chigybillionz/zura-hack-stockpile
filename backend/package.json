@@ -12,7 +12,7 @@
     "test": "node tests/financialEngineTest.js && node tests/test_amount_extractor.js && node tests/traderTagTest.js && node --test tests/test_recent_cash_sales.js && node tests/test_login_email_normalization.js && node tests/test_trade_pin_email_normalization.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20"
   },
   "keywords": [],
   "author": "",
@@ -24,10 +24,15 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.6.3",
     "nodemailer": "^10.0.0",
-    "nodemon": "3.1.11",
-    "otp-generator": "^4.0.1"
+    "otp-generator": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
