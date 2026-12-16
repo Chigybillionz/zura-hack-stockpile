@@ -1,5 +1,7 @@
+import englishTranslations from './en.js';
+
 const translationLoaders = {
-  English: () => import('./en.js'),
+  English: async () => ({ default: englishTranslations }),
   Pidgin: () => import('./pidgin.js'),
   Efik: () => import('./efik.js'),
   Yoruba: () => import('./yoruba.js'),
