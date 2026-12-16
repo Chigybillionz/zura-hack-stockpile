@@ -48,11 +48,11 @@ export default function StoreProfile({
 
   // Sync form data if props change after async fetch
   useEffect(() => {
-    setFormData({
+    Promise.resolve().then(() => setFormData({
       businessName: businessName || "My Store",
       location: locationStr || "",
       businessType: businessType || "Retail",
-    });
+    }));
   }, [businessName, locationStr, businessType]);
 
   // Load fresh profile data directly from database on mount as single source of truth

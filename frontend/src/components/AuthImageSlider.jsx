@@ -19,15 +19,13 @@ function AuthImageSlider({
   const [isTransitioning, setIsTransitioning] = useState(true);
   const timerRef = useRef(null);
 
-  const imagesKey = images.join(",");
-
   // Preload all slide images on mount or when image list changes
   useEffect(() => {
     images.forEach((src) => {
       const img = new Image();
       img.src = src;
     });
-  }, [imagesKey]);
+  }, [images]);
 
   // Advance slide every intervalMs (2 seconds)
   useEffect(() => {

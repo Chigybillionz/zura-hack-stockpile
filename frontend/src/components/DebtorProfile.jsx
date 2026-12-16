@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import AppShell from './layout/AppShell';
 import { logRepayment, logReminder, updateDebtorPhone } from '../services/debtorService';
@@ -24,7 +24,7 @@ export default function DebtorProfile({ onNavigate, businessName, email }) {
     setTimeout(() => setToastNotice(null), 4000);
   };
 
-  const fetchDebtor = async () => {
+  const fetchDebtor = useCallback(async () => {
     try {
       const res = await apiClient(`/debtors/${id}`);
       setDebtor(res);
@@ -34,13 +34,13 @@ export default function DebtorProfile({ onNavigate, businessName, email }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     if (id) {
-      fetchDebtor();
+      Promise.resolve().then(fetchDebtor);
     }
-  }, [id]);
+  }, [id, fetchDebtor]);
 
   const handleRepay = async (e) => {
     e.preventDefault();

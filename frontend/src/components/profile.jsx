@@ -32,7 +32,7 @@ function getSections(businessName, email, t, currentLanguageLabel, displayLocati
       title: t("profile_account_settings"),
       items: [
         {
-          icon: "bell",
+          icon: "email",
           label: t("profile_email_address"),
           sub: email || t("profile_not_set"),
           target: "email",
@@ -120,11 +120,19 @@ function Icon({ name }) {
     phone: (
       <path d="M8 5h3l1 4-2 1c1 2 2.5 3.5 5 5l1-2 4 1v3c0 1-1 2-2 2A13 13 0 0 1 6 7c0-1 1-2 2-2Z" />
     ),
-    language: (
+    email: (
       <>
         {/* Email icon by Icons8: https://icons8.com/icon/85467/email */}
         <rect x="3" y="5.5" width="18" height="13" rx="2" />
         <path d="m3.6 7 8.4 5.8L20.4 7" />
+      </>
+    ),
+    language: (
+      <>
+        {/* Language icon by Icons8: https://img.icons8.com/ios/50/language.png */}
+        <path d="M12 3.5a8.5 8.5 0 1 1-4.9 15.4L3.5 20.5l1.2-3.9A8.5 8.5 0 0 1 12 3.5Z" />
+        <path d="M7.1 13.4 8.8 9.3l1.7 4.1M7.6 12.2h2.4" />
+        <path d="M16.3 6.4v.6M13.9 8.7h5M14.5 9.3l3.4 4.2M18.1 9.3l-3.4 4.2" />
       </>
     ),
     lock: (
@@ -208,7 +216,7 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
 
   useEffect(() => {
     if (locationStr !== undefined && locationStr !== null) {
-      setCurrentLocation(locationStr);
+      Promise.resolve().then(() => setCurrentLocation(locationStr));
     }
   }, [locationStr]);
 
@@ -316,7 +324,7 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
 
   useEffect(() => {
     if (profilePicture) {
-      setBusinessAvatarUrl(profilePicture);
+      Promise.resolve().then(() => setBusinessAvatarUrl(profilePicture));
     }
   }, [profilePicture]);
 

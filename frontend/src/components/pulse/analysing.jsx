@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transcribeAndAnalyze } from '../../services/geminiService';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -34,6 +34,7 @@ export default function Analysing({ onNavigate, businessName }) {
   const [quotaRetrySec, setQuotaRetrySec] = useState(null);
   // Shown when the first request lands on a slept backend / cold model.
   const [showWarmupHint, setShowWarmupHint] = useState(false);
+  const isAnalysisPending = useEffectEvent(() => analysisStatus === 'analyzing');
 
   useEffect(() => {
     if (!onNavigate) return undefined;
@@ -42,7 +43,7 @@ export default function Analysing({ onNavigate, businessName }) {
     // The server now caps speech-to-text and each model call, so a healthy
     // request always answers well inside this budget.
     const timeoutId = setTimeout(() => {
-      if (isMounted && analysisStatus === 'analyzing') {
+      if (isMounted && isAnalysisPending()) {
         setAnalysisStatus('error');
       }
     }, 50000);

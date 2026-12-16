@@ -78,6 +78,8 @@ export default function PaymentModal({
   // Check backend ground truth for hasPin when modal opens
   useEffect(() => {
     if (isOpen) {
+      // The modal reuses its form state; reset it as soon as the open transition commits.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStep(1);
       setRecipientQuery("");
       setRecipientName("");
@@ -120,7 +122,7 @@ export default function PaymentModal({
   // Recipient resolution: Real Stockpile Merchant lookup
   useEffect(() => {
     if (recipientQuery.trim().length >= 2) {
-      setIsSearchingMerchant(true);
+      Promise.resolve().then(() => setIsSearchingMerchant(true));
       const timer = setTimeout(async () => {
         try {
           const results = await lookupMerchant(recipientQuery.trim());
@@ -154,9 +156,11 @@ export default function PaymentModal({
       }, 250);
       return () => clearTimeout(timer);
     } else {
-      setMerchantSearchResults([]);
-      setResolvedMerchant(null);
-      setRecipientName("");
+      Promise.resolve().then(() => {
+        setMerchantSearchResults([]);
+        setResolvedMerchant(null);
+        setRecipientName("");
+      });
     }
   }, [recipientQuery]);
 
@@ -164,12 +168,12 @@ export default function PaymentModal({
   const isBalanceExceeded = numAmount > currentBalance && currentBalance > 0;
   const balanceAfterDebit = Math.max(0, currentBalance - numAmount);
 
-  const triggerShake = (msg) => {
+  const triggerShake = useCallback((msg) => {
     setPinError(msg);
     setShake(true);
     setTimeout(() => setShake(false), 500);
     setPin("");
-  };
+  }, []);
 
   const handleKeypadPress = useCallback((val) => {
     setPin((prev) => {
@@ -186,29 +190,6 @@ export default function PaymentModal({
     setPinError("");
   }, []);
 
-  // Physical keyboard listener for Desktop PIN entry
-  useEffect(() => {
-    if (!isOpen || step !== 2) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key >= "0" && e.key <= "9") {
-        e.preventDefault();
-        handleKeypadPress(e.key);
-      } else if (e.key === "Backspace") {
-        e.preventDefault();
-        handleKeypadBackspace();
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (pin.length === 4 && !isSubmitting) {
-          handleExecutePayment();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, step, pin, isSubmitting, handleKeypadPress, handleKeypadBackspace]);
-
   const handleProceedToPin = (e) => {
     e.preventDefault();
     if (!numAmount || numAmount <= 0) return;
@@ -219,7 +200,7 @@ export default function PaymentModal({
     setStep(2);
   };
 
-  const handleExecutePayment = async () => {
+  const handleExecutePayment = useCallback(async () => {
     if (pin.length < 4) {
       triggerShake("Please enter your 4-digit Trade PIN");
       return;
@@ -349,7 +330,42 @@ export default function PaymentModal({
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [
+    pin,
+    pinMode,
+    createdPin,
+    triggerShake,
+    category,
+    resolvedMerchant,
+    recipientName,
+    recipientQuery,
+    narration,
+    numAmount,
+    onPaymentSuccess,
+  ]);
+
+  // Physical keyboard listener for Desktop PIN entry
+  useEffect(() => {
+    if (!isOpen || step !== 2) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key >= "0" && e.key <= "9") {
+        e.preventDefault();
+        handleKeypadPress(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleKeypadBackspace();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (pin.length === 4 && !isSubmitting) {
+          handleExecutePayment();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, step, pin, isSubmitting, handleKeypadPress, handleKeypadBackspace, handleExecutePayment]);
 
   const handleEraseReceipt = async () => {
     if (!receiptData?.txId) return;

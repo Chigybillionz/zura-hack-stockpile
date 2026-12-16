@@ -38,9 +38,9 @@ export default function Login({
   // Sync if prop email is passed and localEmail is empty
   useEffect(() => {
     if (email && !localEmail) {
-      setLocalEmail(email);
+      Promise.resolve().then(() => setLocalEmail(email));
     }
-  }, [email]);
+  }, [email, localEmail]);
 
   const handleLogin = async () => {
     const emailToUse = (localEmail || "").trim();

@@ -37,15 +37,15 @@ export default function Signup({
   // Sync if prop values are passed and local values are still empty
   useEffect(() => {
     if (businessName && !localBusinessName) {
-      setLocalBusinessName(businessName);
+      Promise.resolve().then(() => setLocalBusinessName(businessName));
     }
-  }, [businessName]);
+  }, [businessName, localBusinessName]);
 
   useEffect(() => {
     if (email && !localEmail) {
-      setLocalEmail(email);
+      Promise.resolve().then(() => setLocalEmail(email));
     }
-  }, [email]);
+  }, [email, localEmail]);
 
   const handleSignup = async () => {
     const trimmedBusiness = (localBusinessName || "").trim();

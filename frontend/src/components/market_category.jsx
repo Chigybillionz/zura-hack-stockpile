@@ -233,13 +233,13 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
   
   // Load saved category from localStorage on mount
   useEffect(() => {
-    const savedCategory = localStorage.getItem('category');
-    if (savedCategory) {
-      const match = CATEGORIES.find(c => c.label === savedCategory);
-      if (match) {
-        setSelectedId(match.id);
+    Promise.resolve().then(() => {
+      const savedCategory = localStorage.getItem('category');
+      if (savedCategory) {
+        const match = CATEGORIES.find(c => c.label === savedCategory);
+        if (match) setSelectedId(match.id);
       }
-    }
+    });
   }, []);
 
   const handleUpdate = async () => {

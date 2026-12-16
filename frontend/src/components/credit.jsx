@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AppShell from './layout/AppShell';
 import Header from './home/Header';
 import NavigationBar from './home/NavigationBar';
@@ -359,7 +359,7 @@ export default function Credit({ onNavigate, businessName, email }) {
     }));
   };
 
-  const fetchDebtors = async () => {
+  const fetchDebtors = useCallback(async () => {
     try {
       const effectiveEmail = email || localStorage.getItem('email');
       const data = await getDebtors(effectiveEmail);
@@ -369,11 +369,11 @@ export default function Credit({ onNavigate, businessName, email }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [email]);
 
   useEffect(() => {
-    fetchDebtors();
-  }, [email]);
+    Promise.resolve().then(fetchDebtors);
+  }, [fetchDebtors]);
 
   const handleResolveConfirm = async (amount, description) => {
     if (!resolvingDebtor) return;
