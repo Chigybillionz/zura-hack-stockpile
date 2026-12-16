@@ -18,6 +18,7 @@ Branch: `cleanup/production-readiness`
 - Used state for the Pulse audio element's render-time URL while retaining the ref for imperative playback and cleanup.
 - Stabilized the StockpileHero gradient refs as explicit hooks and bound each layer directly in JSX.
 - Removed unread savings loading/stats state and the unused stats request; the savings plan/history shown to users is unchanged.
+- Deferred initial notification and Pulse data-loader calls to the next microtask so effects do not trigger synchronous state updates.
 
 ## Deliberately skipped
 

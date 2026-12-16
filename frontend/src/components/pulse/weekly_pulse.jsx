@@ -128,7 +128,7 @@ export default function WeeklyPulse({ onNavigate, businessName, initialPeriod = 
   }, [stopEverything, period]);
 
   useEffect(() => {
-    loadSummary();
+    Promise.resolve().then(loadSummary);
   }, [loadSummary]);
 
   /* ----------------------- audio (TTS) events ---------------------- */

@@ -46,7 +46,7 @@ export default function SavingsPlan({
   }, [transactionsList]);
 
   useEffect(() => {
-    loadAllSavingsData();
+    Promise.resolve().then(loadAllSavingsData);
   }, [loadAllSavingsData]);
 
   const fmt = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;

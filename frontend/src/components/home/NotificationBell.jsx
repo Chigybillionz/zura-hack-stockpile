@@ -79,7 +79,7 @@ export default function NotificationBell() {
 
   // Fetch unread count on mount and every 60s
   useEffect(() => {
-    fetchUnreadCount();
+    Promise.resolve().then(fetchUnreadCount);
     const interval = setInterval(fetchUnreadCount, 60000);
     return () => clearInterval(interval);
   }, []);
