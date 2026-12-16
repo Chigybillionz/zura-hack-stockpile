@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   PiggyBank,
   CheckCircle2,
@@ -16,7 +16,6 @@ import {
   getTodaySavingsPlan,
   confirmSavingsDecision,
   getSavingsHistory,
-  getSavingsStats,
 } from '../../services/savingsService';
 
 export default function SavingsPlan({
@@ -25,9 +24,7 @@ export default function SavingsPlan({
   transactionsList = [],
 }) {
   const isDesktop = useIsDesktop();
-  const [, setLoading] = useState(true);
   const [plan, setPlan] = useState(null);
-  const [, setStats] = useState({ totalSaved: 0, savedThisWeek: 0, savedThisMonth: 0 });
   const [history, setHistory] = useState([]);
   const [notice, setNotice] = useState(null);
 
@@ -36,27 +33,21 @@ export default function SavingsPlan({
   const [customAmountInput, setCustomAmountInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loadAllSavingsData = async () => {
-    setLoading(true);
+  const loadAllSavingsData = useCallback(async () => {
     try {
       const todayPlan = await getTodaySavingsPlan(transactionsList);
       setPlan(todayPlan);
-
-      const st = await getSavingsStats();
-      setStats(st);
 
       const hist = await getSavingsHistory();
       setHistory(hist);
     } catch (err) {
       console.error('Failed to load savings suggestion data:', err);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [transactionsList]);
 
   useEffect(() => {
     loadAllSavingsData();
-  }, [transactionsList]);
+  }, [loadAllSavingsData]);
 
   const fmt = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
 

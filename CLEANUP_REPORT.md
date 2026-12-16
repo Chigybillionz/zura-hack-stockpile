@@ -17,6 +17,7 @@ Branch: `cleanup/production-readiness`
 - Removed an unused analysis guard ref and icon helper; the prior ref was never read and did not affect requests or screens.
 - Used state for the Pulse audio element's render-time URL while retaining the ref for imperative playback and cleanup.
 - Stabilized the StockpileHero gradient refs as explicit hooks and bound each layer directly in JSX.
+- Removed unread savings loading/stats state and the unused stats request; the savings plan/history shown to users is unchanged.
 
 ## Deliberately skipped
 
