@@ -9,6 +9,7 @@ Branch: `cleanup/production-readiness`
 - Removed the hardcoded JWT signing fallback; token issuance now requires the configured `JWT_SECRET`.
 - Removed duplicate translation keys whose later values were already the effective values at runtime.
 - Scoped local variables in financial engine switch cases to remove declaration hazards without changing calculations.
+- Added root `npm run lint` and included the database-free backend suite in root `npm test`.
 
 ## Deliberately skipped
 
