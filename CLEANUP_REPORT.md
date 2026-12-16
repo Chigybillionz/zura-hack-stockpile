@@ -1,0 +1,20 @@
+# Cleanup report
+
+Branch: `cleanup/production-readiness`
+
+## Changed
+
+- Replaced the backend's placeholder `npm test` command with the existing database-free unit tests.
+
+## Deliberately skipped
+
+- MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
+- Existing frontend changes in `frontend/src/App.css`, `frontend/src/components/coach/VoiceCoach.jsx`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/components/profile.jsx`, `frontend/src/styles/responsive.css`, and the untracked `frontend/src/components/icons/` were present before this work and remain untouched.
+- Outer workspace build logs were left untouched.
+
+## Baseline
+
+- Frontend build and tests passed.
+- Frontend lint reported 110 errors and 10 warnings before cleanup changes.
+- Backend `npm test` failed because its script was a placeholder. The selected database-free tests passed when run directly.
+- Frontend build reported existing large-chunk and ineffective dynamic-import warnings.
