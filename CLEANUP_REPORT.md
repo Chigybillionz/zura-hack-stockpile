@@ -36,6 +36,7 @@ Branch: `cleanup/production-readiness`
 - Kept the existing API service as the shared network/error layer and updated the savings and WhatsApp helpers to use shared utilities rather than repeated local logic.
 - Split translation dictionaries by language and load selected non-English dictionaries lazily; added a test that each language has the same key set as English.
 - Extracted route definitions from `App.jsx` into `routes.jsx` and `paths.js` without changing route paths or guards.
+- Ran `npx jscpd frontend/src backend/src`: 155 clone blocks remain (CSS 66, JavaScript 26, JSX 63; 4.93% of analyzed lines). The scan no longer reports duplicated financial-engine or phone-normalization implementations.
 
 ## Deliberately skipped
 
@@ -43,6 +44,7 @@ Branch: `cleanup/production-readiness`
 - MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
 - Route-level JavaScript splitting and extraction of the large screen components were deferred. Lazy routes can add a loading state between existing screens, which risks diverging from the demo. The current main JavaScript bundle remains 833.71 kB (220.11 kB gzipped) and triggers Vite's 500 kB warning.
 - Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
+- The jscpd scan still reports repeated CSS responsive rules and repeated JSX shells. They were left untouched in this pass because consolidating responsive selectors or replacing separate page markup can alter rendered behavior; the requested named-file decompositions also need focused, screen-by-screen validation.
 - Pre-existing visual edits in `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
 - Pre-existing edits in `frontend/src/components/coach/VoiceCoach.jsx` and `frontend/src/components/profile.jsx` were preserved, with narrow lint fixes applied. Their whole-file changes were included in commit `bf77bd8` when those files were staged; review that combined commit diff if the original edits need separate attribution.
 - Outer workspace build logs were left untouched.
@@ -59,6 +61,7 @@ Branch: `cleanup/production-readiness`
 - Frontend lint passes with no warnings or errors.
 - Frontend build and tests pass; backend and root test commands pass.
 - Phase 2 frontend lint, build, and tests pass; backend database-free tests pass. The frontend build still reports the existing large-bundle and ineffective dynamic-import warnings.
+- After `ca17fd3`, frontend lint, build, and tests pass, as do the database-free backend tests. The main bundle is 757.91 kB (200.11 kB gzipped); the large-chunk and ineffective dynamic-import warnings remain.
 - Backend and frontend `npm audit --omit=dev` report zero vulnerabilities after updating the backend production lockfile.
 - Phase 1 validation uses the existing database-free backend test suite; database integration suites remain skipped to avoid unverified database writes.
 - The four category PNGs decreased from 6,812,894 bytes combined to 5,807,450 bytes combined. Their decompressed pixel data is unchanged.
