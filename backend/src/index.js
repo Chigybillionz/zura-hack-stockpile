@@ -13,9 +13,13 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// Request Logger
+// Log request method and response status without recording URLs, which may contain personal data.
 app.use((req, res, next) => {
-  console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${req.url}`);
+  const startedAt = Date.now();
+  res.once('finish', () => {
+    const durationMs = Date.now() - startedAt;
+    console.log(`${req.method} ${res.statusCode} ${durationMs}ms`);
+  });
   next();
 });
 

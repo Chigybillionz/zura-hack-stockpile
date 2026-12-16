@@ -5,6 +5,7 @@ Branch: `cleanup/production-readiness`
 ## Changed
 
 - Replaced the backend's placeholder `npm test` command with the existing database-free unit tests.
+- Changed request logging to record method, response status, and duration without URLs or query data.
 
 ## Deliberately skipped
 
