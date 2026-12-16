@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { uploadProfilePicture } from "../services/authService";
+import { getUserProfile, updateProfile, uploadProfilePicture } from "../services/authService";
 import { useLanguage } from "../i18n/LanguageContext";
 import {
   ChevronLeft,
@@ -59,22 +59,20 @@ export default function StoreProfile({
   useEffect(() => {
     const userEmail = email || localStorage.getItem('email');
     if (userEmail) {
-      import("../services/authService").then(({ getUserProfile }) => {
-        getUserProfile(userEmail).then((res) => {
-          if (res?.user) {
-            const u = res.user;
-            setFormData(prev => ({
-              businessName: u.businessName || prev.businessName || "My Store",
-              location: u.location || prev.location || "",
-              businessType: u.businessType || prev.businessType || "Retail",
-            }));
-            if (u.location !== undefined) {
-              localStorage.setItem("location", u.location || "");
-              if (setLocationStr) setLocationStr(u.location || "");
-            }
+      getUserProfile(userEmail).then((res) => {
+        if (res?.user) {
+          const u = res.user;
+          setFormData(prev => ({
+            businessName: u.businessName || prev.businessName || "My Store",
+            location: u.location || prev.location || "",
+            businessType: u.businessType || prev.businessType || "Retail",
+          }));
+          if (u.location !== undefined) {
+            localStorage.setItem("location", u.location || "");
+            if (setLocationStr) setLocationStr(u.location || "");
           }
-        }).catch((err) => console.error("Failed to fetch fresh profile in StoreProfile.jsx:", err));
-      });
+        }
+      }).catch((err) => console.error("Failed to fetch fresh profile in StoreProfile.jsx:", err));
     }
   }, [email, setLocationStr]);
 
@@ -118,8 +116,7 @@ export default function StoreProfile({
         throw new Error("No user email found. Please log in again.");
       }
       
-      const { updateProfile } = await import("../services/authService");
-      const result = await updateProfile(userEmail, {
+      await updateProfile(userEmail, {
         businessName: formData.businessName,
         location: formData.location,
         businessType: formData.businessType
@@ -138,7 +135,6 @@ export default function StoreProfile({
       // Dispatch event to synchronize location across all pages immediately
       window.dispatchEvent(new CustomEvent('storeLocationChanged', { detail: formData.location }));
 
-      console.log("Profile saved successfully:", result);
       setShowNotification(true);
       setTimeout(() => {
         setShowNotification(false);

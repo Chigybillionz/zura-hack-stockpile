@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { uploadProfilePicture } from "../services/authService";
+import { getProfileMetrics, getUserProfile, uploadProfilePicture } from "../services/authService";
 import AppShell from "./layout/AppShell";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -248,16 +248,14 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
   useEffect(() => {
     const userEmail = email || localStorage.getItem('email');
     if (userEmail) {
-      import("../services/authService").then(({ getUserProfile }) => {
-        getUserProfile(userEmail).then((res) => {
-          if (res?.user && res.user.location !== undefined) {
-            const dbLocation = res.user.location || "";
-            setCurrentLocation(dbLocation);
-            localStorage.setItem("location", dbLocation);
-            if (setLocationStr) setLocationStr(dbLocation);
-          }
-        }).catch((err) => console.error("Failed to fetch fresh profile in Profile.jsx:", err));
-      });
+      getUserProfile(userEmail).then((res) => {
+        if (res?.user && res.user.location !== undefined) {
+          const dbLocation = res.user.location || "";
+          setCurrentLocation(dbLocation);
+          localStorage.setItem("location", dbLocation);
+          if (setLocationStr) setLocationStr(dbLocation);
+        }
+      }).catch((err) => console.error("Failed to fetch fresh profile in Profile.jsx:", err));
     }
   }, [email, setLocationStr]);
 
@@ -267,15 +265,13 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
   useEffect(() => {
     const userEmail = email || localStorage.getItem('email');
     if (userEmail) {
-      import("../services/authService").then(({ getProfileMetrics }) => {
-        getProfileMetrics(userEmail)
-          .then((res) => {
-            if (res?.success) {
-              setWeeklyGrowth(res.weeklyGrowth ?? 0);
-            }
-          })
-          .catch((err) => console.error("Failed to fetch profile metrics:", err));
-      });
+      getProfileMetrics(userEmail)
+        .then((res) => {
+          if (res?.success) {
+            setWeeklyGrowth(res.weeklyGrowth ?? 0);
+          }
+        })
+        .catch((err) => console.error("Failed to fetch profile metrics:", err));
     }
   }, [email]);
 

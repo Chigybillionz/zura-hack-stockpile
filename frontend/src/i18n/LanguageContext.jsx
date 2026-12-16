@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import englishTranslations from "./en";
+import { updateLanguage } from "../services/authService";
 import { isSupportedLanguage, loadTranslations, supportedLanguages } from "./translations";
 
 /**
@@ -96,8 +97,7 @@ export function LanguageProvider({ children }) {
         const email = localStorage.getItem("email");
         const token = localStorage.getItem("token");
         if (email && token) {
-          import("../services/authService")
-            .then(({ updateLanguage }) => updateLanguage(email, lang))
+          updateLanguage(email, lang)
             .catch((err) => console.warn("Failed to sync language to backend:", err));
         }
       } catch {
