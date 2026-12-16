@@ -7,6 +7,7 @@ const { login } = require('../src/services/WelcomeAuthService');
 async function runLoginEmailNormalizationTest() {
   const originalFindOne = WelcomeUser.findOne;
   const originalSign = jwt.sign;
+  const originalJwtSecret = process.env.JWT_SECRET;
   const hashedPassword = await bcrypt.hash('correct-password', 10);
   let lookup;
 
@@ -20,6 +21,7 @@ async function runLoginEmailNormalizationTest() {
     };
   };
   jwt.sign = () => 'unit-test-token';
+  process.env.JWT_SECRET = 'test-only-placeholder';
 
   try {
     const result = await login('  MERCHANT@Example.com  ', 'correct-password');
@@ -31,6 +33,11 @@ async function runLoginEmailNormalizationTest() {
   } finally {
     WelcomeUser.findOne = originalFindOne;
     jwt.sign = originalSign;
+    if (originalJwtSecret === undefined) {
+      delete process.env.JWT_SECRET;
+    } else {
+      process.env.JWT_SECRET = originalJwtSecret;
+    }
   }
 }
 
