@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Mic,
   Square,
   Send,
-  Sparkles,
   Volume2,
   VolumeX,
   Users,
@@ -19,6 +18,7 @@ import useIsDesktop from "../../hooks/useIsDesktop";
 import { VoiceRecorder } from "../../services/voiceRecorder";
 import { getCoachSnapshot, askBusinessCoach } from "../../services/geminiService";
 import { useLanguage } from "../../i18n/LanguageContext";
+import SparkleIcon from "../icons/SparkleIcon";
 
 const COACH_LANGUAGES = ["English", "Pidgin", "Efik", "Yoruba", "Igbo", "Hausa"];
 
@@ -368,7 +368,7 @@ export default function VoiceCoach({ onNavigate, businessName = "My Store", emai
                   marginBottom: 8,
                 }}
               >
-                <Sparkles size={12} />
+                <SparkleIcon size={12} />
                 Ask Your Ledger • ZuraHack AI
               </div>
               <h2 style={{ margin: "0 0 6px", fontSize: isDesktop ? 22 : 19, fontWeight: 800 }}>
@@ -610,7 +610,9 @@ export default function VoiceCoach({ onNavigate, businessName = "My Store", emai
               marginBottom: 14,
             }}
           >
-            <Sparkles size={18} />
+            <span className="coach-think-spark">
+              <SparkleIcon size={18} />
+            </span>
             <span>{t("coach_thinking", "Checking your live MongoDB ledger...")}</span>
           </div>
         )}

@@ -49,7 +49,10 @@ export default function StockpileHero({ onNavigate }) {
   const iconTintRef = useRef(null);
   const slotWordRef = useRef(null);
   const btnVoiceRef = useRef(null);
-  const glRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const glSpeakRef = useRef(null);
+  const glTrackRef = useRef(null);
+  const glCollectRef = useRef(null);
+  const glStockpileRef = useRef(null);
 
   // Listen to auth changes in localStorage
   useEffect(() => {
@@ -61,6 +64,8 @@ export default function StockpileHero({ onNavigate }) {
   }, []);
 
   useEffect(() => {
+    const glRefs = [glSpeakRef, glTrackRef, glCollectRef, glStockpileRef];
+
     // Preload 3D icons
     WORDS.forEach((item) => {
       const img = new Image();
@@ -346,10 +351,10 @@ export default function StockpileHero({ onNavigate }) {
       {/* ─── Hero Panel (Top 75%) ─── */}
       <section id="hero-panel">
         {/* 4 Stacked Gradient Layers */}
-        <div ref={glRefs[0]} className="gradient-layer gl-speak" style={{ opacity: 1 }} />
-        <div ref={glRefs[1]} className="gradient-layer gl-track" style={{ opacity: 0 }} />
-        <div ref={glRefs[2]} className="gradient-layer gl-collect" style={{ opacity: 0 }} />
-        <div ref={glRefs[3]} className="gradient-layer gl-stockpile" style={{ opacity: 0 }} />
+        <div ref={glSpeakRef} className="gradient-layer gl-speak" style={{ opacity: 1 }} />
+        <div ref={glTrackRef} className="gradient-layer gl-track" style={{ opacity: 0 }} />
+        <div ref={glCollectRef} className="gradient-layer gl-collect" style={{ opacity: 0 }} />
+        <div ref={glStockpileRef} className="gradient-layer gl-stockpile" style={{ opacity: 0 }} />
 
         {/* SVG Fractal Grain Texture */}
         <svg className="grain-overlay" xmlns="http://www.w3.org/2000/svg">
