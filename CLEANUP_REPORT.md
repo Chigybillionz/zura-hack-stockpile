@@ -4,6 +4,13 @@ Branch: `cleanup/production-readiness`
 
 ## Changed
 
+- Removed email-only API authentication. Account and data endpoints now require JWT access tokens, and PIN/password recovery uses five-minute, purpose-bound tokens issued only after OTP verification.
+- Protected every debtor route and scoped debtor reads, updates, and linked transaction cleanup to the authenticated trader's account. Existing debtor email ownership is migrated when an account email changes.
+- Required `JWT_SECRET` at startup and `MONGO_URI` plus `CORS_ORIGINS` in production, and delayed HTTP listening until MongoDB connects. Added SIGTERM/SIGINT shutdown handling.
+- Restricted browser origins through `CORS_ORIGINS`, added Helmet, general and sensitive-route rate limits, bounded request bodies, centralized 404/error handling, and development-only method/path/status logging.
+- Added Zod body validation for account recovery, login/signup, PIN, transaction, transfer, debtor amount/phone, and email-update writes.
+- Updated Render to use `npm ci`, Node 20.19.5, and explicit MongoDB/CORS environment configuration; moved backend `nodemon` to devDependencies.
+- Added production dependency audit fixes and verified the final backend and frontend production dependency audits report zero vulnerabilities.
 - Replaced the backend's placeholder `npm test` command with the existing database-free unit tests.
 - Changed request logging to record method, response status, and duration without URLs or query data.
 - Removed the hardcoded JWT signing fallback; token issuance now requires the configured `JWT_SECRET`.
@@ -24,6 +31,7 @@ Branch: `cleanup/production-readiness`
 
 ## Deliberately skipped
 
+- The deployed Vercel domain could not be confirmed from repository configuration; Render currently has `https://zura-hack-stockpile.vercel.app` as the CORS origin. Confirm this alias or replace it in Render's `CORS_ORIGINS` before deployment. No wildcard Vercel origin was added.
 - MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
 - Route-level JavaScript splitting and extraction of the large screen components were deferred. Lazy routes can add a loading state between existing screens, which risks diverging from the demo. The current main JavaScript bundle remains 833.83 kB (220.24 kB gzipped) and triggers Vite's 500 kB warning.
 - Pre-existing visual edits in `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
@@ -41,4 +49,6 @@ Branch: `cleanup/production-readiness`
 
 - Frontend lint passes with no warnings or errors.
 - Frontend build and tests pass; backend and root test commands pass.
+- Backend and frontend `npm audit --omit=dev` report zero vulnerabilities after updating the backend production lockfile.
+- Phase 1 validation uses the existing database-free backend test suite; database integration suites remain skipped to avoid unverified database writes.
 - The four category PNGs decreased from 6,812,894 bytes combined to 5,807,450 bytes combined. Their decompressed pixel data is unchanged.
