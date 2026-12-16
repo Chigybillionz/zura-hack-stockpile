@@ -1,20 +1,20 @@
-import { useState, useEffect } from "react";
-import Header from "./Header";
-import BalanceCard from "./BalanceCard";
-import DailyVoicePulse from "./DailyVoicePulse";
-import TransactionList from "./TransactionList";
-import FloatingMic from "./FloatingMic";
-import NavigationBar from "./NavigationBar";
-import AppShell from "../layout/AppShell";
-import useIsDesktop from "../../hooks/useIsDesktop";
-import DailyProfitLossCard from "./DailyProfitLossCard";
-import DailyInvoiceNotificationBanner from "./DailyInvoiceNotificationBanner";
-import DailyClosingInvoiceModal from "./DailyClosingInvoiceModal";
-import QuickActionsGrid from "./QuickActionsGrid";
-import PrimaryWalletCard from "./PrimaryWalletCard";
-import PaymentModal from "./PaymentModal";
-import ReceiveModal from "./ReceiveModal";
-import HomeServiceDrawer from "./HomeServiceDrawer";
+import { useState, useEffect } from 'react';
+import Header from './Header';
+import BalanceCard from './BalanceCard';
+import DailyVoicePulse from './DailyVoicePulse';
+import TransactionList from './TransactionList';
+import FloatingMic from './FloatingMic';
+import NavigationBar from './NavigationBar';
+import AppShell from '../layout/AppShell';
+import useIsDesktop from '../../hooks/useIsDesktop';
+import DailyProfitLossCard from './DailyProfitLossCard';
+import DailyInvoiceNotificationBanner from './DailyInvoiceNotificationBanner';
+import DailyClosingInvoiceModal from './DailyClosingInvoiceModal';
+import QuickActionsGrid from './QuickActionsGrid';
+import PrimaryWalletCard from './PrimaryWalletCard';
+import PaymentModal from './PaymentModal';
+import ReceiveModal from './ReceiveModal';
+import HomeServiceDrawer from './HomeServiceDrawer';
 
 export default function Homepage({
   onNavigate,
@@ -43,15 +43,15 @@ export default function Homepage({
   // Listen for global request to open invoice (e.g. from NotificationBell)
   useEffect(() => {
     const handleOpenInvoiceEvent = () => setShowInvoiceModal(true);
-    window.addEventListener("openDailyClosingInvoice", handleOpenInvoiceEvent);
-    return () => window.removeEventListener("openDailyClosingInvoice", handleOpenInvoiceEvent);
+    window.addEventListener('openDailyClosingInvoice', handleOpenInvoiceEvent);
+    return () => window.removeEventListener('openDailyClosingInvoice', handleOpenInvoiceEvent);
   }, []);
 
   // Listen for global request to open payment modal
   useEffect(() => {
     const handleOpenPaymentEvent = () => setShowPaymentModal(true);
-    window.addEventListener("openPaymentModal", handleOpenPaymentEvent);
-    return () => window.removeEventListener("openPaymentModal", handleOpenPaymentEvent);
+    window.addEventListener('openPaymentModal', handleOpenPaymentEvent);
+    return () => window.removeEventListener('openPaymentModal', handleOpenPaymentEvent);
   }, []);
 
   // Real-time optimistic update when payment is confirmed
@@ -62,23 +62,23 @@ export default function Homepage({
     if (setTransactionsList) {
       const newTx = {
         id: paymentData.receipt?.txId || `tx_${Date.now()}`,
-        type: "debit",
-        icon: "bolt",
+        type: 'debit',
+        icon: 'bolt',
         title: paymentData.description,
         meta:
           new Date().toLocaleDateString() +
-          " " +
-          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          ' ' +
+          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         amount: `-\u20A6${amt.toLocaleString()}`,
         isPositive: false,
         isCreditRecovery: false,
-        iconBg: "bg-red-100",
-        iconColor: "text-red-600",
+        iconBg: 'bg-red-100',
+        iconColor: 'text-red-600',
         rawDate: new Date(),
       };
       setTransactionsList((prev) => [newTx, ...(prev || [])]);
     }
-    window.dispatchEvent(new CustomEvent("transactionUpdated"));
+    window.dispatchEvent(new CustomEvent('transactionUpdated'));
   };
 
   return (
@@ -86,7 +86,7 @@ export default function Homepage({
       active="home"
       onNavigate={onNavigate}
       businessName={businessName}
-      title={businessName || "My Store"}
+      title={businessName || 'My Store'}
       subtitle="Real-time trading insights"
     >
       {/* ── Daily Closing Invoice Modal ── */}
@@ -127,7 +127,7 @@ export default function Homepage({
         title="Stockpile Audio Pulse"
         subtitle="Daily Voice Advice & Market Summary"
       >
-        <div style={{ padding: "16px 20px" }}>
+        <div style={{ padding: '16px 20px' }}>
           <DailyVoicePulse
             onNavigate={(target, state) => {
               setShowPulseDrawer(false);
@@ -160,7 +160,7 @@ export default function Homepage({
           />
 
           <div className="mp-home-grid">
-            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               <DailyProfitLossCard
                 moneyIn={moneyIn}
                 moneyOut={moneyOut}
@@ -175,7 +175,7 @@ export default function Homepage({
               <DailyVoicePulse onNavigate={onNavigate} />
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               <TransactionList
                 transactionsList={transactionsList}
                 onDeleteTransaction={onDeleteTransaction}
@@ -220,7 +220,7 @@ export default function Homepage({
             <div style={{ height: 110 }} />
           </div>
 
-          <div className="mobile-only-nav" style={{ width: "100%", flexShrink: 0 }}>
+          <div className="mobile-only-nav" style={{ width: '100%', flexShrink: 0 }}>
             <NavigationBar onNavigate={onNavigate} currentPage="home" />
           </div>
         </main>

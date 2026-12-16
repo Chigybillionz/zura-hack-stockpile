@@ -17,11 +17,13 @@ function generateSavingsRecommendation(financials) {
   if (netProfit <= 0 || availableCash <= 0) {
     let reason = "Keep all money in your business today to protect your shop's seed capital.";
     if (salesRevenue === 0 && totalCashInflow === 0) {
-      reason = "No sales recorded yet today. Start recording your trades to get a personalized savings suggestion.";
+      reason =
+        'No sales recorded yet today. Start recording your trades to get a personalized savings suggestion.';
     } else if (netProfit < 0) {
       reason = `Shop recorded an outflow/loss of ${formatNaira(Math.abs(netProfit))} today. Prioritize preserving working capital over saving.`;
     } else if (availableCash <= 0) {
-      reason = "Cash in drawer is low or negative. Keep all incoming cash to handle upcoming supplier and shop bills.";
+      reason =
+        'Cash in drawer is low or negative. Keep all incoming cash to handle upcoming supplier and shop bills.';
     }
 
     return {
@@ -88,7 +90,14 @@ const getTodaySavingsPlan = async (req, res) => {
     }
 
     const financials = calculateFinancials(todayTransactions, {
-      previousCashBalance: Math.max(0, cumulativeCash - (todayTransactions.reduce((acc, t) => acc + (t.type === 'Income' ? t.amount : -t.amount), 0))),
+      previousCashBalance: Math.max(
+        0,
+        cumulativeCash -
+          todayTransactions.reduce(
+            (acc, t) => acc + (t.type === 'Income' ? t.amount : -t.amount),
+            0,
+          ),
+      ),
     });
 
     // 3. Generate dynamic recommendation
@@ -188,7 +197,10 @@ const confirmSavings = async (req, res) => {
     await record.save();
 
     res.status(200).json({
-      message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Successfully saved ${formatNaira(actualSaved)}`,
+      message:
+        newStatus === 'SKIPPED'
+          ? 'Savings skipped for today'
+          : `Successfully saved ${formatNaira(actualSaved)}`,
       record,
     });
   } catch (error) {
@@ -203,10 +215,7 @@ const confirmSavings = async (req, res) => {
 const getSavingsHistory = async (req, res) => {
   try {
     const userId = req.user.id;
-    const history = await SavingsRecord.find({ user: userId })
-      .sort({ date: -1 })
-      .limit(60)
-      .lean();
+    const history = await SavingsRecord.find({ user: userId }).sort({ date: -1 }).limit(60).lean();
 
     res.status(200).json(history);
   } catch (error) {

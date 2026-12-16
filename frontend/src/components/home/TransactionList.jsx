@@ -26,25 +26,28 @@ export default function TransactionList({ transactionsList, onDeleteTransaction 
 
   const getIcon = (type) => {
     switch (type) {
-      case 'bag':     return <ShoppingBag size={18} strokeWidth={2} />;
-      case 'receipt': return <CreditCard  size={18} strokeWidth={2} />;
-      case 'bolt':    return <Zap         size={18} strokeWidth={2} />;
-      default:        return <ShoppingBag size={18} strokeWidth={2} />;
+      case 'bag':
+        return <ShoppingBag size={18} strokeWidth={2} />;
+      case 'receipt':
+        return <CreditCard size={18} strokeWidth={2} />;
+      case 'bolt':
+        return <Zap size={18} strokeWidth={2} />;
+      default:
+        return <ShoppingBag size={18} strokeWidth={2} />;
     }
   };
 
   // Map icon type to icon container styles
   const iconStyles = {
-    bag:     { background: '#e8f5e9', color: '#2e7d32' },
+    bag: { background: '#e8f5e9', color: '#2e7d32' },
     receipt: { background: '#e8ede8', color: '#0d3d22' },
-    bolt:    { background: '#ffebee', color: '#c62828' },
+    bolt: { background: '#ffebee', color: '#c62828' },
   };
 
   const displayedTransactions = transactionsList.slice(0, 5);
 
   return (
     <section style={{ padding: '8px 20px 16px 20px' }}>
-
       {/* Header row */}
       <div
         style={{
@@ -54,7 +57,15 @@ export default function TransactionList({ transactionsList, onDeleteTransaction 
           marginBottom: 14,
         }}
       >
-        <h3 style={{ fontSize: 18, fontWeight: 800, color: '#1a1a1a', margin: 0, letterSpacing: '-0.3px' }}>
+        <h3
+          style={{
+            fontSize: 18,
+            fontWeight: 800,
+            color: '#1a1a1a',
+            margin: 0,
+            letterSpacing: '-0.3px',
+          }}
+        >
           {t('home_recent_transactions')}
         </h3>
       </div>
@@ -136,7 +147,15 @@ export default function TransactionList({ transactionsList, onDeleteTransaction 
               </div>
 
               {/* Amount */}
-              <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 10, gap: 6 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexShrink: 0,
+                  marginLeft: 10,
+                  gap: 6,
+                }}
+              >
                 <span
                   style={{
                     fontSize: 15,

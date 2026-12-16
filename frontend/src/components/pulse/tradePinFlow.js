@@ -1,18 +1,18 @@
 export function createTransactionCommitter() {
-  let status = "idle";
+  let status = 'idle';
 
   return async function commitTransaction({ authorize, save, onComplete }) {
-    if (status !== "idle") return false;
-    status = "pending";
+    if (status !== 'idle') return false;
+    status = 'pending';
 
     try {
       await authorize();
       const savedEntry = await save();
       await onComplete(savedEntry);
-      status = "completed";
+      status = 'completed';
       return true;
     } catch (error) {
-      status = "idle";
+      status = 'idle';
       throw error;
     }
   };

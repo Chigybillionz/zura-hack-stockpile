@@ -8,7 +8,13 @@ function MicrophoneIcon() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <rect x="24" y="10" width="16" height="31" rx="8" fill="currentColor" />
-      <path d="M16 31c0 9 6.7 16 16 16s16-7 16-16" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+      <path
+        d="M16 31c0 9 6.7 16 16 16s16-7 16-16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
       <path d="M32 47v9" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
     </svg>
   );
@@ -18,9 +24,23 @@ function MutedMicrophoneIcon() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <rect x="24" y="10" width="16" height="31" rx="8" fill="currentColor" />
-      <path d="M16 31c0 9 6.7 16 16 16s16-7 16-16" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+      <path
+        d="M16 31c0 9 6.7 16 16 16s16-7 16-16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
       <path d="M32 47v9" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-      <line x1="12" y1="12" x2="52" y2="52" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
+      <line
+        x1="12"
+        y1="12"
+        x2="52"
+        y2="52"
+        stroke="#ef4444"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -60,7 +80,7 @@ export default function Listening({ onNavigate, businessName }) {
         timerRef.current = null;
       }
       setIsRecording(false);
-      setMicError(tRef.current("pulse_mic_error"));
+      setMicError(tRef.current('pulse_mic_error'));
     };
 
     return () => {
@@ -80,7 +100,7 @@ export default function Listening({ onNavigate, businessName }) {
     try {
       return await recorderRef.current.startRecording();
     } catch (firstErr) {
-      console.warn("First microphone start failed, retrying once:", firstErr);
+      console.warn('First microphone start failed, retrying once:', firstErr);
       await new Promise((resolve) => setTimeout(resolve, 300));
       return recorderRef.current.startRecording();
     }
@@ -103,11 +123,11 @@ export default function Listening({ onNavigate, businessName }) {
         setRecordSeconds((prev) => prev + 1);
       }, 1000);
     } catch (err) {
-      console.error("Microphone start failed:", err);
+      console.error('Microphone start failed:', err);
       setMicError(
-        err.message?.includes("Permission") || err.message?.includes("denied")
-          ? t("pulse_mic_denied")
-          : t("pulse_mic_failed", { error: err.message || "Unknown error" })
+        err.message?.includes('Permission') || err.message?.includes('denied')
+          ? t('pulse_mic_denied')
+          : t('pulse_mic_failed', { error: err.message || 'Unknown error' }),
       );
     } finally {
       isStartingRef.current = false;
@@ -125,25 +145,25 @@ export default function Listening({ onNavigate, businessName }) {
       if (onNavigate) onNavigate('analysing');
       return;
     }
-    
+
     try {
       const audioBlob = await recorderRef.current.stopRecording();
       setIsRecording(false);
       const audioBase64 = await recorderRef.current.audioToBase64(audioBlob);
-      const mimeType = audioBlob.actualMimeType || audioBlob.type || "audio/webm";
+      const mimeType = audioBlob.actualMimeType || audioBlob.type || 'audio/webm';
       const audioStats = {
         size: audioBlob.recordedSize || audioBlob.size,
         duration: audioBlob.duration || Math.max(1, recordSeconds),
-        mimeType: mimeType
+        mimeType: mimeType,
       };
-      
+
       if (onNavigate) {
         onNavigate('analysing', { audioBase64, mimeType, audioStats });
       }
     } catch (err) {
-      console.error("Error stopping recording:", err);
+      console.error('Error stopping recording:', err);
       setIsRecording(false);
-      setMicError(err.message || "Failed to finalize audio recording");
+      setMicError(err.message || 'Failed to finalize audio recording');
     }
   };
 
@@ -182,7 +202,7 @@ export default function Listening({ onNavigate, businessName }) {
               cursor: 'default',
             }}
           >
-            {t("pulse_mode_trade")}
+            {t('pulse_mode_trade')}
           </button>
           <button
             type="button"
@@ -198,15 +218,19 @@ export default function Listening({ onNavigate, businessName }) {
               cursor: 'pointer',
             }}
           >
-            {t("pulse_mode_coach")}
+            {t('pulse_mode_coach')}
           </button>
         </div>
 
-        <button 
-          className="listening-mic" 
-          type="button" 
-          aria-label={t("pulse_start_btn")}
-          style={!isRecording ? { boxShadow: 'none', background: '#d1d5db', color: '#4b5563', animation: 'none' } : {}}
+        <button
+          className="listening-mic"
+          type="button"
+          aria-label={t('pulse_start_btn')}
+          style={
+            !isRecording
+              ? { boxShadow: 'none', background: '#d1d5db', color: '#4b5563', animation: 'none' }
+              : {}
+          }
           onClick={!isRecording ? handleStartRecording : handleStopAndAnalyze}
         >
           {isRecording && (
@@ -216,9 +240,9 @@ export default function Listening({ onNavigate, businessName }) {
               <span />
             </span>
           )}
-          
+
           {isRecording ? <MicrophoneIcon /> : <MutedMicrophoneIcon />}
-          
+
           {isRecording && (
             <span className="listening-signal listening-signal-right" aria-hidden="true">
               <span />
@@ -229,62 +253,65 @@ export default function Listening({ onNavigate, businessName }) {
         </button>
 
         <h1 id="listening-title">
-          {isRecording ? `${t("pulse_listening_state")} (${formatTimer(recordSeconds)})` : t("pulse_title_ready")}
+          {isRecording
+            ? `${t('pulse_listening_state')} (${formatTimer(recordSeconds)})`
+            : t('pulse_title_ready')}
         </h1>
 
-        <p>
-          {isRecording 
-            ? t("pulse_listening_prompt") 
-            : t("pulse_recording_prompt")}
-        </p>
+        <p>{isRecording ? t('pulse_listening_prompt') : t('pulse_recording_prompt')}</p>
 
         {micError && (
-          <div style={{
-            background: '#fee2e2',
-            border: '1px solid #f87171',
-            borderRadius: '12px',
-            padding: '12px 16px',
-            color: '#b91c1c',
-            fontSize: '14px',
-            margin: '12px 0',
-            maxWidth: '380px',
-            textAlign: 'center'
-          }}>
+          <div
+            style={{
+              background: '#fee2e2',
+              border: '1px solid #f87171',
+              borderRadius: '12px',
+              padding: '12px 16px',
+              color: '#b91c1c',
+              fontSize: '14px',
+              margin: '12px 0',
+              maxWidth: '380px',
+              textAlign: 'center',
+            }}
+          >
             {micError}
           </div>
         )}
 
         <div className="listening-actions">
           {!isRecording ? (
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="listening-stop cursor-pointer"
               onClick={handleStartRecording}
               disabled={isStarting}
               aria-busy={isStarting}
-              style={{ background: isStarting ? '#0a4a2e' : '#052e16', cursor: isStarting ? 'wait' : 'pointer' }}
+              style={{
+                background: isStarting ? '#0a4a2e' : '#052e16',
+                cursor: isStarting ? 'wait' : 'pointer',
+              }}
             >
               <div style={{ width: 20, height: 20, flexShrink: 0, marginRight: 4 }}>
                 <MicrophoneIcon />
               </div>
-              <span>{isStarting ? t("pulse_starting_state") : t("pulse_start_btn")}</span>
+              <span>{isStarting ? t('pulse_starting_state') : t('pulse_start_btn')}</span>
             </button>
           ) : (
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="listening-stop cursor-pointer"
               onClick={handleStopAndAnalyze}
             >
               <StopIcon />
-              <span>{t("pulse_stop_btn")}</span>
+              <span>{t('pulse_stop_btn')}</span>
             </button>
           )}
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="listening-cancel cursor-pointer"
             onClick={() => onNavigate && onNavigate('home')}
           >
-            {t("common_cancel")}
+            {t('common_cancel')}
           </button>
         </div>
       </section>

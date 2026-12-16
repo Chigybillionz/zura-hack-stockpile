@@ -1,20 +1,20 @@
-import { useState, useEffect } from "react";
-import { CheckCircle2 } from "lucide-react";
-import { updateCategory } from "../services/authService";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useState, useEffect } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { updateCategory } from '../services/authService';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const CATEGORIES = [
   {
-    id: "dry-goods",
-    label: "Dry Goods",
-    labelKey: "cat_dry_goods_name",
-    descKey: "cat_dry_goods_desc",
-    description: "Grains, spices, and packaged food",
-    image: "/market-category-images/drygoods.png",
-    bgColor: "linear-gradient(135deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.4) 100%)",
-    buttonColor: "linear-gradient(135deg, #ea580c 0%, #c2410c 100%)",
-    iconColor: "#c2410c",
-    textColor: "#0f172a",
+    id: 'dry-goods',
+    label: 'Dry Goods',
+    labelKey: 'cat_dry_goods_name',
+    descKey: 'cat_dry_goods_desc',
+    description: 'Grains, spices, and packaged food',
+    image: '/market-category-images/drygoods.png',
+    bgColor: 'linear-gradient(135deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.4) 100%)',
+    buttonColor: 'linear-gradient(135deg, #ea580c 0%, #c2410c 100%)',
+    iconColor: '#c2410c',
+    textColor: '#0f172a',
     icon: (
       <svg
         className="w-6 h-6"
@@ -49,16 +49,16 @@ const CATEGORIES = [
     ),
   },
   {
-    id: "produce",
-    label: "Produce",
-    labelKey: "cat_produce_name",
-    descKey: "cat_produce_desc",
-    description: "Fresh fruits, vegetables, and tubers",
-    image: "/market-category-images/produce.png",
-    bgColor: "linear-gradient(135deg, rgba(220, 252, 231, 0.7) 0%, rgba(187, 247, 208, 0.4) 100%)",
-    buttonColor: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
-    iconColor: "#15803d",
-    textColor: "#0f172a",
+    id: 'produce',
+    label: 'Produce',
+    labelKey: 'cat_produce_name',
+    descKey: 'cat_produce_desc',
+    description: 'Fresh fruits, vegetables, and tubers',
+    image: '/market-category-images/produce.png',
+    bgColor: 'linear-gradient(135deg, rgba(220, 252, 231, 0.7) 0%, rgba(187, 247, 208, 0.4) 100%)',
+    buttonColor: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+    iconColor: '#15803d',
+    textColor: '#0f172a',
     icon: (
       <svg
         className="w-6 h-6"
@@ -92,16 +92,16 @@ const CATEGORIES = [
     ),
   },
   {
-    id: "electronics",
-    label: "Electronics",
-    labelKey: "cat_electronics_name",
-    descKey: "cat_electronics_desc",
-    description: "Phones, accessories, and power tools",
-    image: "/market-category-images/electronics.png",
-    bgColor: "linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.9) 100%)",
-    buttonColor: "linear-gradient(135deg, #3730a3 0%, #312e81 100%)",
-    iconColor: "#c7d2fe",
-    textColor: "#ffffff",
+    id: 'electronics',
+    label: 'Electronics',
+    labelKey: 'cat_electronics_name',
+    descKey: 'cat_electronics_desc',
+    description: 'Phones, accessories, and power tools',
+    image: '/market-category-images/electronics.png',
+    bgColor: 'linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.9) 100%)',
+    buttonColor: 'linear-gradient(135deg, #3730a3 0%, #312e81 100%)',
+    iconColor: '#c7d2fe',
+    textColor: '#ffffff',
     icon: (
       <svg
         className="w-6 h-6"
@@ -134,16 +134,16 @@ const CATEGORIES = [
     ),
   },
   {
-    id: "textiles",
-    label: "Textiles",
-    labelKey: "cat_fashion_name",
-    descKey: "cat_fashion_desc",
-    description: "Fabrics, garments, and traditional attire",
-    image: "/market-category-images/textiles.png",
-    bgColor: "linear-gradient(135deg, rgba(241, 245, 249, 0.8) 0%, rgba(226, 232, 240, 0.5) 100%)",
-    buttonColor: "linear-gradient(135deg, #475569 0%, #334155 100%)",
-    iconColor: "#475569",
-    textColor: "#0f172a",
+    id: 'textiles',
+    label: 'Textiles',
+    labelKey: 'cat_fashion_name',
+    descKey: 'cat_fashion_desc',
+    description: 'Fabrics, garments, and traditional attire',
+    image: '/market-category-images/textiles.png',
+    bgColor: 'linear-gradient(135deg, rgba(241, 245, 249, 0.8) 0%, rgba(226, 232, 240, 0.5) 100%)',
+    buttonColor: 'linear-gradient(135deg, #475569 0%, #334155 100%)',
+    iconColor: '#475569',
+    textColor: '#0f172a',
     icon: (
       <svg
         className="w-6 h-6"
@@ -162,62 +162,13 @@ const CATEGORIES = [
         className="absolute right-0 bottom-0 w-24 h-24 text-[#94a3b8] opacity-10 pointer-events-none"
         viewBox="0 0 100 100"
       >
-        <line
-          x1="0"
-          y1="100"
-          x2="100"
-          y2="0"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="25"
-          y1="100"
-          x2="100"
-          y2="25"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="50"
-          y1="100"
-          x2="100"
-          y2="50"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="75"
-          y1="100"
-          x2="100"
-          y2="75"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="0"
-          y1="75"
-          x2="75"
-          y2="0"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="0"
-          y1="50"
-          x2="50"
-          y2="0"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
-        <line
-          x1="0"
-          y1="25"
-          x2="25"
-          y2="0"
-          stroke="currentColor"
-          strokeWidth="8"
-        />
+        <line x1="0" y1="100" x2="100" y2="0" stroke="currentColor" strokeWidth="8" />
+        <line x1="25" y1="100" x2="100" y2="25" stroke="currentColor" strokeWidth="8" />
+        <line x1="50" y1="100" x2="100" y2="50" stroke="currentColor" strokeWidth="8" />
+        <line x1="75" y1="100" x2="100" y2="75" stroke="currentColor" strokeWidth="8" />
+        <line x1="0" y1="75" x2="75" y2="0" stroke="currentColor" strokeWidth="8" />
+        <line x1="0" y1="50" x2="50" y2="0" stroke="currentColor" strokeWidth="8" />
+        <line x1="0" y1="25" x2="25" y2="0" stroke="currentColor" strokeWidth="8" />
       </svg>
     ),
   },
@@ -225,18 +176,18 @@ const CATEGORIES = [
 
 export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
   const { t } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedId, setSelectedId] = useState("electronics");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedId, setSelectedId] = useState('electronics');
   const [showNotification, setShowNotification] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const pic = profilePicture || localStorage.getItem('profilePicture');
-  
+
   // Load saved category from localStorage on mount
   useEffect(() => {
     Promise.resolve().then(() => {
       const savedCategory = localStorage.getItem('category');
       if (savedCategory) {
-        const match = CATEGORIES.find(c => c.label === savedCategory);
+        const match = CATEGORIES.find((c) => c.label === savedCategory);
         if (match) setSelectedId(match.id);
       }
     });
@@ -249,31 +200,31 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
       if (!userEmail) {
         throw new Error('No user logged in');
       }
-      
-      const selectedCategory = CATEGORIES.find(c => c.id === selectedId);
+
+      const selectedCategory = CATEGORIES.find((c) => c.id === selectedId);
       if (!selectedCategory) {
         throw new Error('Invalid category selected');
       }
-      
+
       // Save to backend using correct API
       await updateCategory(userEmail, selectedCategory.label);
-      
+
       // Save to localStorage for immediate UI updates
       localStorage.setItem('category', selectedCategory.label);
       window.dispatchEvent(new CustomEvent('categoryChanged', { detail: selectedCategory.label }));
-      
+
       setShowNotification(true);
       setTimeout(() => {
         setShowNotification(false);
         if (onBack) {
           onBack();
         } else if (onNavigate) {
-          onNavigate("profile");
+          onNavigate('profile');
         }
       }, 2000);
     } catch (error) {
-      console.error("Failed to update category:", error);
-      alert(t("cat_update_error", "Failed to update category. Please try again."));
+      console.error('Failed to update category:', error);
+      alert(t('cat_update_error', 'Failed to update category. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -287,7 +238,7 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
       t(cat.labelKey, cat.label).toLowerCase().includes(searchQuery.toLowerCase()) ||
       t(cat.descKey, cat.description).toLowerCase().includes(searchQuery.toLowerCase()) ||
       cat.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cat.description.toLowerCase().includes(searchQuery.toLowerCase())
+      cat.description.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
@@ -298,7 +249,7 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
             key={category.id}
             src={category.image}
             alt={`${t(category.labelKey, category.label)} hero`}
-            className={`hero-bg-image ${selectedId === category.id ? "active" : ""}`}
+            className={`hero-bg-image ${selectedId === category.id ? 'active' : ''}`}
             loading="lazy"
           />
         ))}
@@ -309,8 +260,10 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
           <button
             type="button"
             className="market-category-back"
-            onClick={() => (onBack ? onBack() : onNavigate ? onNavigate("profile") : window.history.back())}
-            aria-label={t("common_back", "Go back")}
+            onClick={() =>
+              onBack ? onBack() : onNavigate ? onNavigate('profile') : window.history.back()
+            }
+            aria-label={t('common_back', 'Go back')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 12H5M12 5l-7 7 7 7" />
@@ -318,16 +271,16 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
           </button>
 
           <div className="market-category-titleblock">
-            <p>{t("cat_page_subtitle", "Select the niche that best describes your store")}</p>
-            <h1>{t("cat_page_title", "Market Category")}</h1>
+            <p>{t('cat_page_subtitle', 'Select the niche that best describes your store')}</p>
+            <h1>{t('cat_page_title', 'Market Category')}</h1>
           </div>
 
           {pic ? (
             <button
               type="button"
               className="market-category-avatar"
-              aria-label={t("menu_account", "User profile")}
-              onClick={() => onNavigate && onNavigate("profile")}
+              aria-label={t('menu_account', 'User profile')}
+              onClick={() => onNavigate && onNavigate('profile')}
             >
               <img
                 src={pic}
@@ -344,13 +297,13 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
           <aside className="market-category-preview">
             <div
               className="market-category-preview-hero"
-              style={{ 
-                backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.6)), url("${selectedCategory.image}")`, 
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-                backdropFilter: "blur(4px)", 
-                border: "1px solid rgba(255,255,255,0.4)" 
+              style={{
+                backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.6)), url("${selectedCategory.image}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+                backdropFilter: 'blur(4px)',
+                border: '1px solid rgba(255,255,255,0.4)',
               }}
             >
               <div
@@ -360,23 +313,23 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
                 {selectedCategory.icon}
               </div>
               <div className="market-category-preview-copy">
-                <span>{t("cat_kicker", "Primary niche")}</span>
+                <span>{t('cat_kicker', 'Primary niche')}</span>
                 <h2>{t(selectedCategory.labelKey, selectedCategory.label)}</h2>
                 <p>{t(selectedCategory.descKey, selectedCategory.description)}</p>
               </div>
-              <div className="market-category-preview-watermark">
-                {selectedCategory.watermark}
-              </div>
+              <div className="market-category-preview-watermark">{selectedCategory.watermark}</div>
             </div>
 
             <div className="market-category-preview-details">
               <div>
-                <span>{t("cat_section_title", "Available Categories")}</span>
-                <strong>{filteredCategories.length} {t("notif_items", "categories")}</strong>
+                <span>{t('cat_section_title', 'Available Categories')}</span>
+                <strong>
+                  {filteredCategories.length} {t('notif_items', 'categories')}
+                </strong>
               </div>
               <div>
-                <span>{t("cat_kicker", "Focus")}</span>
-                <strong>{t("cat_active", "Active Category")}</strong>
+                <span>{t('cat_kicker', 'Focus')}</span>
+                <strong>{t('cat_active', 'Active Category')}</strong>
               </div>
             </div>
           </aside>
@@ -400,15 +353,18 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("common_search", "Search for your niche...")}
-                aria-label={t("common_search", "Search for your niche")}
+                placeholder={t('common_search', 'Search for your niche...')}
+                aria-label={t('common_search', 'Search for your niche')}
               />
             </div>
 
             <div className="market-category-heading">
-              <h2>{t("cat_section_title", "Select Primary Niche")}</h2>
+              <h2>{t('cat_section_title', 'Select Primary Niche')}</h2>
               <p>
-                {t("cat_hero_desc", "Choose one category that best matches the goods you sell most often.")}
+                {t(
+                  'cat_hero_desc',
+                  'Choose one category that best matches the goods you sell most often.',
+                )}
               </p>
             </div>
 
@@ -421,18 +377,16 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
                       key={category.id}
                       type="button"
                       onClick={() => setSelectedId(category.id)}
-                      className={`market-category-card ${
-                        isSelected ? "is-selected" : ""
-                      }`}
+                      className={`market-category-card ${isSelected ? 'is-selected' : ''}`}
                       style={{
                         background: category.bgColor,
-                        color: category.textColor
+                        color: category.textColor,
                       }}
                     >
                       <div
                         className="market-category-card-icon"
                         style={{
-                          background: isSelected ? "rgba(255,255,255,0.2)" : category.bgColor,
+                          background: isSelected ? 'rgba(255,255,255,0.2)' : category.bgColor,
                           color: isSelected ? category.textColor : category.iconColor,
                         }}
                       >
@@ -440,12 +394,23 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
                       </div>
 
                       <div className="market-category-card-copy">
-                        <h3 style={{ color: category.textColor }}>{t(category.labelKey, category.label)}</h3>
-                        <p style={{ color: category.textColor, opacity: 0.8 }}>{t(category.descKey, category.description)}</p>
+                        <h3 style={{ color: category.textColor }}>
+                          {t(category.labelKey, category.label)}
+                        </h3>
+                        <p style={{ color: category.textColor, opacity: 0.8 }}>
+                          {t(category.descKey, category.description)}
+                        </p>
                       </div>
 
-                      <div className="market-category-card-action" style={{ color: category.textColor, opacity: isSelected ? 1 : 0.7 }}>
-                        <span>{isSelected ? t("cat_selected", "SELECTED") : t("cat_active", "TAP TO CHOOSE")}</span>
+                      <div
+                        className="market-category-card-action"
+                        style={{ color: category.textColor, opacity: isSelected ? 1 : 0.7 }}
+                      >
+                        <span>
+                          {isSelected
+                            ? t('cat_selected', 'SELECTED')
+                            : t('cat_active', 'TAP TO CHOOSE')}
+                        </span>
                         <svg
                           viewBox="0 0 24 24"
                           fill="none"
@@ -464,8 +429,8 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
                 })
               ) : (
                 <div className="market-category-empty">
-                  <strong>{t("hist_no_tx", "No matching niches found")}</strong>
-                  <p>{t("hist_empty_desc", "Try a different keyword to see more categories.")}</p>
+                  <strong>{t('hist_no_tx', 'No matching niches found')}</strong>
+                  <p>{t('hist_empty_desc', 'Try a different keyword to see more categories.')}</p>
                 </div>
               )}
             </div>
@@ -473,8 +438,13 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
         </main>
 
         <footer className="market-category-footer">
-          <button type="button" onClick={handleUpdate} disabled={isSaving} style={{ background: selectedCategory.buttonColor, color: "#ffffff" }}>
-            {isSaving ? t("cat_updating", "Saving...") : t("cat_update_btn", "Update Category")}
+          <button
+            type="button"
+            onClick={handleUpdate}
+            disabled={isSaving}
+            style={{ background: selectedCategory.buttonColor, color: '#ffffff' }}
+          >
+            {isSaving ? t('cat_updating', 'Saving...') : t('cat_update_btn', 'Update Category')}
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -493,7 +463,7 @@ export default function MarketCategory({ onNavigate, onBack, profilePicture }) {
 
       <div className={`store-profile-notification ${showNotification ? 'show' : ''}`}>
         <CheckCircle2 size={24} />
-        <span>{t("cat_updated_success", "Changes saved successfully!")}</span>
+        <span>{t('cat_updated_success', 'Changes saved successfully!')}</span>
       </div>
     </div>
   );

@@ -6,11 +6,7 @@ const Debtor = require('../models/Debtor');
 const Notification = require('../models/Notification');
 const { calculateFinancials, classifyTransaction } = require('../utils/financialEngine');
 const { formatNaira } = require('../utils/format');
-const {
-  normalizeTraderTag,
-  getTraderTag,
-  createTraderTagRegex,
-} = require('../utils/merchantTag');
+const { normalizeTraderTag, getTraderTag, createTraderTagRegex } = require('../utils/merchantTag');
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -56,7 +52,9 @@ const getFinancialSummary = async (req, res) => {
     const transactions = await Transaction.find({
       user: req.user.id,
       date: { $gte: startDate, $lte: now },
-    }).sort({ date: -1 }).lean();
+    })
+      .sort({ date: -1 })
+      .lean();
 
     const summary = calculateFinancials(transactions);
 
@@ -97,12 +95,14 @@ const createTransaction = async (req, res) => {
     }
 
     // Auto-detect financial class if not explicitly provided
-    const resolvedClass = financialClass || classifyTransaction({
-      type,
-      category,
-      description,
-      isCreditRecovery,
-    });
+    const resolvedClass =
+      financialClass ||
+      classifyTransaction({
+        type,
+        category,
+        description,
+        isCreditRecovery,
+      });
 
     const transaction = await Transaction.create({
       user: req.user.id,
@@ -158,7 +158,9 @@ const deleteTransaction = async (req, res) => {
     if (transaction.relatedCreditId) {
       try {
         const owner = await WelcomeUser.findById(req.user.id).select('email');
-        const debtor = owner && await Debtor.findOne({ _id: transaction.relatedCreditId, merchantEmail: owner.email });
+        const debtor =
+          owner &&
+          (await Debtor.findOne({ _id: transaction.relatedCreditId, merchantEmail: owner.email }));
         if (debtor) {
           const amount = Number(transaction.amount) || 0;
           const isRepayment = Boolean(transaction.isCreditRecovery);
@@ -171,7 +173,7 @@ const deleteTransaction = async (req, res) => {
                 entry.type === 'REPAYMENT' && Math.abs((Number(entry.amount) || 0) - amount) < 0.01
                   ? index
                   : lastIndex,
-              -1
+              -1,
             );
             if (repaymentIndex !== -1) debtor.transactions.splice(repaymentIndex, 1);
           } else {
@@ -179,16 +181,19 @@ const deleteTransaction = async (req, res) => {
             debtor.originalAmount = Math.max(0, (debtor.originalAmount || 0) - amount);
             const creditEntryIndex = debtor.transactions.reduce(
               (lastIndex, entry, index) =>
-                entry.type === 'CREDIT_SALE' && Math.abs((Number(entry.amount) || 0) - amount) < 0.01
+                entry.type === 'CREDIT_SALE' &&
+                Math.abs((Number(entry.amount) || 0) - amount) < 0.01
                   ? index
                   : lastIndex,
-              -1
+              -1,
             );
             if (creditEntryIndex !== -1) debtor.transactions.splice(creditEntryIndex, 1);
           }
 
           const nothingLeft =
-            debtor.totalOwed <= 0 && (debtor.resolvedAmount || 0) <= 0 && !debtor.transactions.length;
+            debtor.totalOwed <= 0 &&
+            (debtor.resolvedAmount || 0) <= 0 &&
+            !debtor.transactions.length;
 
           if (nothingLeft && !isRepayment) {
             // The credit sale was the only thing on this record — remove it entirely
@@ -240,9 +245,7 @@ const deleteRecentCashSales = async (req, res) => {
 
     const transactionIds = recentTransactions
       .filter((transaction) => {
-        const recordedAt = transaction.createdAt
-          ? new Date(transaction.createdAt).getTime()
-          : 0;
+        const recordedAt = transaction.createdAt ? new Date(transaction.createdAt).getTime() : 0;
 
         return (
           recordedAt > cutoff.getTime() &&
@@ -306,7 +309,9 @@ const lookupMerchant = async (req, res) => {
         { email: new RegExp(escapedQuery, 'i') },
         { businessName: new RegExp(escapedQuery, 'i') },
         { location: new RegExp(escapedQuery, 'i') },
-        ...(tagRegex ? [{ businessName: tagRegex }, { email: new RegExp(`^${tagRegex.source}@`, 'i') }] : []),
+        ...(tagRegex
+          ? [{ businessName: tagRegex }, { email: new RegExp(`^${tagRegex.source}@`, 'i') }]
+          : []),
       ],
     })
       .select('businessName email location businessType category profilePicture')
@@ -317,7 +322,7 @@ const lookupMerchant = async (req, res) => {
       merchants.map((merchant) => ({
         ...merchant,
         traderTag: getTraderTag(merchant),
-      }))
+      })),
     );
   } catch (error) {
     console.error('Error looking up merchant:', error);
@@ -371,20 +376,18 @@ const transferToMerchant = async (req, res) => {
           { email: new RegExp(`^${escapedIdentifier}$`, 'i') },
           { businessName: new RegExp(`^${escapedIdentifier}$`, 'i') },
           ...(tagRegex
-            ? [
-                { businessName: tagRegex },
-                { email: new RegExp(`^${tagPrefixRegex.source}@`, 'i') },
-              ]
+            ? [{ businessName: tagRegex }, { email: new RegExp(`^${tagPrefixRegex.source}@`, 'i') }]
             : []),
         ],
       }).limit(7);
 
-      const exactMatches = candidateUsers.filter((user) =>
-        user.email?.toLowerCase() === cleanIdentifier.toLowerCase() ||
-        user.businessName?.toLowerCase() === cleanIdentifier.toLowerCase()
+      const exactMatches = candidateUsers.filter(
+        (user) =>
+          user.email?.toLowerCase() === cleanIdentifier.toLowerCase() ||
+          user.businessName?.toLowerCase() === cleanIdentifier.toLowerCase(),
       );
       const tagMatches = candidateUsers.filter(
-        (user) => getTraderTag(user) === normalizeTraderTag(cleanIdentifier)
+        (user) => getTraderTag(user) === normalizeTraderTag(cleanIdentifier),
       );
       const matches = exactMatches.length ? exactMatches : tagMatches;
 
@@ -415,7 +418,8 @@ const transferToMerchant = async (req, res) => {
       user: payerUser._id,
       type: 'Expense',
       amount: numAmount,
-      category: category === 'INVENTORY_RESTOCK' ? 'Supplier Purchases' : (category || 'Supplier Payment'),
+      category:
+        category === 'INVENTORY_RESTOCK' ? 'Supplier Purchases' : category || 'Supplier Payment',
       description: payerTxDescription,
       financialClass: category === 'INVENTORY_RESTOCK' ? 'INVENTORY_RESTOCK' : 'OPERATING_EXPENSE',
       date: new Date(),

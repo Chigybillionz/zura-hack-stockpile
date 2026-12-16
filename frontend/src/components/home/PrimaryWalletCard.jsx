@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  Eye,
-  EyeOff,
-  Send,
-  QrCode,
-} from 'lucide-react';
+import { Eye, EyeOff, Send, QrCode } from 'lucide-react';
 import { calculateFinancials, filterTodayTransactions } from '../../services/financialEngine';
 
 export default function PrimaryWalletCard({
@@ -35,7 +30,8 @@ export default function PrimaryWalletCard({
 
   // Audited Financial Calculations
   const todayFinancials = calculateFinancials(filterTodayTransactions(transactionsList || []));
-  const effectiveProfit = netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
+  const effectiveProfit =
+    netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
   const effectiveInflow = todayFinancials.totalCashInflow || moneyIn;
   const effectiveOutflow = todayFinancials.totalCashOutflow || moneyOut;
   const isProfit = effectiveProfit >= 0;
@@ -172,7 +168,14 @@ export default function PrimaryWalletCard({
         >
           {/* Money In / Inflow */}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
+            <span
+              style={{
+                fontSize: 9.5,
+                fontWeight: 700,
+                color: '#94a3b8',
+                textTransform: 'uppercase',
+              }}
+            >
               Inflow
             </span>
             <span
@@ -190,7 +193,14 @@ export default function PrimaryWalletCard({
 
           {/* Money Out / Outflow */}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
+            <span
+              style={{
+                fontSize: 9.5,
+                fontWeight: 700,
+                color: '#94a3b8',
+                textTransform: 'uppercase',
+              }}
+            >
               Outflow
             </span>
             <span
@@ -208,7 +218,14 @@ export default function PrimaryWalletCard({
 
           {/* Result / True Net Profit */}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: isProfit ? '#86efac' : '#fca5a5', textTransform: 'uppercase' }}>
+            <span
+              style={{
+                fontSize: 9.5,
+                fontWeight: 700,
+                color: isProfit ? '#86efac' : '#fca5a5',
+                textTransform: 'uppercase',
+              }}
+            >
               Net Profit
             </span>
             <span
@@ -220,7 +237,11 @@ export default function PrimaryWalletCard({
                 whiteSpace: 'nowrap',
               }}
             >
-              {isHidden ? '₦•••' : (isProfit ? `+${fmtCurrency(effectiveProfit)}` : `-${fmtCurrency(Math.abs(effectiveProfit))}`)}
+              {isHidden
+                ? '₦•••'
+                : isProfit
+                  ? `+${fmtCurrency(effectiveProfit)}`
+                  : `-${fmtCurrency(Math.abs(effectiveProfit))}`}
             </span>
           </div>
         </div>

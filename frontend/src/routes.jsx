@@ -36,12 +36,11 @@ import AppShell from './components/layout/AppShell';
 
 // Single source of truth: page id (used everywhere as onNavigate("id")) -> URL path.
 
-
 // Auth guard wrapper to protect internal application routes.
 // Defined at module scope so its identity is stable across App renders;
 // recreating it inside App remounted the matched route on every state change.
 function RequireAuth({ children, from }) {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem('token');
   if (!token) {
     return <Navigate to="/login" state={{ from }} replace />;
   }
@@ -50,7 +49,7 @@ function RequireAuth({ children, from }) {
 
 // Redirect authenticated users away from public auth routes (/login, /signup) to /home
 function PublicOnlyRoute({ children }) {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem('token');
   if (token) {
     return <Navigate to="/home" replace />;
   }
@@ -59,9 +58,9 @@ function PublicOnlyRoute({ children }) {
 
 // Root route handler: if already logged in, redirect directly to /home unless ?landing=true is explicitly requested
 function RootLandingRoute({ search, onNavigate }) {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem('token');
   const searchParams = new URLSearchParams(search);
-  const forceLanding = searchParams.get("landing") === "true";
+  const forceLanding = searchParams.get('landing') === 'true';
 
   if (token && !forceLanding) {
     return <Navigate to="/home" replace />;
@@ -69,34 +68,51 @@ function RootLandingRoute({ search, onNavigate }) {
   return <LandingPage onNavigate={onNavigate} />;
 }
 
-export function AppRoutes({ location, handleNavigate, email, setEmail, businessName, setBusinessName, setIsNewUser, setProfilePicture, setLocationStr, setBusinessType, balance, moneyIn, moneyOut, netProfit, salesRevenue, totalCogs, operatingExpenses, netCashFlow, transactionsList, setBalance, setMoneyIn, setMoneyOut, setTransactionsList, handleTransactionSaved, handleBack, profilePicture, locationStr, businessType, handleDeleteTransaction, handleDeleteRecentCashSales }) {
+export function AppRoutes({
+  location,
+  handleNavigate,
+  email,
+  setEmail,
+  businessName,
+  setBusinessName,
+  setIsNewUser,
+  setProfilePicture,
+  setLocationStr,
+  setBusinessType,
+  balance,
+  moneyIn,
+  moneyOut,
+  netProfit,
+  salesRevenue,
+  totalCogs,
+  operatingExpenses,
+  netCashFlow,
+  transactionsList,
+  setBalance,
+  setMoneyIn,
+  setMoneyOut,
+  setTransactionsList,
+  handleTransactionSaved,
+  handleBack,
+  profilePicture,
+  locationStr,
+  businessType,
+  handleDeleteTransaction,
+  handleDeleteRecentCashSales,
+}) {
   return (
-<Routes>
+    <Routes>
       <Route
         path={PATHS.landing}
-        element={
-          <RootLandingRoute
-            search={location.search}
-            onNavigate={handleNavigate}
-          />
-        }
+        element={<RootLandingRoute search={location.search} onNavigate={handleNavigate} />}
       />
+      <Route path={PATHS.landing_page} element={<LandingPage onNavigate={handleNavigate} />} />
+      <Route path={PATHS.features} element={<FeaturesPage onNavigate={handleNavigate} />} />
       <Route
-        path={PATHS.landing_page}
-        element={<LandingPage onNavigate={handleNavigate} />}
-      />
-      <Route
-        path={PATHS.features}
-        element={<FeaturesPage onNavigate={handleNavigate} />}
-      />
-      <Route
-        path={PATHS["how-it-works"]}
+        path={PATHS['how-it-works']}
         element={<HowItWorksPage onNavigate={handleNavigate} />}
       />
-      <Route
-        path={PATHS.pricing}
-        element={<PricingPage onNavigate={handleNavigate} />}
-      />
+      <Route path={PATHS.pricing} element={<PricingPage onNavigate={handleNavigate} />} />
       <Route
         path={PATHS.login}
         element={
@@ -213,7 +229,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
               onBack={() => {
                 if (location.state?.transactionData) {
                   handleNavigate(
-                    "ai_confirmation",
+                    'ai_confirmation',
                     {
                       ...location.state.confirmationState,
                       transactionData: location.state.transactionData,
@@ -224,9 +240,9 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
                 }
 
                 handleBack(
-                  location.state?.pinMode === "change" || location.state?.from === "profile"
-                    ? "profile"
-                    : "ai_confirmation"
+                  location.state?.pinMode === 'change' || location.state?.from === 'profile'
+                    ? 'profile'
+                    : 'ai_confirmation',
                 );
               }}
               businessName={businessName}
@@ -245,19 +261,14 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         element={
           <ForgotPin
             onNavigate={handleNavigate}
-            onBack={() => handleBack("pulse_trade_pin")}
+            onBack={() => handleBack('pulse_trade_pin')}
             email={email}
           />
         }
       />
       <Route
         path={PATHS.forgot_password}
-        element={
-          <ForgotPassword
-            onNavigate={handleNavigate}
-            email={email}
-          />
-        }
+        element={<ForgotPassword onNavigate={handleNavigate} email={email} />}
       />
       <Route
         path={PATHS.history}
@@ -318,11 +329,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         path={PATHS.coach}
         element={
           <RequireAuth from={location.pathname}>
-            <VoiceCoach
-              onNavigate={handleNavigate}
-              businessName={businessName}
-              email={email}
-            />
+            <VoiceCoach onNavigate={handleNavigate} businessName={businessName} email={email} />
           </RequireAuth>
         }
       />
@@ -347,7 +354,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <StoreProfile
               onNavigate={handleNavigate}
-              onBack={() => handleBack("profile")}
+              onBack={() => handleBack('profile')}
               businessName={businessName}
               setBusinessName={setBusinessName}
               email={email}
@@ -367,7 +374,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <Email
               onNavigate={handleNavigate}
-              onBack={() => handleBack("profile")}
+              onBack={() => handleBack('profile')}
               email={email}
               setEmail={setEmail}
             />
@@ -380,7 +387,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <MarketCategory
               onNavigate={handleNavigate}
-              onBack={() => handleBack("profile")}
+              onBack={() => handleBack('profile')}
               profilePicture={profilePicture}
             />
           </RequireAuth>
@@ -392,7 +399,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <LanguageSetting
               onNavigate={handleNavigate}
-              onBack={() => handleBack("profile")}
+              onBack={() => handleBack('profile')}
               businessName={businessName}
             />
           </RequireAuth>
@@ -403,7 +410,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         element={
           <ContactSupport
             onNavigate={handleNavigate}
-            onBack={() => handleBack(location.state?.from || "profile")}
+            onBack={() => handleBack(location.state?.from || 'profile')}
             businessName={businessName}
           />
         }
@@ -413,7 +420,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         element={
           <Faqs
             onNavigate={handleNavigate}
-            onBack={() => handleBack(location.state?.from || "profile")}
+            onBack={() => handleBack(location.state?.from || 'profile')}
             businessName={businessName}
           />
         }
@@ -423,7 +430,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         element={
           <PrivacyPolicy
             onNavigate={handleNavigate}
-            onBack={() => handleBack(location.state?.from || "profile")}
+            onBack={() => handleBack(location.state?.from || 'profile')}
           />
         }
       />
@@ -432,7 +439,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
         element={
           <TermsOfService
             onNavigate={handleNavigate}
-            onBack={() => handleBack(location.state?.from || "profile")}
+            onBack={() => handleBack(location.state?.from || 'profile')}
           />
         }
       />
@@ -442,7 +449,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <DeleteData
               onNavigate={handleNavigate}
-              onBack={() => handleBack("privacy_policy")}
+              onBack={() => handleBack('privacy_policy')}
               email={email}
             />
           </RequireAuth>
@@ -454,7 +461,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <DataPortability
               onNavigate={handleNavigate}
-              onBack={() => handleBack("privacy_policy")}
+              onBack={() => handleBack('privacy_policy')}
               profilePicture={profilePicture}
               email={email}
             />
@@ -467,22 +474,55 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
           <RequireAuth from={location.pathname}>
             <Logout
               onNavigate={handleNavigate}
-              onBack={() => handleBack(location.state?.from || "profile")}
+              onBack={() => handleBack(location.state?.from || 'profile')}
             />
           </RequireAuth>
         }
       />
 
       {/* Direct profile settings URL aliases */}
-      <Route path="/profile/store" element={<Navigate to={PATHS.storeProfile} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/alerts" element={<Navigate to={PATHS.profile} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/inventory" element={<Navigate to={PATHS.profile} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/inventory-alerts" element={<Navigate to={PATHS.profile} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/category" element={<Navigate to={PATHS.market_category} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/market-category" element={<Navigate to={PATHS.market_category} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/language" element={<Navigate to={PATHS.language_setting} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/email" element={<Navigate to={PATHS.email} replace state={{ from: "profile" }} />} />
-      <Route path="/profile/security" element={<Navigate to={PATHS.pulse_trade_pin} replace state={{ pinMode: "change", from: "profile" }} />} />
+      <Route
+        path="/profile/store"
+        element={<Navigate to={PATHS.storeProfile} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/alerts"
+        element={<Navigate to={PATHS.profile} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/inventory"
+        element={<Navigate to={PATHS.profile} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/inventory-alerts"
+        element={<Navigate to={PATHS.profile} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/category"
+        element={<Navigate to={PATHS.market_category} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/market-category"
+        element={<Navigate to={PATHS.market_category} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/language"
+        element={<Navigate to={PATHS.language_setting} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/email"
+        element={<Navigate to={PATHS.email} replace state={{ from: 'profile' }} />}
+      />
+      <Route
+        path="/profile/security"
+        element={
+          <Navigate
+            to={PATHS.pulse_trade_pin}
+            replace
+            state={{ pinMode: 'change', from: 'profile' }}
+          />
+        }
+      />
       <Route path="*" element={<Navigate to={PATHS.login} replace />} />
     </Routes>
   );

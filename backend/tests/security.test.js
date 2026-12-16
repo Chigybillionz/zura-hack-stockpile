@@ -17,8 +17,14 @@ let debtorOwnedByB;
 before(async () => {
   process.env.JWT_SECRET = jwtSecret;
   closeDatabase = await connectMemoryDatabase();
-  traderA = await WelcomeUser.create({ email: 'trader-a@example.test', password: 'not-a-real-password' });
-  traderB = await WelcomeUser.create({ email: 'trader-b@example.test', password: 'not-a-real-password' });
+  traderA = await WelcomeUser.create({
+    email: 'trader-a@example.test',
+    password: 'not-a-real-password',
+  });
+  traderB = await WelcomeUser.create({
+    email: 'trader-b@example.test',
+    password: 'not-a-real-password',
+  });
   debtorOwnedByB = await Debtor.create({
     merchantEmail: traderB.email,
     customerName: 'Trader B customer',
@@ -36,8 +42,12 @@ const tokenFor = (user) => jwt.sign({ id: String(user._id) }, jwtSecret, { expir
 
 test('protected debtor routes reject missing, invalid, and email-only credentials', async () => {
   const noToken = await request(app).get('/api/debtors').set('x-user-email', traderA.email);
-  const invalidToken = await request(app).get('/api/debtors').set('Authorization', 'Bearer invalid-token');
-  const emailQuery = await request(app).get(`/api/debtors?email=${encodeURIComponent(traderA.email)}`);
+  const invalidToken = await request(app)
+    .get('/api/debtors')
+    .set('Authorization', 'Bearer invalid-token');
+  const emailQuery = await request(app).get(
+    `/api/debtors?email=${encodeURIComponent(traderA.email)}`,
+  );
 
   for (const response of [noToken, invalidToken, emailQuery]) {
     if (response.status !== 401) throw new Error(`Expected 401, received ${response.status}`);

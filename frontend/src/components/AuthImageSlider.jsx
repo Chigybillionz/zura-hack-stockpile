@@ -1,18 +1,12 @@
-import { useState, useEffect, useRef, memo } from "react";
+import { useState, useEffect, useRef, memo } from 'react';
 
 const DEFAULT_IMAGES = [
-  "/login-welcome-bg.png",
-  "/auth-vendor-peppers.jpg",
-  "/auth-store-clerk.jpg",
+  '/login-welcome-bg.png',
+  '/auth-vendor-peppers.jpg',
+  '/auth-store-clerk.jpg',
 ];
 
-function AuthImageSlider({
-  icon,
-  title,
-  subtitle,
-  images = DEFAULT_IMAGES,
-  intervalMs = 2000,
-}) {
+function AuthImageSlider({ icon, title, subtitle, images = DEFAULT_IMAGES, intervalMs = 2000 }) {
   // Append first image at the end for an infinite seamless right-to-left loop
   const slides = [...images, images[0]];
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -47,11 +41,11 @@ function AuthImageSlider({
       }
     };
 
-    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       clearInterval(timerRef.current);
-      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [intervalMs, images.length]);
 
@@ -75,26 +69,24 @@ function AuthImageSlider({
   return (
     <div
       style={{
-        width: "100%",
+        width: '100%',
         height: 330,
-        position: "relative",
-        overflow: "hidden",
+        position: 'relative',
+        overflow: 'hidden',
         flexShrink: 0,
-        backgroundColor: "#EAECEF",
+        backgroundColor: '#EAECEF',
       }}
     >
       {/* ─── Sliding Image Track (Right-to-Left) ─── */}
       <div
         onTransitionEnd={handleTransitionEnd}
         style={{
-          display: "flex",
+          display: 'flex',
           width: `${slides.length * 100}%`,
-          height: "100%",
+          height: '100%',
           transform: `translateX(-${(currentIndex * 100) / slides.length}%)`,
-          transition: isTransitioning
-            ? "transform 650ms cubic-bezier(0.25, 1, 0.5, 1)"
-            : "none",
-          willChange: "transform",
+          transition: isTransitioning ? 'transform 650ms cubic-bezier(0.25, 1, 0.5, 1)' : 'none',
+          willChange: 'transform',
         }}
       >
         {slides.map((src, idx) => (
@@ -102,8 +94,8 @@ function AuthImageSlider({
             key={idx}
             style={{
               width: `${100 / slides.length}%`,
-              height: "100%",
-              position: "relative",
+              height: '100%',
+              position: 'relative',
               flexShrink: 0,
             }}
           >
@@ -112,14 +104,14 @@ function AuthImageSlider({
               alt=""
               aria-hidden="true"
               style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 20%",
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center 20%',
                 opacity: 0.68,
-                filter: "contrast(1.12) saturate(1.3) brightness(1.02)",
-                pointerEvents: "none",
-                display: "block",
+                filter: 'contrast(1.12) saturate(1.3) brightness(1.02)',
+                pointerEvents: 'none',
+                display: 'block',
               }}
             />
           </div>
@@ -129,11 +121,11 @@ function AuthImageSlider({
       {/* ─── Soft Natural Gradient Overlay ─── */}
       <div
         style={{
-          position: "absolute",
+          position: 'absolute',
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(238,241,245,0.1) 0%, rgba(255,255,255,0.2) 40%, rgba(255,255,255,0.65) 80%, #ffffff 100%)",
-          pointerEvents: "none",
+            'linear-gradient(180deg, rgba(238,241,245,0.1) 0%, rgba(255,255,255,0.2) 40%, rgba(255,255,255,0.65) 80%, #ffffff 100%)',
+          pointerEvents: 'none',
           zIndex: 2,
         }}
       />
@@ -141,15 +133,15 @@ function AuthImageSlider({
       {/* ─── Top Layer: Icon, Title, Subtitle & Indicator Pills ─── */}
       <div
         style={{
-          position: "absolute",
+          position: 'absolute',
           inset: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
           gap: 14,
           zIndex: 5,
-          pointerEvents: "none",
+          pointerEvents: 'none',
         }}
       >
         {/* Rounded Icon */}
@@ -158,12 +150,12 @@ function AuthImageSlider({
             style={{
               width: 76,
               height: 76,
-              borderRadius: "50%",
-              backgroundColor: "#1B3D2F",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 6px 24px rgba(0,0,0,0.30)",
+              borderRadius: '50%',
+              backgroundColor: '#1B3D2F',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 6px 24px rgba(0,0,0,0.30)',
               flexShrink: 0,
             }}
           >
@@ -172,16 +164,16 @@ function AuthImageSlider({
         )}
 
         {/* Text Container */}
-        <div style={{ textAlign: "center", padding: "0 32px", width: "100%" }}>
+        <div style={{ textAlign: 'center', padding: '0 32px', width: '100%' }}>
           <h1
             style={{
               fontSize: 27,
               fontWeight: 800,
-              color: "#111827",
-              letterSpacing: "-0.5px",
+              color: '#111827',
+              letterSpacing: '-0.5px',
               marginBottom: 6,
               lineHeight: 1.2,
-              textAlign: "center",
+              textAlign: 'center',
             }}
           >
             {title}
@@ -189,11 +181,11 @@ function AuthImageSlider({
           <p
             style={{
               fontSize: 14.5,
-              color: "#374151",
+              color: '#374151',
               lineHeight: 1.5,
               maxWidth: 250,
-              margin: "0 auto",
-              textAlign: "center",
+              margin: '0 auto',
+              textAlign: 'center',
             }}
           >
             {subtitle}
@@ -203,8 +195,8 @@ function AuthImageSlider({
         {/* Subtle Slide Indicator Pills */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
+            display: 'flex',
+            alignItems: 'center',
             gap: 6,
             marginTop: 2,
           }}
@@ -218,9 +210,9 @@ function AuthImageSlider({
                   height: 4,
                   width: isActive ? 20 : 6,
                   borderRadius: 4,
-                  backgroundColor: isActive ? "#1B3D2F" : "rgba(0, 0, 0, 0.22)",
-                  transition: "all 350ms ease",
-                  display: "inline-block",
+                  backgroundColor: isActive ? '#1B3D2F' : 'rgba(0, 0, 0, 0.22)',
+                  transition: 'all 350ms ease',
+                  display: 'inline-block',
                 }}
               />
             );

@@ -30,7 +30,7 @@ const handleSignup = async (req, res) => {
 
     const { user, token } = await signup(businessName, email, password, language);
 
-    res.status(201).json({ 
+    res.status(201).json({
       message: 'Account created successfully',
       token,
       user: {
@@ -42,8 +42,8 @@ const handleSignup = async (req, res) => {
         businessType: user.businessType,
         category: user.category,
         language: user.language || 'English',
-        hasPin: false
-      }
+        hasPin: false,
+      },
     });
   } catch (error) {
     if (error.message === 'Email is already registered') {
@@ -64,7 +64,7 @@ const handleLogin = async (req, res) => {
 
     const { user, token } = await login(email, password);
 
-    res.status(200).json({ 
+    res.status(200).json({
       message: 'Login successful',
       token,
       user: {
@@ -76,8 +76,8 @@ const handleLogin = async (req, res) => {
         businessType: user.businessType,
         category: user.category,
         language: user.language || 'English',
-        hasPin: !!user.tradePin
-      }
+        hasPin: !!user.tradePin,
+      },
     });
   } catch (error) {
     if (error.message === 'Invalid email or password') {
@@ -109,7 +109,9 @@ const setupPin = async (req, res) => {
     res.status(200).json({ message: 'PIN set successfully' });
   } catch (error) {
     if (error.message === 'PIN already set') {
-      return res.status(400).json({ message: 'Trade PIN has already been set. Use your existing PIN.' });
+      return res
+        .status(400)
+        .json({ message: 'Trade PIN has already been set. Use your existing PIN.' });
     }
     console.error('Setup PIN Error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -150,7 +152,7 @@ const checkHasPin = async (req, res) => {
 const uploadProfilePicture = async (req, res) => {
   try {
     const { profilePicture } = req.body;
-    
+
     if (!profilePicture) {
       return res.status(400).json({ message: 'profilePicture is required' });
     }
@@ -159,7 +161,7 @@ const uploadProfilePicture = async (req, res) => {
     const user = await WelcomeUser.findOneAndUpdate(
       { _id: req.user.id },
       { profilePicture },
-      { new: true }
+      { new: true },
     );
 
     if (!user) {
@@ -175,8 +177,8 @@ const uploadProfilePicture = async (req, res) => {
         profilePicture: user.profilePicture,
         location: user.location,
         businessType: user.businessType,
-        category: user.category
-      }
+        category: user.category,
+      },
     });
   } catch (error) {
     console.error('Upload Profile Picture Error:', error);
@@ -188,8 +190,13 @@ const handleUpdateProfile = async (req, res) => {
   try {
     const { businessName, location, businessType, language } = req.body;
 
-    const updatedUser = await updateProfile(req.user.id, { businessName, location, businessType, language });
-    
+    const updatedUser = await updateProfile(req.user.id, {
+      businessName,
+      location,
+      businessType,
+      language,
+    });
+
     res.status(200).json({
       message: 'Profile updated successfully',
       user: {
@@ -200,8 +207,8 @@ const handleUpdateProfile = async (req, res) => {
         businessType: updatedUser.businessType,
         profilePicture: updatedUser.profilePicture,
         category: updatedUser.category,
-        language: updatedUser.language || 'English'
-      }
+        language: updatedUser.language || 'English',
+      },
     });
   } catch (error) {
     console.error('Update Profile Error:', error);
@@ -217,14 +224,14 @@ const handleUpdateCategory = async (req, res) => {
     }
 
     const updatedUser = await updateCategory(req.user.id, category);
-    
+
     res.status(200).json({
       message: 'Category updated successfully',
       user: {
         id: updatedUser._id,
         email: updatedUser.email,
-        category: updatedUser.category
-      }
+        category: updatedUser.category,
+      },
     });
   } catch (error) {
     console.error('Update Category Error:', error);
@@ -240,15 +247,15 @@ const handleUpdateEmail = async (req, res) => {
     }
 
     const updatedUser = await updateEmail(req.user.id, newEmail);
-    
+
     res.status(200).json({
       message: 'Email updated successfully',
       user: {
         id: updatedUser._id,
         email: updatedUser.email,
         emailChangeCount: updatedUser.emailChangeCount,
-        emailChangeResetDate: updatedUser.emailChangeResetDate
-      }
+        emailChangeResetDate: updatedUser.emailChangeResetDate,
+      },
     });
   } catch (error) {
     console.error('Update Email Error:', error);
@@ -262,20 +269,19 @@ const sendResetCode = async (req, res) => {
     if (!email) {
       return res.status(400).json({ message: 'Email is required' });
     }
-    
+
     const result = await generateResetPinCode(email);
     const isDelivered = result?.delivery?.delivered ?? false;
 
     const responsePayload = {
-      message: isDelivered 
-        ? 'Reset code sent successfully' 
-        : 'Reset code generated successfully',
+      message: isDelivered ? 'Reset code sent successfully' : 'Reset code generated successfully',
       delivered: isDelivered,
     };
 
     if (!isDelivered && process.env.NODE_ENV !== 'production') {
       responsePayload.devCode = result.code;
-      responsePayload.deliveryNote = 'Email service not configured or unavailable. Use the provided verification code.';
+      responsePayload.deliveryNote =
+        'Email service not configured or unavailable. Use the provided verification code.';
     }
 
     res.status(200).json(responsePayload);
@@ -301,7 +307,12 @@ const verifyResetCode = async (req, res) => {
     const resetToken = generateRecoveryToken(user._id, tokenPurpose);
     res.status(200).json({ message: 'Code verified successfully', resetToken });
   } catch (error) {
-    if (error.message === 'User not found' || error.message === 'Invalid reset code' || error.message === 'Reset code has expired' || error.message === 'Recovery token is invalid or expired') {
+    if (
+      error.message === 'User not found' ||
+      error.message === 'Invalid reset code' ||
+      error.message === 'Reset code has expired' ||
+      error.message === 'Recovery token is invalid or expired'
+    ) {
       return res.status(400).json({ message: error.message });
     }
     console.error('Verify Reset Code Error:', error);
@@ -323,7 +334,12 @@ const resetPin = async (req, res) => {
     await resetTradePin(req.user.id, newPin);
     res.status(200).json({ message: 'PIN reset successfully' });
   } catch (error) {
-    if (error.message === 'User not found' || error.message === 'Invalid reset code' || error.message === 'Reset code has expired' || error.message === 'Recovery token is invalid or expired') {
+    if (
+      error.message === 'User not found' ||
+      error.message === 'Invalid reset code' ||
+      error.message === 'Reset code has expired' ||
+      error.message === 'Recovery token is invalid or expired'
+    ) {
       return res.status(400).json({ message: error.message });
     }
     console.error('Reset PIN Error:', error);
@@ -345,7 +361,11 @@ const resetUserPassword = async (req, res) => {
     await resetPassword(req.user.id, newPassword);
     res.status(200).json({ message: 'Password reset successfully' });
   } catch (error) {
-    if (error.message === 'User not found' || error.message === 'Invalid reset code' || error.message === 'Reset code has expired') {
+    if (
+      error.message === 'User not found' ||
+      error.message === 'Invalid reset code' ||
+      error.message === 'Reset code has expired'
+    ) {
       return res.status(400).json({ message: error.message });
     }
     console.error('Reset Password Error:', error);
@@ -359,20 +379,21 @@ const sendPasswordResetCode = async (req, res) => {
     if (!email) {
       return res.status(400).json({ message: 'Email is required' });
     }
-    
+
     const result = await generateResetPasswordCode(email);
     const isDelivered = result?.delivery?.delivered ?? false;
 
     const responsePayload = {
-      message: isDelivered 
-        ? 'Password reset code sent successfully' 
+      message: isDelivered
+        ? 'Password reset code sent successfully'
         : 'Password reset code generated successfully',
       delivered: isDelivered,
     };
 
     if (!isDelivered && process.env.NODE_ENV !== 'production') {
       responsePayload.devCode = result.code;
-      responsePayload.deliveryNote = 'Email service not configured or unavailable. Use the provided verification code.';
+      responsePayload.deliveryNote =
+        'Email service not configured or unavailable. Use the provided verification code.';
     }
 
     res.status(200).json(responsePayload);
@@ -404,8 +425,8 @@ const getProfile = async (req, res) => {
         businessType: user.businessType,
         category: user.category,
         language: user.language || 'English',
-        hasPin: !!user.tradePin
-      }
+        hasPin: !!user.tradePin,
+      },
     });
   } catch (error) {
     console.error('Get Profile Error:', error);
@@ -423,7 +444,7 @@ const handleUpdateLanguage = async (req, res) => {
     const updatedUser = await updateLanguage(req.user.id, language);
     res.status(200).json({
       message: 'Language updated successfully',
-      language: updatedUser.language
+      language: updatedUser.language,
     });
   } catch (error) {
     console.error('Update Language Error:', error);
@@ -440,7 +461,10 @@ const handleRequestDeletion = async (req, res) => {
   } catch (error) {
     console.error('Request Account Deletion Error:', error);
     const statusCode = error.status || 500;
-    res.status(statusCode).json({ success: false, message: error.message || 'Failed to process account deletion request' });
+    res.status(statusCode).json({
+      success: false,
+      message: error.message || 'Failed to process account deletion request',
+    });
   }
 };
 
@@ -452,7 +476,9 @@ const handleCancelDeletion = async (req, res) => {
   } catch (error) {
     console.error('Cancel Account Deletion Error:', error);
     const statusCode = error.status || 500;
-    res.status(statusCode).json({ success: false, message: error.message || 'Failed to cancel deletion request' });
+    res
+      .status(statusCode)
+      .json({ success: false, message: error.message || 'Failed to cancel deletion request' });
   }
 };
 
@@ -463,7 +489,9 @@ const handleGetDeletionStatus = async (req, res) => {
     res.status(200).json({ success: true, ...result });
   } catch (error) {
     console.error('Get Deletion Status Error:', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to retrieve deletion status' });
+    res
+      .status(500)
+      .json({ success: false, message: error.message || 'Failed to retrieve deletion status' });
   }
 };
 
@@ -478,7 +506,9 @@ const handleGetProfileMetrics = async (req, res) => {
     res.status(200).json({ success: true, ...metrics });
   } catch (error) {
     console.error('Get Profile Metrics Error:', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to retrieve profile metrics' });
+    res
+      .status(500)
+      .json({ success: false, message: error.message || 'Failed to retrieve profile metrics' });
   }
 };
 
@@ -502,5 +532,5 @@ module.exports = {
   handleRequestDeletion,
   handleCancelDeletion,
   handleGetDeletionStatus,
-  handleGetProfileMetrics
+  handleGetProfileMetrics,
 };

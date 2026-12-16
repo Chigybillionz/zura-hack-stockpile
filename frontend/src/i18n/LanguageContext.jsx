@@ -1,24 +1,24 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import englishTranslations from "./en";
-import { updateLanguage } from "../services/authService";
-import { isSupportedLanguage, loadTranslations, supportedLanguages } from "./translations";
+import { createContext, useContext, useEffect, useState } from 'react';
+import englishTranslations from './en';
+import { updateLanguage } from '../services/authService';
+import { isSupportedLanguage, loadTranslations, supportedLanguages } from './translations';
 
 /**
  * Maps the ids used by LanguageSetting.jsx ("en", "pidgin", "efik", "yo", "ig", "ha")
  * to the dictionary keys in the per-language dictionaries.
  */
 export const LANGUAGE_IDS = {
-  en: "English",
-  pidgin: "Pidgin",
-  efik: "Efik",
-  yo: "Yoruba",
-  ig: "Igbo",
-  ha: "Hausa",
+  en: 'English',
+  pidgin: 'Pidgin',
+  efik: 'Efik',
+  yo: 'Yoruba',
+  ig: 'Igbo',
+  ha: 'Hausa',
 };
 
-export const DEFAULT_LANGUAGE = "English";
+export const DEFAULT_LANGUAGE = 'English';
 
-export const STORAGE_KEY = "appLanguage";
+export const STORAGE_KEY = 'appLanguage';
 
 /**
  * The language to show for an account.
@@ -49,7 +49,9 @@ export function LanguageProvider({ children }) {
     loadTranslations(language).then((loadedDictionary) => {
       if (active) setDictionary(loadedDictionary);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [language]);
 
   // Keep the choice across reloads.
@@ -73,11 +75,11 @@ export function LanguageProvider({ children }) {
         setLanguageState(e.detail);
       }
     };
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("appLanguageChanged", handleCustomChange);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('appLanguageChanged', handleCustomChange);
     return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("appLanguageChanged", handleCustomChange);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('appLanguageChanged', handleCustomChange);
     };
   }, []);
 
@@ -94,11 +96,12 @@ export function LanguageProvider({ children }) {
 
     if (syncToBackend) {
       try {
-        const email = localStorage.getItem("email");
-        const token = localStorage.getItem("token");
+        const email = localStorage.getItem('email');
+        const token = localStorage.getItem('token');
         if (email && token) {
-          updateLanguage(email, lang)
-            .catch((err) => console.warn("Failed to sync language to backend:", err));
+          updateLanguage(email, lang).catch((err) =>
+            console.warn('Failed to sync language to backend:', err),
+          );
         }
       } catch {
         // ignore background sync errors
@@ -131,7 +134,7 @@ export function LanguageProvider({ children }) {
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
+    throw new Error('useLanguage must be used within a LanguageProvider');
   }
   return context;
 }

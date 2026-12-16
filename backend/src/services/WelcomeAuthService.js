@@ -27,11 +27,14 @@ const generateRecoveryToken = (userId, purpose) => {
   return jwt.sign(
     { id: String(userId), purpose, nonce: crypto.randomUUID() },
     process.env.JWT_SECRET,
-    { expiresIn: '5m' }
+    { expiresIn: '5m' },
   );
 };
 
-const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+const normalizeEmail = (email) =>
+  String(email || '')
+    .trim()
+    .toLowerCase();
 
 // Languages the app and the AI coach support.
 const ALLOWED_LANGUAGES = ['English', 'Pidgin', 'Efik', 'Yoruba', 'Igbo', 'Hausa'];
@@ -48,7 +51,7 @@ const signup = async (businessName, email, password, language) => {
     password,
     // Save the language the person picked on the signup screen, if it is valid.
     // Without one, the model default (English) applies.
-    ...(ALLOWED_LANGUAGES.includes(language) ? { language } : {})
+    ...(ALLOWED_LANGUAGES.includes(language) ? { language } : {}),
   });
 
   const token = generateToken(user._id);
@@ -79,7 +82,7 @@ const login = async (email, password) => {
     const error = new Error(
       canRestore
         ? 'Your account is pending deletion. You can restore your account within the grace period.'
-        : 'This account has been deactivated and is scheduled for permanent erasure.'
+        : 'This account has been deactivated and is scheduled for permanent erasure.',
     );
     error.status = 403;
     error.pendingDeletion = true;
@@ -194,7 +197,9 @@ const updateEmail = async (userId, newEmail) => {
   // Enforce rate limit: max 3 changes per week
   if (user.emailChangeCount >= 3) {
     const daysUntilReset = Math.ceil((user.emailChangeResetDate - now) / (24 * 60 * 60 * 1000));
-    throw new Error(`Email can only be changed 3 times per week. Please wait ${daysUntilReset} more day(s).`);
+    throw new Error(
+      `Email can only be changed 3 times per week. Please wait ${daysUntilReset} more day(s).`,
+    );
   }
 
   // Check if new email is already taken
@@ -207,14 +212,17 @@ const updateEmail = async (userId, newEmail) => {
   const previousEmail = user.email;
   user.email = newEmail.toLowerCase().trim();
   user.emailChangeCount += 1;
-  
+
   // Set reset date to 7 days from now if this is the 3rd change
   if (user.emailChangeCount >= 3) {
     user.emailChangeResetDate = new Date(now.getTime() + oneWeekMs);
   }
 
   await user.save();
-  await Debtor.updateMany({ merchantEmail: previousEmail }, { $set: { merchantEmail: user.email } });
+  await Debtor.updateMany(
+    { merchantEmail: previousEmail },
+    { $set: { merchantEmail: user.email } },
+  );
   return user;
 };
 
@@ -242,7 +250,9 @@ const hasTradePin = async (userId) => {
  * Generates a 4-digit reset code and sends it via email
  */
 const generateResetPinCode = async (email) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
     throw new Error('User not found');
@@ -271,7 +281,9 @@ const generateResetPinCode = async (email) => {
  * Verifies if the reset code is valid and not expired
  */
 const verifyResetPinCode = async (email, code, purpose = 'pin-reset') => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const normalizedCode = String(code || '').trim();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
@@ -294,7 +306,11 @@ const verifyResetPinCode = async (email, code, purpose = 'pin-reset') => {
  */
 const resetTradePin = async (userId, newPin) => {
   const user = await WelcomeUser.findById(userId);
-  if (!user?.resetPinCode?.startsWith('pin-reset:') || !user.resetPinExpires || Date.now() > new Date(user.resetPinExpires).getTime()) {
+  if (
+    !user?.resetPinCode?.startsWith('pin-reset:') ||
+    !user.resetPinExpires ||
+    Date.now() > new Date(user.resetPinExpires).getTime()
+  ) {
     throw new Error('Recovery token is invalid or expired');
   }
 
@@ -312,7 +328,11 @@ const resetTradePin = async (userId, newPin) => {
  */
 const resetPassword = async (userId, newPassword) => {
   const user = await WelcomeUser.findById(userId);
-  if (!user?.resetPinCode?.startsWith('password-reset:') || !user.resetPinExpires || Date.now() > new Date(user.resetPinExpires).getTime()) {
+  if (
+    !user?.resetPinCode?.startsWith('password-reset:') ||
+    !user.resetPinExpires ||
+    Date.now() > new Date(user.resetPinExpires).getTime()
+  ) {
     throw new Error('Recovery token is invalid or expired');
   }
   user.password = newPassword;
@@ -327,7 +347,9 @@ const resetPassword = async (userId, newPassword) => {
  * Generates a 4-digit reset code for password reset and sends it via email
  */
 const generateResetPasswordCode = async (email) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
     throw new Error('User not found');
@@ -391,7 +413,7 @@ const requestAccountDeletion = async (userId, confirmationText) => {
       cancellationStatus: false,
       cancelledAt: null,
     },
-    { upsert: true, new: true }
+    { upsert: true, new: true },
   );
 
   return {
@@ -419,7 +441,10 @@ const cancelAccountDeletion = async (userId) => {
     throw error;
   }
 
-  const deletionRequest = await DeletionRequest.findOne({ user: user._id, status: 'PENDING_DELETION' });
+  const deletionRequest = await DeletionRequest.findOne({
+    user: user._id,
+    status: 'PENDING_DELETION',
+  });
   if (!deletionRequest) {
     const error = new Error('No active deletion request found for this account.');
     error.status = 404;
@@ -428,7 +453,9 @@ const cancelAccountDeletion = async (userId) => {
 
   const now = new Date();
   if (now > new Date(deletionRequest.gracePeriodEndDate)) {
-    const error = new Error('The 3-day grace period has expired. This deletion request can no longer be cancelled.');
+    const error = new Error(
+      'The 3-day grace period has expired. This deletion request can no longer be cancelled.',
+    );
     error.status = 400;
     throw error;
   }
@@ -447,7 +474,8 @@ const cancelAccountDeletion = async (userId) => {
 
   return {
     success: true,
-    message: 'Deletion request cancelled successfully. Your account and data have been fully restored.',
+    message:
+      'Deletion request cancelled successfully. Your account and data have been fully restored.',
   };
 };
 

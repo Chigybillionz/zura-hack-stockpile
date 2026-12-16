@@ -1,11 +1,4 @@
-import {
-  Share2,
-  Printer,
-  X,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Sparkles
-} from 'lucide-react';
+import { Share2, Printer, X, ArrowDownLeft, ArrowUpRight, Sparkles } from 'lucide-react';
 import { calculateFinancials, filterTodayTransactions } from '../../services/financialEngine';
 import { formatNaira } from '../../utils/format';
 
@@ -36,26 +29,40 @@ export default function DailyClosingInvoiceModal({
 
   // Audited Financial Calculations
   const todayFinancials = calculateFinancials(filterTodayTransactions(transactionsList || []));
-  const effectiveRevenue = salesRevenue !== null && salesRevenue !== undefined ? salesRevenue : (todayFinancials.salesRevenue || moneyIn);
-  const effectiveCogs = totalCogs !== null && totalCogs !== undefined ? totalCogs : todayFinancials.totalCogs;
-  const effectiveOpex = operatingExpenses !== null && operatingExpenses !== undefined ? operatingExpenses : todayFinancials.operatingExpenses;
-  const effectiveProfit = netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
-  const effectiveCashFlow = netCashFlow !== null && netCashFlow !== undefined ? netCashFlow : (todayFinancials.netCashFlow || (moneyIn - moneyOut));
+  const effectiveRevenue =
+    salesRevenue !== null && salesRevenue !== undefined
+      ? salesRevenue
+      : todayFinancials.salesRevenue || moneyIn;
+  const effectiveCogs =
+    totalCogs !== null && totalCogs !== undefined ? totalCogs : todayFinancials.totalCogs;
+  const effectiveOpex =
+    operatingExpenses !== null && operatingExpenses !== undefined
+      ? operatingExpenses
+      : todayFinancials.operatingExpenses;
+  const effectiveProfit =
+    netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
+  const effectiveCashFlow =
+    netCashFlow !== null && netCashFlow !== undefined
+      ? netCashFlow
+      : todayFinancials.netCashFlow || moneyIn - moneyOut;
   const isProfit = effectiveProfit >= 0;
 
   // Daily Savings Advice (Suggested to take home vs keep in business)
-  const suggestedSave = isProfit && effectiveProfit > 0
-    ? Math.min(
-        Math.max(500, Math.round((effectiveProfit * 0.2) / 500) * 500),
-        Math.max(1000, Math.round(((todayFinancials.availableCash || 0) * 0.35) / 500) * 500)
-      )
-    : 0;
+  const suggestedSave =
+    isProfit && effectiveProfit > 0
+      ? Math.min(
+          Math.max(500, Math.round((effectiveProfit * 0.2) / 500) * 500),
+          Math.max(1000, Math.round(((todayFinancials.availableCash || 0) * 0.35) / 500) * 500),
+        )
+      : 0;
   const keepInBusiness = Math.max(0, effectiveProfit - suggestedSave);
 
   const fmtCurrency = (n) => formatNaira(n, { absolute: true, round: true });
 
   // Filter transactions into today's income vs expenses
-  const incomeTxs = transactionsList.filter((tx) => tx.isPositive || tx.type === 'credit' || tx.type === 'recovery');
+  const incomeTxs = transactionsList.filter(
+    (tx) => tx.isPositive || tx.type === 'credit' || tx.type === 'recovery',
+  );
   const expenseTxs = transactionsList.filter((tx) => !tx.isPositive && tx.type !== 'recovery');
 
   // WhatsApp share message
@@ -79,10 +86,14 @@ ${isProfit ? '🎉 *VERDICT: TODAY IS PROFIT!*' : '⚠️ *VERDICT: COSTS EXCEED
 • Cash Inflow: ₦${Math.round(todayFinancials.totalCashInflow || moneyIn).toLocaleString('en-NG')}
 • Cash Outflow: ₦${Math.round(todayFinancials.totalCashOutflow || moneyOut).toLocaleString('en-NG')}
 • Net Cash Flow: ${effectiveCashFlow >= 0 ? '+' : '-'}₦${Math.abs(Math.round(effectiveCashFlow)).toLocaleString('en-NG')}
-${isProfit && effectiveProfit > 0 ? `----------------------------------
+${
+  isProfit && effectiveProfit > 0
+    ? `----------------------------------
 💡 *DAILY SAVINGS ADVICE:*
 • Suggested to Take Home / Save: ₦${Math.round(suggestedSave).toLocaleString('en-NG')}
-• Keep in Shop for Purchases & Bills: ₦${Math.round(keepInBusiness).toLocaleString('en-NG')}` : ''}
+• Keep in Shop for Purchases & Bills: ₦${Math.round(keepInBusiness).toLocaleString('en-NG')}`
+    : ''
+}
 ----------------------------------
 Tracked securely on Stockpile`;
 
@@ -171,13 +182,18 @@ Tracked securely on Stockpile`;
         {/* Scrollable Receipt Body */}
         <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
           {/* Shop Header Details */}
-          <div style={{ textAlign: 'center', marginBottom: 18, borderBottom: '1px dashed #cbd5e1', paddingBottom: 16 }}>
+          <div
+            style={{
+              textAlign: 'center',
+              marginBottom: 18,
+              borderBottom: '1px dashed #cbd5e1',
+              paddingBottom: 16,
+            }}
+          >
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900, color: '#0f172a' }}>
               {businessName || 'My Store'}
             </h2>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
-              {dateFormatted}
-            </div>
+            <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>{dateFormatted}</div>
             <div
               style={{
                 display: 'inline-block',
@@ -206,7 +222,14 @@ Tracked securely on Stockpile`;
               marginBottom: 14,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 8,
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div
                   style={{
@@ -222,7 +245,14 @@ Tracked securely on Stockpile`;
                 >
                   <ArrowDownLeft size={13} strokeWidth={3} />
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#166534', textTransform: 'uppercase' }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: '#166534',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   1. Amount That Came In
                 </span>
               </div>
@@ -253,7 +283,9 @@ Tracked securely on Stockpile`;
                   </div>
                 ))}
                 {incomeTxs.length > 3 && (
-                  <div style={{ fontSize: 10, color: '#64748b', fontStyle: 'italic', marginTop: 2 }}>
+                  <div
+                    style={{ fontSize: 10, color: '#64748b', fontStyle: 'italic', marginTop: 2 }}
+                  >
                     + {incomeTxs.length - 3} more sale items
                   </div>
                 )}
@@ -271,7 +303,14 @@ Tracked securely on Stockpile`;
               marginBottom: 16,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 8,
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div
                   style={{
@@ -287,7 +326,14 @@ Tracked securely on Stockpile`;
                 >
                   <ArrowUpRight size={13} strokeWidth={3} />
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#9f1239', textTransform: 'uppercase' }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: '#9f1239',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   2. Amount That Went Out
                 </span>
               </div>
@@ -318,7 +364,9 @@ Tracked securely on Stockpile`;
                   </div>
                 ))}
                 {expenseTxs.length > 3 && (
-                  <div style={{ fontSize: 10, color: '#64748b', fontStyle: 'italic', marginTop: 2 }}>
+                  <div
+                    style={{ fontSize: 10, color: '#64748b', fontStyle: 'italic', marginTop: 2 }}
+                  >
                     + {expenseTxs.length - 3} more expense items
                   </div>
                 )}
@@ -363,7 +411,8 @@ Tracked securely on Stockpile`;
                   color: isProfit ? '#4ade80' : '#fecaca',
                 }}
               >
-                {isProfit ? '+' : '-'}{fmtCurrency(effectiveProfit)}
+                {isProfit ? '+' : '-'}
+                {fmtCurrency(effectiveProfit)}
               </span>
               <span
                 style={{
@@ -379,7 +428,14 @@ Tracked securely on Stockpile`;
               </span>
             </div>
 
-            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4, color: 'rgba(255, 255, 255, 0.9)' }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 12,
+                lineHeight: 1.4,
+                color: 'rgba(255, 255, 255, 0.9)',
+              }}
+            >
               {isProfit
                 ? `Well done! Real trading net profit is ${fmtCurrency(effectiveProfit)} today after accounting for goods sold (${fmtCurrency(effectiveCogs)}) and expenses (${fmtCurrency(effectiveOpex)}).`
                 : `Cost of goods sold (${fmtCurrency(effectiveCogs)}) and shop operating expenses (${fmtCurrency(effectiveOpex)}) exceeded sales revenue today.`}
@@ -396,24 +452,51 @@ Tracked securely on Stockpile`;
               marginBottom: 14,
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 800, color: '#475569', textTransform: 'uppercase', marginBottom: 8 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: '#475569',
+                textTransform: 'uppercase',
+                marginBottom: 8,
+              }}
+            >
               Cash Flow vs Profit Comparison
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: 12,
+                marginBottom: 4,
+              }}
+            >
               <span style={{ color: '#64748b' }}>Actual Net Profit:</span>
               <span style={{ fontWeight: 800, color: isProfit ? '#15803d' : '#b91c1c' }}>
-                {isProfit ? '+' : '-'}{fmtCurrency(effectiveProfit)}
+                {isProfit ? '+' : '-'}
+                {fmtCurrency(effectiveProfit)}
               </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: 12,
+                marginBottom: 4,
+              }}
+            >
               <span style={{ color: '#64748b' }}>Net Cash in Drawer (Flow):</span>
-              <span style={{ fontWeight: 800, color: effectiveCashFlow >= 0 ? '#15803d' : '#b91c1c' }}>
-                {effectiveCashFlow >= 0 ? '+' : '-'}{fmtCurrency(effectiveCashFlow)}
+              <span
+                style={{ fontWeight: 800, color: effectiveCashFlow >= 0 ? '#15803d' : '#b91c1c' }}
+              >
+                {effectiveCashFlow >= 0 ? '+' : '-'}
+                {fmtCurrency(effectiveCashFlow)}
               </span>
             </div>
             {todayFinancials.inventoryPurchases > 0 && (
               <div style={{ fontSize: 11, color: '#0369a1', marginTop: 4 }}>
-                📦 ₦{todayFinancials.inventoryPurchases.toLocaleString()} cash went out for supplier purchases
+                📦 ₦{todayFinancials.inventoryPurchases.toLocaleString()} cash went out for supplier
+                purchases
               </div>
             )}
           </div>
@@ -429,8 +512,23 @@ Tracked securely on Stockpile`;
                 marginBottom: 14,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: '#065f46', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 4,
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 800,
+                    color: '#065f46',
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.5,
+                  }}
+                >
                   💡 Daily Savings Advice
                 </span>
                 <span style={{ fontSize: 13, fontWeight: 900, color: '#15803d' }}>
@@ -438,11 +536,13 @@ Tracked securely on Stockpile`;
                 </span>
               </div>
               <div style={{ fontSize: 11.5, color: '#047857', lineHeight: 1.4 }}>
-                Based on today's profit, safely take home <strong>{fmtCurrency(suggestedSave)}</strong> for personal savings and keep <strong>{fmtCurrency(keepInBusiness)}</strong> in your business for supplier purchases and bills.
+                Based on today's profit, safely take home{' '}
+                <strong>{fmtCurrency(suggestedSave)}</strong> for personal savings and keep{' '}
+                <strong>{fmtCurrency(keepInBusiness)}</strong> in your business for supplier
+                purchases and bills.
               </div>
             </div>
           )}
-
         </div>
 
         {/* Modal Action Buttons */}

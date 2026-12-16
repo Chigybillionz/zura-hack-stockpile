@@ -57,10 +57,7 @@ const markAsRead = async (req, res) => {
 // @access  Private
 const markAllAsRead = async (req, res) => {
   try {
-    await Notification.updateMany(
-      { user: req.user.id, read: false },
-      { $set: { read: true } }
-    );
+    await Notification.updateMany({ user: req.user.id, read: false }, { $set: { read: true } });
     res.status(200).json({ message: 'All notifications marked as read' });
   } catch (error) {
     console.error('Mark All As Read Error:', error);
@@ -128,11 +125,7 @@ const updateNotificationSettings = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const {
-      dailySummary,
-      dailySummaryTime,
-      priceChangeAlerts,
-    } = req.body;
+    const { dailySummary, dailySummaryTime, priceChangeAlerts } = req.body;
 
     // Validate dailySummaryTime format if provided
     if (dailySummaryTime !== undefined && dailySummaryTime !== '') {
@@ -144,13 +137,14 @@ const updateNotificationSettings = async (req, res) => {
 
     const updateData = {};
     if (dailySummary !== undefined) updateData.dailySummary = Boolean(dailySummary);
-    if (dailySummaryTime !== undefined && dailySummaryTime !== '') updateData.dailySummaryTime = dailySummaryTime;
+    if (dailySummaryTime !== undefined && dailySummaryTime !== '')
+      updateData.dailySummaryTime = dailySummaryTime;
     if (priceChangeAlerts !== undefined) updateData.priceChangeAlerts = Boolean(priceChangeAlerts);
 
     const settings = await NotificationSettings.findOneAndUpdate(
       { user: userId },
       { $set: updateData },
-      { returnDocument: 'after', upsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, runValidators: true },
     );
 
     res.status(200).json({

@@ -7,7 +7,7 @@ import { API_BASE_URL } from '../config';
 export const apiClient = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
   const { responseType = 'json', ...requestOptions } = options;
-  
+
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),
@@ -41,7 +41,8 @@ export const apiClient = async (endpoint, options = {}) => {
       error.status = response.status;
       if (data.retryAfterSec) error.retryAfterSec = data.retryAfterSec;
       const retryAfterHeader = response.headers?.get?.('retry-after');
-      if (retryAfterHeader) error.retryAfterSec = parseInt(retryAfterHeader, 10) || error.retryAfterSec;
+      if (retryAfterHeader)
+        error.retryAfterSec = parseInt(retryAfterHeader, 10) || error.retryAfterSec;
       throw error;
     }
 

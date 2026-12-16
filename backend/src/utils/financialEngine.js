@@ -1,6 +1,6 @@
 /**
  * Stockpile Financial Calculation Engine
- * 
+ *
  * Provides mathematically accurate retail accounting separating:
  * 1. Revenue vs Financing/Recoveries (Loans, Credit Repayments)
  * 2. Cost of Goods Sold (COGS) vs Operating Expenses vs Capital Outflows (Supplier Purchases, Personal Withdrawals)
@@ -25,7 +25,7 @@ function classifyTransaction(tx) {
     cat.includes('credit repayment') ||
     source.includes('credit payment') ||
     desc.includes('debt recovered') ||
-    desc.includes('debt payment')
+    desc.includes('debt payment'),
   );
 
   if (isCreditRec) {
@@ -46,10 +46,20 @@ function classifyTransaction(tx) {
   const isIncome = tx.type === 'Income' || tx.type === 'credit' || tx.isPositive === true;
 
   if (isIncome) {
-    if (cat.includes('loan') || desc.includes('loan') || desc.includes('borrowed') || cat.includes('borrow')) {
+    if (
+      cat.includes('loan') ||
+      desc.includes('loan') ||
+      desc.includes('borrowed') ||
+      cat.includes('borrow')
+    ) {
       return 'LOAN_BORROWED';
     }
-    if (cat.includes('capital') || desc.includes('capital injection') || desc.includes('investment') || desc.includes('deposit')) {
+    if (
+      cat.includes('capital') ||
+      desc.includes('capital injection') ||
+      desc.includes('investment') ||
+      desc.includes('deposit')
+    ) {
       return 'CAPITAL_INJECTION';
     }
     return 'SALES_REVENUE';
@@ -115,15 +125,16 @@ function computeCogsForTransaction(tx, productCatalog = []) {
 
   const description = (tx.description || tx.title || '').toLowerCase();
   const matchedProduct = (productCatalog || []).find(
-    (product) => product?.name && description.includes(product.name.toLowerCase())
+    (product) => product?.name && description.includes(product.name.toLowerCase()),
   );
   if (matchedProduct && Number(matchedProduct.costPrice) > 0) {
     return Number(matchedProduct.costPrice) * (Number(tx.quantity) || 1);
   }
 
-  const amount = typeof tx.amount === 'string'
-    ? Number(tx.amount.replace(/[^0-9.]/g, ''))
-    : Number(tx.amount) || 0;
+  const amount =
+    typeof tx.amount === 'string'
+      ? Number(tx.amount.replace(/[^0-9.]/g, ''))
+      : Number(tx.amount) || 0;
   return Math.round(amount * DEFAULT_ESTIMATED_COST_RATIO);
 }
 
@@ -161,9 +172,10 @@ function calculateFinancials(transactions = [], options = {}) {
   };
 
   for (const rawTx of transactions) {
-    const amount = typeof rawTx.amount === 'string'
-      ? Number(rawTx.amount.replace(/[^0-9.]/g, ''))
-      : Number(rawTx.amount) || 0;
+    const amount =
+      typeof rawTx.amount === 'string'
+        ? Number(rawTx.amount.replace(/[^0-9.]/g, ''))
+        : Number(rawTx.amount) || 0;
     const fClass = classifyTransaction(rawTx);
     const tx = { ...rawTx, financialClass: fClass, computedAmount: amount };
 
@@ -247,12 +259,14 @@ function calculateFinancials(transactions = [], options = {}) {
   // Profit Calculations
   const grossProfit = salesRevenue - totalCogs;
   const netProfit = grossProfit - operatingExpenses + otherIncome;
-  const grossMarginPercent = salesRevenue > 0 ? ((grossProfit / salesRevenue) * 100).toFixed(1) : '0.0';
+  const grossMarginPercent =
+    salesRevenue > 0 ? ((grossProfit / salesRevenue) * 100).toFixed(1) : '0.0';
   const netMarginPercent = salesRevenue > 0 ? ((netProfit / salesRevenue) * 100).toFixed(1) : '0.0';
 
   // Cash Flow Calculations
   const totalCashInflow = cashSales + creditRecoveries + loansBorrowed + capitalInjections;
-  const totalCashOutflow = inventoryPurchases + cashOperatingExpenses + personalWithdrawals + loansLent + loanRepayments;
+  const totalCashOutflow =
+    inventoryPurchases + cashOperatingExpenses + personalWithdrawals + loansLent + loanRepayments;
   const netCashFlow = totalCashInflow - totalCashOutflow;
   const availableCash = previousCashBalance + netCashFlow;
 
@@ -297,7 +311,9 @@ function filterTodayTransactions(transactions = []) {
   const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
   return (transactions || []).filter((transaction) => {
-    const date = new Date(transaction.date || transaction.createdAt || transaction.rawDate || Date.now());
+    const date = new Date(
+      transaction.date || transaction.createdAt || transaction.rawDate || Date.now(),
+    );
     return date >= startOfDay && date <= endOfDay;
   });
 }

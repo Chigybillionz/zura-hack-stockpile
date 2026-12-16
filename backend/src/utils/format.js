@@ -1,6 +1,8 @@
 function formatNumber(value, locale, options) {
   const number = Number(value);
-  return locale === undefined ? number.toLocaleString(undefined, options) : number.toLocaleString(locale, options);
+  return locale === undefined
+    ? number.toLocaleString(undefined, options)
+    : number.toLocaleString(locale, options);
 }
 
 function formatNaira(value, { locale = 'en-NG', absolute = false, round = false } = {}) {

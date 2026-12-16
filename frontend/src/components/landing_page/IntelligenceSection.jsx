@@ -1,4 +1,13 @@
-import { TrendingUp, TrendingDown, ArrowRight, Truck, Package, Users, ShieldCheck, Zap } from 'lucide-react';
+import {
+  TrendingUp,
+  TrendingDown,
+  ArrowRight,
+  Truck,
+  Package,
+  Users,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 import useInView from '../../hooks/useInView';
 import { AnimatedCounter } from './MotionPrimitives';
 
@@ -7,7 +16,9 @@ const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const staged = (visible, delay) => ({
   opacity: visible ? 1 : 0,
   transform: visible ? 'none' : 'translateY(16px)',
-  transition: visible ? `opacity 600ms ${MP_EASE} ${delay}ms, transform 600ms ${MP_EASE} ${delay}ms` : 'none',
+  transition: visible
+    ? `opacity 600ms ${MP_EASE} ${delay}ms, transform 600ms ${MP_EASE} ${delay}ms`
+    : 'none',
 });
 
 export default function IntelligenceSection() {
@@ -115,7 +126,8 @@ export default function IntelligenceSection() {
             data-reveal-delay="160"
             className="text-base font-normal leading-relaxed text-gray-600 md:text-lg max-w-2xl mx-auto"
           >
-            Stockpile converts spoken market sales into structured financial telemetry—tracking product turnover, daily profit margins, and operating expenses automatically.
+            Stockpile converts spoken market sales into structured financial telemetry—tracking
+            product turnover, daily profit margins, and operating expenses automatically.
           </p>
         </div>
 
@@ -146,14 +158,18 @@ export default function IntelligenceSection() {
               {/* Metric stats */}
               <div className="grid grid-cols-2 gap-6 my-6">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Units Sold Today</p>
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                    Units Sold Today
+                  </p>
                   <p className="mt-1 text-2xl md:text-3xl font-bold text-gray-900 font-['Inter_Tight',sans-serif]">
                     <AnimatedCounter value={284} suffix=" bags" />
                   </p>
                   <p className="mt-1 text-xs text-emerald-600 font-medium">92% of target reached</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Revenue Today</p>
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                    Revenue Today
+                  </p>
                   <p className="mt-1 text-2xl md:text-3xl font-bold text-emerald-800 font-['Inter_Tight',sans-serif]">
                     ₦142,000
                   </p>
@@ -171,7 +187,10 @@ export default function IntelligenceSection() {
                   {productVolume.map((pv, idx) => {
                     const heightPercent = Math.round((pv.units / 320) * 100);
                     return (
-                      <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group relative">
+                      <div
+                        key={idx}
+                        className="flex-1 flex flex-col items-center gap-1.5 group relative"
+                      >
                         {/* Tooltip on hover */}
                         <div className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-[11px] px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-20 font-medium shadow-md">
                           {pv.units} bags • {pv.rev}
@@ -212,7 +231,9 @@ export default function IntelligenceSection() {
                 </div>
                 <div className="text-right">
                   <span className="text-xs text-gray-500 font-medium block">Total Logged</span>
-                  <span className="text-lg font-bold text-rose-700 font-['Inter_Tight',sans-serif]">₦197,000</span>
+                  <span className="text-lg font-bold text-rose-700 font-['Inter_Tight',sans-serif]">
+                    ₦197,000
+                  </span>
                 </div>
               </div>
 
@@ -230,7 +251,9 @@ export default function IntelligenceSection() {
                           <span className="font-semibold text-gray-800">{exp.category}</span>
                         </div>
                         <div className="flex items-center gap-2.5 font-['Inter_Tight',sans-serif]">
-                          <span className="font-bold text-gray-900">₦{exp.amount.toLocaleString()}</span>
+                          <span className="font-bold text-gray-900">
+                            ₦{exp.amount.toLocaleString()}
+                          </span>
                           <span className="text-gray-400 font-medium text-[11px] w-8 text-right">
                             {exp.percentage}%
                           </span>
@@ -269,7 +292,9 @@ export default function IntelligenceSection() {
                   <h3 className="text-2xl font-bold text-gray-900 tracking-tight font-['Inter_Tight',sans-serif]">
                     Week Ending Nov 16, 2026
                   </h3>
-                  <p className="text-xs text-gray-500 mt-1">Compiled from 127 verified voice trade notes</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Compiled from 127 verified voice trade notes
+                  </p>
                 </div>
                 <div className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 border border-emerald-200">
                   +23.9% Net Margin
@@ -279,42 +304,60 @@ export default function IntelligenceSection() {
               {/* 4-KPI Grid */}
               <div className="grid grid-cols-2 gap-3.5 my-6">
                 <div className="rounded-xl border border-gray-100 bg-[#FBF6EF]/50 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Gross Revenue</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    Gross Revenue
+                  </p>
                   <p className="mt-1 text-2xl font-bold text-gray-900 font-['Inter_Tight',sans-serif]">
                     <AnimatedCounter value={2840000} prefix="₦" />
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-emerald-700">+12% vs prior week</p>
+                  <p className="mt-1 text-[11px] font-medium text-emerald-700">
+                    +12% vs prior week
+                  </p>
                 </div>
 
                 <div className="rounded-xl border border-gray-100 bg-emerald-50/40 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Net Take-Home</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    Net Take-Home
+                  </p>
                   <p className="mt-1 text-2xl font-bold text-emerald-900 font-['Inter_Tight',sans-serif]">
                     <AnimatedCounter value={680000} prefix="₦" />
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-emerald-700">All expenses cleared</p>
+                  <p className="mt-1 text-[11px] font-medium text-emerald-700">
+                    All expenses cleared
+                  </p>
                 </div>
 
                 <div className="rounded-xl border border-gray-100 bg-[#FBF6EF]/50 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Transactions Logged</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    Transactions Logged
+                  </p>
                   <p className="mt-1 text-2xl font-bold text-gray-900 font-['Inter_Tight',sans-serif]">
                     <AnimatedCounter value={127} suffix=" entries" />
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-gray-500">82 cash • 45 transfer</p>
+                  <p className="mt-1 text-[11px] font-medium text-gray-500">
+                    82 cash • 45 transfer
+                  </p>
                 </div>
 
                 <div className="rounded-xl border border-gray-100 bg-[#FBF6EF]/50 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Avg. Basket Size</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    Avg. Basket Size
+                  </p>
                   <p className="mt-1 text-2xl font-bold text-gray-900 font-['Inter_Tight',sans-serif]">
                     ₦22,362
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-emerald-700">+8% basket expansion</p>
+                  <p className="mt-1 text-[11px] font-medium text-emerald-700">
+                    +8% basket expansion
+                  </p>
                 </div>
               </div>
 
               {/* Daily Performance Breakdown (Dual Bar Meter) */}
               <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Daily Cash In vs Out</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                    Daily Cash In vs Out
+                  </span>
                   <div className="flex items-center gap-4 text-xs font-medium">
                     <span className="flex items-center gap-1.5 text-gray-600">
                       <span className="h-2 w-2 rounded-full bg-emerald-600" />
@@ -333,10 +376,7 @@ export default function IntelligenceSection() {
                     const revW = Math.round((item.revenue / maxScale) * 100);
                     const expW = Math.round((item.expenses / maxScale) * 100);
                     return (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-3 text-xs"
-                      >
+                      <div key={idx} className="flex items-center gap-3 text-xs">
                         <span className="w-8 font-semibold text-gray-500">{item.day}</span>
                         <div className="flex-1 flex flex-col gap-1">
                           {/* Revenue row */}
@@ -371,7 +411,9 @@ export default function IntelligenceSection() {
 
               {/* Action Link Button */}
               <div className="mt-6 pt-5 border-t border-gray-100 flex items-center justify-between">
-                <span className="text-xs text-gray-500 font-medium">Automatic cloud backup enabled</span>
+                <span className="text-xs text-gray-500 font-medium">
+                  Automatic cloud backup enabled
+                </span>
                 <button
                   type="button"
                   onClick={() => {

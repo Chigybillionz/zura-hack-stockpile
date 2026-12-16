@@ -83,7 +83,12 @@ export default function VoiceAISection({ onNavigate }) {
     } catch (err) {
       let errorMsg = 'Could not analyze audio. Please try again.';
       if (err.message) {
-        if (err.message.includes('401') || err.message.includes('credentials') || err.message.includes('API key') || err.message.includes('API_KEY')) {
+        if (
+          err.message.includes('401') ||
+          err.message.includes('credentials') ||
+          err.message.includes('API key') ||
+          err.message.includes('API_KEY')
+        ) {
           errorMsg = 'API Error: Invalid or missing API key on the server.';
         } else if (err.message.includes('network') || err.message.includes('fetch')) {
           errorMsg = 'Network failure. Please check your connection.';
@@ -134,8 +139,8 @@ export default function VoiceAISection({ onNavigate }) {
   const micLabel = isRecording
     ? 'Stop recording and analyze'
     : isProcessing
-    ? 'Analyzing audio'
-    : 'Start voice recording demo';
+      ? 'Analyzing audio'
+      : 'Start voice recording demo';
 
   return (
     <section className="bg-[#FBF6EF] py-20 md:py-28 border-t border-gray-200/60">
@@ -177,7 +182,8 @@ export default function VoiceAISection({ onNavigate }) {
             data-reveal-delay="160"
             className="mx-auto max-w-2xl text-base font-normal leading-relaxed text-gray-600 md:text-lg"
           >
-            Stockpile understands authentic Nigerian English, Pidgin, and local market terms. Try speaking a transaction below to test the live voice recognition in real time.
+            Stockpile understands authentic Nigerian English, Pidgin, and local market terms. Try
+            speaking a transaction below to test the live voice recognition in real time.
           </p>
         </div>
 
@@ -206,10 +212,10 @@ export default function VoiceAISection({ onNavigate }) {
                       isRecording
                         ? 'scale-110 bg-red-500 shadow-red-500/40'
                         : isProcessing
-                        ? 'bg-amber-500 shadow-amber-500/40'
-                        : result
-                        ? 'bg-green-500 shadow-green-500/40'
-                        : 'bg-[#064E3B] shadow-green-900/30 hover:scale-105 hover:shadow-xl hover:shadow-green-900/40'
+                          ? 'bg-amber-500 shadow-amber-500/40'
+                          : result
+                            ? 'bg-green-500 shadow-green-500/40'
+                            : 'bg-[#064E3B] shadow-green-900/30 hover:scale-105 hover:shadow-xl hover:shadow-green-900/40'
                     }`}
                   >
                     {/* Outer pulse rings when recording */}
@@ -303,8 +309,8 @@ export default function VoiceAISection({ onNavigate }) {
                           result.type === 'Expense'
                             ? 'bg-red-100 text-red-600'
                             : result.type === 'CREDIT'
-                            ? 'bg-blue-100 text-blue-600'
-                            : 'bg-green-100 text-green-600'
+                              ? 'bg-blue-100 text-blue-600'
+                              : 'bg-green-100 text-green-600'
                         }`}
                       >
                         {result.type === 'Expense' ? (
@@ -317,7 +323,11 @@ export default function VoiceAISection({ onNavigate }) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="mb-1 text-xs font-bold uppercase tracking-wider text-gray-500">
-                          {result.type === 'CREDIT' ? 'Credit Sale' : result.type === 'Expense' ? 'Expense' : 'Income'}
+                          {result.type === 'CREDIT'
+                            ? 'Credit Sale'
+                            : result.type === 'Expense'
+                              ? 'Expense'
+                              : 'Income'}
                         </p>
                         <p className="truncate text-base font-bold text-gray-900">
                           {result.description}
@@ -327,12 +337,12 @@ export default function VoiceAISection({ onNavigate }) {
                             result.type === 'Expense'
                               ? 'text-red-600'
                               : result.type === 'CREDIT'
-                              ? 'text-blue-600'
-                              : 'text-green-600'
+                                ? 'text-blue-600'
+                                : 'text-green-600'
                           }`}
                         >
-                          {result.type === 'Expense' ? '-' : '+'}
-                          ₦{(result.amount || 0).toLocaleString()}
+                          {result.type === 'Expense' ? '-' : '+'}₦
+                          {(result.amount || 0).toLocaleString()}
                         </p>
                         {result.category && (
                           <span className="mt-2 inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">
@@ -361,7 +371,8 @@ export default function VoiceAISection({ onNavigate }) {
                 {!result && !isRecording && !isProcessing && !error && (
                   <div className="mt-6 text-center">
                     <p className="text-xs font-medium text-gray-400">
-                      Try saying: <span className="text-gray-600">"I sold 5 bags of garri for 100k"</span>
+                      Try saying:{' '}
+                      <span className="text-gray-600">"I sold 5 bags of garri for 100k"</span>
                     </p>
                   </div>
                 )}
@@ -371,7 +382,10 @@ export default function VoiceAISection({ onNavigate }) {
 
           {/* Right - How it works */}
           <div className="space-y-6">
-            <h3 data-reveal="data-entrance" className="text-2xl font-bold text-gray-900 md:text-3xl">
+            <h3
+              data-reveal="data-entrance"
+              className="text-2xl font-bold text-gray-900 md:text-3xl"
+            >
               {t('landing_voice_how_it_works') || 'How Voice AI Works'}
             </h3>
 
@@ -382,9 +396,12 @@ export default function VoiceAISection({ onNavigate }) {
                   <span className="text-sm font-bold">1</span>
                 </div>
                 <div>
-                  <h4 className="mb-2 font-bold text-gray-900">{t('landing_voice_step1_title') || 'Speak Naturally'}</h4>
+                  <h4 className="mb-2 font-bold text-gray-900">
+                    {t('landing_voice_step1_title') || 'Speak Naturally'}
+                  </h4>
                   <p className="text-sm leading-relaxed text-gray-600">
-                    {t('landing_voice_step1_desc') || 'Tap the microphone and say your transaction in plain language. Use your native market lingo — no special format required.'}
+                    {t('landing_voice_step1_desc') ||
+                      'Tap the microphone and say your transaction in plain language. Use your native market lingo — no special format required.'}
                   </p>
                 </div>
               </div>
@@ -395,9 +412,12 @@ export default function VoiceAISection({ onNavigate }) {
                   <span className="text-sm font-bold">2</span>
                 </div>
                 <div>
-                  <h4 className="mb-2 font-bold text-gray-900">{t('landing_voice_step2_title') || 'AI Understands Context'}</h4>
+                  <h4 className="mb-2 font-bold text-gray-900">
+                    {t('landing_voice_step2_title') || 'AI Understands Context'}
+                  </h4>
                   <p className="text-sm leading-relaxed text-gray-600">
-                    {t('landing_voice_step2_desc') || 'Our AI extracts the amount, item, category, and even credit details from your natural speech.'}
+                    {t('landing_voice_step2_desc') ||
+                      'Our AI extracts the amount, item, category, and even credit details from your natural speech.'}
                   </p>
                 </div>
               </div>
@@ -408,9 +428,12 @@ export default function VoiceAISection({ onNavigate }) {
                   <span className="text-sm font-bold">3</span>
                 </div>
                 <div>
-                  <h4 className="mb-2 font-bold text-gray-900">{t('landing_voice_step3_title') || 'Instant Structured Data'}</h4>
+                  <h4 className="mb-2 font-bold text-gray-900">
+                    {t('landing_voice_step3_title') || 'Instant Structured Data'}
+                  </h4>
                   <p className="text-sm leading-relaxed text-gray-600">
-                    {t('landing_voice_step3_desc') || 'Your transaction is logged, categorized, and ready for reporting. No typing, no spreadsheets.'}
+                    {t('landing_voice_step3_desc') ||
+                      'Your transaction is logged, categorized, and ready for reporting. No typing, no spreadsheets.'}
                   </p>
                 </div>
               </div>

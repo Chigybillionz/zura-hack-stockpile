@@ -161,7 +161,9 @@ function buildCsvExport(data) {
   lines.push(`Business Type,${escapeCsv(data.user.businessType)}`);
   lines.push(`Market Category,${escapeCsv(data.user.category)}`);
   lines.push(`Selected Language,${escapeCsv(data.user.language)}`);
-  lines.push(`Member Since,${escapeCsv(data.user.createdAt ? formatDate(data.user.createdAt) : 'N/A')}`);
+  lines.push(
+    `Member Since,${escapeCsv(data.user.createdAt ? formatDate(data.user.createdAt) : 'N/A')}`,
+  );
   lines.push('');
 
   // 2. Transactions & Trade History
@@ -173,8 +175,8 @@ function buildCsvExport(data) {
     data.transactions.forEach((t) => {
       lines.push(
         `${escapeCsv(t.date ? formatDate(t.date) : '')},${escapeCsv(t.type)},${escapeCsv(
-          t.category
-        )},${t.amount || 0},${escapeCsv(t.description)}`
+          t.category,
+        )},${t.amount || 0},${escapeCsv(t.description)}`,
       );
     });
   }
@@ -190,8 +192,8 @@ function buildCsvExport(data) {
       const entriesCount = Array.isArray(d.transactions) ? d.transactions.length : 0;
       lines.push(
         `${escapeCsv(d.customerName)},${escapeCsv(d.phoneNumber || 'N/A')},${d.totalOwed || 0},${escapeCsv(
-          d.dueDate ? formatDate(d.dueDate) : 'N/A'
-        )},${escapeCsv(d.status)},${entriesCount}`
+          d.dueDate ? formatDate(d.dueDate) : 'N/A',
+        )},${escapeCsv(d.status)},${entriesCount}`,
       );
     });
   }
@@ -202,8 +204,8 @@ function buildCsvExport(data) {
   lines.push('Daily Summary,Summary Time,Price Change Alerts');
   lines.push(
     `${data.notificationSettings.dailySummary ? 'Enabled' : 'Disabled'},${escapeCsv(
-      data.notificationSettings.dailySummaryTime || '18:00'
-    )},${data.notificationSettings.priceChangeAlerts ? 'Enabled' : 'Disabled'}`
+      data.notificationSettings.dailySummaryTime || '18:00',
+    )},${data.notificationSettings.priceChangeAlerts ? 'Enabled' : 'Disabled'}`,
   );
   lines.push('');
 
@@ -216,8 +218,8 @@ function buildCsvExport(data) {
     data.notifications.forEach((n) => {
       lines.push(
         `${escapeCsv(n.createdAt ? formatDate(n.createdAt) : '')},${escapeCsv(n.type)},${escapeCsv(
-          n.title
-        )},${escapeCsv(n.message)}`
+          n.title,
+        )},${escapeCsv(n.message)}`,
       );
     });
   }
@@ -261,7 +263,20 @@ async function requestExport(userId, format = 'CSV', pin = null) {
   let exportContent = '';
 
   const today = new Date();
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const month = monthNames[today.getMonth()];
   const year = today.getFullYear();
   const day = String(today.getDate()).padStart(2, '0');

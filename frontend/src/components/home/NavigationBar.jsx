@@ -1,11 +1,11 @@
-import { useLanguage } from "../../i18n/LanguageContext";
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const NAV_LABEL_KEYS = {
-  home: "nav_home",
-  pulse: "nav_pulse",
-  history: "nav_history",
-  credit: "nav_credit",
-  profile: "nav_profile",
+  home: 'nav_home',
+  pulse: 'nav_pulse',
+  history: 'nav_history',
+  credit: 'nav_credit',
+  profile: 'nav_profile',
 };
 
 function NavIcon({ name }) {
@@ -42,18 +42,14 @@ export default function NavigationBar({ onNavigate, currentPage }) {
   const { t } = useLanguage();
   // Normalize currentPage so 'listeng' matches 'pulse'
   const activePage = currentPage === 'listeng' ? 'pulse' : currentPage;
-  
+
   return (
     <nav className={`mp-bottom-nav mobile-only-nav ${activePage}-active`}>
-      {["home", "pulse", "history", "credit"].map((item) => (
+      {['home', 'pulse', 'history', 'credit'].map((item) => (
         <button
           type="button"
-          className={`cursor-pointer ${
-            item === activePage ? "active" : ""
-          }`}
-          onClick={() =>
-            onNavigate && onNavigate(item === "pulse" ? "listeng" : item)
-          }
+          className={`cursor-pointer ${item === activePage ? 'active' : ''}`}
+          onClick={() => onNavigate && onNavigate(item === 'pulse' ? 'listeng' : item)}
           key={item}
         >
           <span className="nav-icon">

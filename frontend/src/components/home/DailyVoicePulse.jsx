@@ -120,7 +120,14 @@ export default function DailyVoicePulse({ onNavigate }) {
             Daily Voice Advice & Summary
           </h3>
 
-          <p style={{ margin: '0 0 12px', fontSize: 12, color: 'rgba(255, 255, 255, 0.8)', fontWeight: 500 }}>
+          <p
+            style={{
+              margin: '0 0 12px',
+              fontSize: 12,
+              color: 'rgba(255, 255, 255, 0.8)',
+              fontWeight: 500,
+            }}
+          >
             Listen to your co-pilot explain today's market performance in plain English or Pidgin.
           </p>
 

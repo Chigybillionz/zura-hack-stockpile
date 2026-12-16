@@ -1,16 +1,15 @@
-import { useEffect, useState } from "react";
-import { sendResetCode, verifyResetCode, resetPin } from "../../services/authService";
+import { useEffect, useState } from 'react';
+import { sendResetCode, verifyResetCode, resetPin } from '../../services/authService';
 
 const CODE_LENGTH = 4;
 const PIN_LENGTH = 4;
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 function maskEmail(email) {
-  if (!email) return "u***@example.com";
+  if (!email) return 'u***@example.com';
   const [localPart, domain] = email.split('@');
-  const maskedLocal = localPart.length > 2 
-    ? `${localPart.slice(0, 2)}***` 
-    : `${localPart.charAt(0)}***`;
+  const maskedLocal =
+    localPart.length > 2 ? `${localPart.slice(0, 2)}***` : `${localPart.charAt(0)}***`;
   return `${maskedLocal}@${domain || 'example.com'}`;
 }
 
@@ -55,21 +54,12 @@ function Keypad({ onKey, onDelete }) {
   return (
     <div className="forgot-pin-keypad" aria-label="Number keypad">
       {KEYS.map((key) => (
-        <button
-          className="forgot-pin-key"
-          type="button"
-          key={key}
-          onClick={() => onKey(key)}
-        >
+        <button className="forgot-pin-key" type="button" key={key} onClick={() => onKey(key)}>
           {key}
         </button>
       ))}
       <span className="forgot-pin-key-empty" />
-      <button
-        className="forgot-pin-key"
-        type="button"
-        onClick={() => onKey("0")}
-      >
+      <button className="forgot-pin-key" type="button" onClick={() => onKey('0')}>
         0
       </button>
       <button
@@ -88,18 +78,18 @@ function Dots({ length, filled }) {
   return (
     <div className="forgot-pin-dots" aria-hidden="true">
       {Array.from({ length }).map((_, index) => (
-        <span className={index < filled ? "filled" : ""} key={index} />
+        <span className={index < filled ? 'filled' : ''} key={index} />
       ))}
     </div>
   );
 }
 
 export default function ForgotPin({ onNavigate, onBack, email }) {
-  const [step, setStep] = useState("verify"); // verify | code | create | confirm | done
-  const [code, setCode] = useState("");
-  const [newPin, setNewPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
-  const [error, setError] = useState("");
+  const [step, setStep] = useState('verify'); // verify | code | create | confirm | done
+  const [code, setCode] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const masked = maskEmail(email);
@@ -107,39 +97,39 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
 
   const goBack = () => {
     if (onBack) onBack();
-    else if (onNavigate) onNavigate("pulse_trade_pin");
+    else if (onNavigate) onNavigate('pulse_trade_pin');
   };
 
   // Auto-advance once a full PIN is entered.
   useEffect(() => {
-    if (step === "create" && newPin.length === PIN_LENGTH) {
-      const timer = setTimeout(() => setStep("confirm"), 180);
+    if (step === 'create' && newPin.length === PIN_LENGTH) {
+      const timer = setTimeout(() => setStep('confirm'), 180);
       return () => clearTimeout(timer);
     }
     return undefined;
   }, [newPin, step]);
 
   useEffect(() => {
-    if (step === "confirm" && confirmPin.length === PIN_LENGTH) {
+    if (step === 'confirm' && confirmPin.length === PIN_LENGTH) {
       const timer = setTimeout(async () => {
         if (confirmPin === newPin) {
           try {
             setIsLoading(true);
             await resetPin(email, code, newPin);
-            setStep("done");
+            setStep('done');
           } catch (err) {
-            setError(err.message || "Failed to reset PIN. Try again.");
-            setNewPin("");
-            setConfirmPin("");
-            setStep("create");
+            setError(err.message || 'Failed to reset PIN. Try again.');
+            setNewPin('');
+            setConfirmPin('');
+            setStep('create');
           } finally {
             setIsLoading(false);
           }
         } else {
           setError("Those PINs don't match. Let's try again.");
-          setNewPin("");
-          setConfirmPin("");
-          setStep("create");
+          setNewPin('');
+          setConfirmPin('');
+          setStep('create');
         }
       }, 180);
       return () => clearTimeout(timer);
@@ -149,12 +139,12 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
 
   const handleSendCode = async () => {
     try {
-      setError("");
+      setError('');
       setIsLoading(true);
       await sendResetCode(email);
-      setStep("code");
+      setStep('code');
     } catch (err) {
-      setError(err.message || "Failed to send reset code.");
+      setError(err.message || 'Failed to send reset code.');
     } finally {
       setIsLoading(false);
     }
@@ -162,48 +152,41 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
 
   const handleVerifyCode = async () => {
     try {
-      setError("");
+      setError('');
       setIsLoading(true);
       await verifyResetCode(email, code);
-      setStep("create");
+      setStep('create');
     } catch (err) {
-      setError(err.message || "Invalid code. Try again.");
-      setCode("");
+      setError(err.message || 'Invalid code. Try again.');
+      setCode('');
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleKey = (digit) => {
-    setError("");
-    if (step === "code") {
+    setError('');
+    if (step === 'code') {
       setCode((value) => (value.length < CODE_LENGTH ? value + digit : value));
-    } else if (step === "create") {
+    } else if (step === 'create') {
       setNewPin((value) => (value.length < PIN_LENGTH ? value + digit : value));
-    } else if (step === "confirm") {
-      setConfirmPin((value) =>
-        value.length < PIN_LENGTH ? value + digit : value,
-      );
+    } else if (step === 'confirm') {
+      setConfirmPin((value) => (value.length < PIN_LENGTH ? value + digit : value));
     }
   };
 
   const handleDelete = () => {
-    setError("");
-    if (step === "code") setCode((value) => value.slice(0, -1));
-    else if (step === "create") setNewPin((value) => value.slice(0, -1));
-    else if (step === "confirm") setConfirmPin((value) => value.slice(0, -1));
+    setError('');
+    if (step === 'code') setCode((value) => value.slice(0, -1));
+    else if (step === 'create') setNewPin((value) => value.slice(0, -1));
+    else if (step === 'confirm') setConfirmPin((value) => value.slice(0, -1));
   };
 
   return (
     <main className="forgot-pin-page" aria-label="Reset Trade PIN">
       <section className="forgot-pin-shell">
         <header className="forgot-pin-topbar">
-          <button
-            className="forgot-pin-back"
-            type="button"
-            aria-label="Go back"
-            onClick={goBack}
-          >
+          <button className="forgot-pin-back" type="button" aria-label="Go back" onClick={goBack}>
             <Icon name="back" />
           </button>
           <h1>Reset Trade PIN</h1>
@@ -212,31 +195,26 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
 
         <div className="forgot-pin-content">
           <article className="forgot-pin-card">
-            {step !== "done" && (
-              <div
-                className="forgot-pin-progress"
-                aria-label={`Step ${stepNumber} of 3`}
-              >
+            {step !== 'done' && (
+              <div className="forgot-pin-progress" aria-label={`Step ${stepNumber} of 3`}>
                 {[1, 2, 3].map((n) => (
                   <span
-                    className={`forgot-pin-progress-step ${
-                      n <= stepNumber ? "active" : ""
-                    }`}
+                    className={`forgot-pin-progress-step ${n <= stepNumber ? 'active' : ''}`}
                     key={n}
                   />
                 ))}
               </div>
             )}
 
-            {step === "verify" && (
+            {step === 'verify' && (
               <>
                 <span className="forgot-pin-badge">
                   <Icon name="phone" />
                 </span>
                 <h2>Reset your Trade PIN</h2>
                 <p>
-                  We&apos;ll send a 4-digit reset code to your registered email
-                  address to confirm it&apos;s you.
+                  We&apos;ll send a 4-digit reset code to your registered email address to confirm
+                  it&apos;s you.
                 </p>
                 <div className="forgot-pin-phone">{masked}</div>
                 <button
@@ -245,14 +223,18 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
                   onClick={handleSendCode}
                   disabled={isLoading}
                 >
-                  <span>{isLoading ? "Sending..." : "Send reset code"}</span>
+                  <span>{isLoading ? 'Sending...' : 'Send reset code'}</span>
                   <Icon name="arrow" />
                 </button>
-                {error && <p className="forgot-pin-error" style={{marginTop: '10px'}}>{error}</p>}
+                {error && (
+                  <p className="forgot-pin-error" style={{ marginTop: '10px' }}>
+                    {error}
+                  </p>
+                )}
               </>
             )}
 
-            {step === "code" && (
+            {step === 'code' && (
               <>
                 <span className="forgot-pin-badge">
                   <Icon name="phone" />
@@ -263,11 +245,8 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
                 </p>
                 <div className="forgot-pin-code" aria-hidden="true">
                   {Array.from({ length: CODE_LENGTH }).map((_, index) => (
-                    <span
-                      className={code[index] ? "filled" : ""}
-                      key={index}
-                    >
-                      {code[index] || ""}
+                    <span className={code[index] ? 'filled' : ''} key={index}>
+                      {code[index] || ''}
                     </span>
                   ))}
                 </div>
@@ -278,10 +257,14 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
                   disabled={code.length !== CODE_LENGTH || isLoading}
                   onClick={handleVerifyCode}
                 >
-                  <span>{isLoading ? "Verifying..." : "Verify code"}</span>
+                  <span>{isLoading ? 'Verifying...' : 'Verify code'}</span>
                   <Icon name="arrow" />
                 </button>
-                {error && <p className="forgot-pin-error" style={{marginTop: '10px'}}>{error}</p>}
+                {error && (
+                  <p className="forgot-pin-error" style={{ marginTop: '10px' }}>
+                    {error}
+                  </p>
+                )}
                 <button
                   className="forgot-pin-resend"
                   type="button"
@@ -293,46 +276,37 @@ export default function ForgotPin({ onNavigate, onBack, email }) {
               </>
             )}
 
-            {(step === "create" || step === "confirm") && (
+            {(step === 'create' || step === 'confirm') && (
               <>
                 <span className="forgot-pin-badge">
                   <Icon name="lock" />
                 </span>
-                <h2>
-                  {step === "create"
-                    ? "Create new Trade PIN"
-                    : "Confirm new Trade PIN"}
-                </h2>
+                <h2>{step === 'create' ? 'Create new Trade PIN' : 'Confirm new Trade PIN'}</h2>
                 <p>
-                  {step === "create"
+                  {step === 'create'
                     ? "Choose a new 4-digit PIN you'll remember."
-                    : "Re-enter your new PIN to confirm."}
+                    : 'Re-enter your new PIN to confirm.'}
                 </p>
                 <Dots
                   length={PIN_LENGTH}
-                  filled={step === "create" ? newPin.length : confirmPin.length}
+                  filled={step === 'create' ? newPin.length : confirmPin.length}
                 />
                 {error && <p className="forgot-pin-error">{error}</p>}
                 <Keypad onKey={handleKey} onDelete={handleDelete} />
               </>
             )}
 
-            {step === "done" && (
+            {step === 'done' && (
               <>
                 <span className="forgot-pin-badge success">
                   <Icon name="check" />
                 </span>
                 <h2>Trade PIN updated</h2>
-                <p>
-                  Your new Trade PIN is ready. Use it to approve your next
-                  transaction.
-                </p>
+                <p>Your new Trade PIN is ready. Use it to approve your next transaction.</p>
                 <button
                   className="forgot-pin-primary"
                   type="button"
-                  onClick={() =>
-                    onNavigate && onNavigate("pulse_trade_pin")
-                  }
+                  onClick={() => onNavigate && onNavigate('pulse_trade_pin')}
                 >
                   <span>Back to Trade PIN</span>
                   <Icon name="arrow" />

@@ -9,10 +9,34 @@ const ANALYSIS_NEXT_PAGE = 'ai_confirmation';
 function StoreIcon() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M6 13h20l-2.2-6.5H8.2L6 13Z" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
-      <path d="M8 13v12h16V13" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
-      <path d="M11 25v-7h10v7" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
-      <path d="M5 13h22" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+      <path
+        d="M6 13h20l-2.2-6.5H8.2L6 13Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 13v12h16V13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11 25v-7h10v7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 13h22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -22,7 +46,13 @@ function UserIcon() {
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2.3" />
       <circle cx="16" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2.3" />
-      <path d="M8.8 25c1.6-4 4-6 7.2-6s5.6 2 7.2 6" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+      <path
+        d="M8.8 25c1.6-4 4-6 7.2-6s5.6 2 7.2 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -54,7 +84,7 @@ export default function Analysing({ onNavigate, businessName }) {
 
     const analyzeAudio = async () => {
       const audioBase64 = location.state?.audioBase64;
-      const mimeType = location.state?.mimeType || "audio/webm";
+      const mimeType = location.state?.mimeType || 'audio/webm';
       const audioStats = location.state?.audioStats || {
         duration: 1,
         size: audioBase64 ? Math.round((audioBase64.length * 3) / 4) : 0,
@@ -70,13 +100,13 @@ export default function Analysing({ onNavigate, businessName }) {
           setAnalysisStatus('success');
         } else {
           // Fallback static analysis if no audio provided (simulated delay)
-          await new Promise(resolve => setTimeout(resolve, ANALYSIS_DURATION_MS));
+          await new Promise((resolve) => setTimeout(resolve, ANALYSIS_DURATION_MS));
           transactionData = {
-            transcript: "",
-            type: "Income",
+            transcript: '',
+            type: 'Income',
             amount: 0,
-            description: "Voice recording not available",
-            category: "Other"
+            description: 'Voice recording not available',
+            category: 'Other',
           };
           setAnalysisStatus('success');
         }
@@ -85,7 +115,7 @@ export default function Analysing({ onNavigate, businessName }) {
           onNavigate(ANALYSIS_NEXT_PAGE, { transactionData, audioBase64, mimeType, audioStats });
         }
       } catch (error) {
-        console.error("Analysis failed:", error);
+        console.error('Analysis failed:', error);
         const errorMessage = error.message || error.toString();
 
         // Backend sends retryAfterSec when quota is exhausted.
@@ -110,18 +140,18 @@ export default function Analysing({ onNavigate, businessName }) {
           // Wait a moment to show the error state
           setTimeout(() => {
             if (isMounted) {
-              onNavigate(ANALYSIS_NEXT_PAGE, { 
+              onNavigate(ANALYSIS_NEXT_PAGE, {
                 transactionData: {
-                    transcript: "",
-                    type: "UNKNOWN_AMOUNT",
-                    amount: 0,
-                    description: "AI analysis unavailable - please enter manually",
-                    category: "Other",
-                    aiError: errorMessage.substring(0, 100)
+                  transcript: '',
+                  type: 'UNKNOWN_AMOUNT',
+                  amount: 0,
+                  description: 'AI analysis unavailable - please enter manually',
+                  category: 'Other',
+                  aiError: errorMessage.substring(0, 100),
                 },
                 audioBase64,
                 mimeType,
-                audioStats
+                audioStats,
               });
             }
           }, 800);
@@ -173,8 +203,15 @@ export default function Analysing({ onNavigate, businessName }) {
               <circle className="analysing-ring-track" cx="120" cy="120" r="98" />
               <circle className="analysing-ring-progress" cx="120" cy="120" r="98" />
             </svg>
-            <span className="analysing-sparkles" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src="/stockpile-mark.png" alt="Stockpile logo" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
+            <span
+              className="analysing-sparkles"
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <img
+                src="/stockpile-mark.png"
+                alt="Stockpile logo"
+                style={{ width: '48px', height: '48px', objectFit: 'contain' }}
+              />
             </span>
           </div>
 
@@ -185,8 +222,8 @@ export default function Analysing({ onNavigate, businessName }) {
 
               {showWarmupHint && (
                 <p style={{ color: '#6b7280', fontSize: 13, marginTop: 8 }}>
-                  Still working — the first analysis after a break can take a few extra
-                  seconds while the service wakes up. Please keep this screen open.
+                  Still working — the first analysis after a break can take a few extra seconds
+                  while the service wakes up. Please keep this screen open.
                 </p>
               )}
 
@@ -201,7 +238,9 @@ export default function Analysing({ onNavigate, businessName }) {
 
           {analysisStatus === 'error' && (
             <>
-              <h1 id="analysing-title" style={{ color: '#dc2626' }}>{t('analysing_error')}</h1>
+              <h1 id="analysing-title" style={{ color: '#dc2626' }}>
+                {t('analysing_error')}
+              </h1>
               <p>{t('analysing_error_copy')}</p>
               <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '8px' }}>
                 {t('analysing_manual_copy')}
@@ -211,7 +250,9 @@ export default function Analysing({ onNavigate, businessName }) {
 
           {analysisStatus === 'quota_error' && (
             <>
-              <h1 id="analysing-title" style={{ color: '#f59e0b' }}>{t('analysing_busy')}</h1>
+              <h1 id="analysing-title" style={{ color: '#f59e0b' }}>
+                {t('analysing_busy')}
+              </h1>
               <p>{t('analysing_busy_copy')}</p>
               <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '8px' }}>
                 {quotaRetrySec
@@ -223,7 +264,9 @@ export default function Analysing({ onNavigate, businessName }) {
 
           {analysisStatus === 'success' && (
             <>
-              <h1 id="analysing-title" style={{ color: '#059669' }}>{t('analysing_complete')}</h1>
+              <h1 id="analysing-title" style={{ color: '#059669' }}>
+                {t('analysing_complete')}
+              </h1>
               <p>{t('analysing_complete_copy')}</p>
             </>
           )}

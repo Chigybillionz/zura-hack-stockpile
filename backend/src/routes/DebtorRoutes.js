@@ -3,7 +3,15 @@ const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
 const validateBody = require('../middleware/validateBody');
 const schemas = require('../validation/schemas');
-const { getDebtors, getDebtorById, updateDebtorPhone, addCreditTransaction, logRepayment, resolveCredit, logReminder } = require('../controllers/DebtorController');
+const {
+  getDebtors,
+  getDebtorById,
+  updateDebtorPhone,
+  addCreditTransaction,
+  logRepayment,
+  resolveCredit,
+  logReminder,
+} = require('../controllers/DebtorController');
 
 router.use(protect);
 router.get('/', getDebtors);

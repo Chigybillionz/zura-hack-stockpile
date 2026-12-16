@@ -11,8 +11,7 @@ const translationLoaders = {
 
 export const supportedLanguages = Object.keys(translationLoaders);
 
-export const isSupportedLanguage = (language) =>
-  Object.hasOwn(translationLoaders, language);
+export const isSupportedLanguage = (language) => Object.hasOwn(translationLoaders, language);
 
 export async function loadTranslations(language) {
   const load = translationLoaders[language] || translationLoaders.English;

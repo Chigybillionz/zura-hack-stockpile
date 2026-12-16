@@ -20,10 +20,7 @@
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia(REDUCED_MOTION_QUERY).matches
-  );
+  return typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
 function revealElement(el) {
@@ -50,11 +47,9 @@ export function initScrollReveal() {
   document.querySelectorAll('[data-reveal-stagger]').forEach((group) => {
     const base = Number(group.dataset.revealDelay || 0);
     const step = Number(group.dataset.revealStep || 90);
-    Array.from(group.querySelectorAll(':scope > [data-reveal]')).forEach(
-      (child, index) => {
-        child.style.setProperty('--reveal-delay', `${base + index * step}ms`);
-      }
-    );
+    Array.from(group.querySelectorAll(':scope > [data-reveal]')).forEach((child, index) => {
+      child.style.setProperty('--reveal-delay', `${base + index * step}ms`);
+    });
   });
 
   // Explicit per-element delays.
@@ -82,7 +77,7 @@ export function initScrollReveal() {
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
   );
 
   targets.forEach((el) => observer.observe(el));

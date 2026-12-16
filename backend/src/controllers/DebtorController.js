@@ -13,8 +13,8 @@ const getDebtors = async (req, res) => {
     const user = await WelcomeUser.findById(req.user.id).select('email');
     if (!user) return res.status(401).json({ message: 'Not authorized' });
 
-    const debtors = await Debtor.find({ 
-      merchantEmail: user.email
+    const debtors = await Debtor.find({
+      merchantEmail: user.email,
     }).sort({ updatedAt: -1 });
     res.status(200).json(debtors);
   } catch (error) {
@@ -28,7 +28,7 @@ const getDebtorById = async (req, res) => {
   try {
     const { id } = req.params;
     const user = await WelcomeUser.findById(req.user.id).select('email');
-    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
+    const debtor = user && (await Debtor.findOne({ _id: id, merchantEmail: user.email }));
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
@@ -49,23 +49,23 @@ const addCreditTransaction = async (req, res) => {
   try {
     const { customerName, phoneNumber, amount, description, dueDate } = req.body;
     const merchantUser = await WelcomeUser.findById(req.user.id);
-    
+
     if (!merchantUser || !customerName || !amount) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
     const normalizedPhone = normalizeWhatsAppNumber(phoneNumber);
 
-    let debtor = await Debtor.findOne({ 
+    let debtor = await Debtor.findOne({
       merchantEmail: merchantUser.email,
-      customerName: { $regex: new RegExp(`^${escapeRegex(customerName)}$`, 'i') } 
+      customerName: { $regex: new RegExp(`^${escapeRegex(customerName)}$`, 'i') },
     });
 
     const transaction = {
       type: 'CREDIT_SALE',
       amount,
       description,
-      date: new Date()
+      date: new Date(),
     };
 
     if (debtor) {
@@ -85,7 +85,7 @@ const addCreditTransaction = async (req, res) => {
         totalOwed: Number(amount),
         status: 'ACTIVE',
         dueDate: dueDate ? new Date(dueDate) : null,
-        transactions: [transaction]
+        transactions: [transaction],
       });
       await debtor.save();
     }
@@ -101,7 +101,7 @@ const addCreditTransaction = async (req, res) => {
           description: description || `${customerName} - Credit Given`,
           source: `${customerName} Credit`,
           relatedCreditId: debtor._id,
-          date: new Date()
+          date: new Date(),
         });
       }
     } catch (txErr) {
@@ -126,18 +126,21 @@ const resolveCredit = async (req, res) => {
     }
 
     const merchantUser = await WelcomeUser.findById(req.user.id);
-    const debtor = merchantUser && await Debtor.findOne({ _id: id, merchantEmail: merchantUser.email });
+    const debtor =
+      merchantUser && (await Debtor.findOne({ _id: id, merchantEmail: merchantUser.email }));
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
-
 
     // Check if already fully resolved
     if ((debtor.status === 'RESOLVED' || debtor.status === 'PAID_OFF') && debtor.totalOwed <= 0) {
       return res.status(400).json({ message: 'Credit record is already fully resolved' });
     }
 
-    const paymentAmount = Math.min(Number(amount), debtor.totalOwed > 0 ? debtor.totalOwed : Number(amount));
+    const paymentAmount = Math.min(
+      Number(amount),
+      debtor.totalOwed > 0 ? debtor.totalOwed : Number(amount),
+    );
 
     // Update balance and resolved amounts
     debtor.totalOwed = Math.max(0, debtor.totalOwed - paymentAmount);
@@ -156,7 +159,7 @@ const resolveCredit = async (req, res) => {
       type: 'REPAYMENT',
       amount: paymentAmount,
       description: description || 'Credit Repayment',
-      date: new Date()
+      date: new Date(),
     };
     debtor.transactions.push(repaymentTx);
 
@@ -175,7 +178,7 @@ const resolveCredit = async (req, res) => {
         source: `${debtor.customerName} Credit Payment`,
         relatedCreditId: debtor._id,
         isCreditRecovery: true,
-        date: new Date()
+        date: new Date(),
       });
 
       // 2. Create in-app notification for the merchant
@@ -189,8 +192,8 @@ const resolveCredit = async (req, res) => {
             debtorId: debtor._id,
             transactionId: incomeTx._id,
             amount: paymentAmount,
-            status: debtor.status
-          }
+            status: debtor.status,
+          },
         });
       } catch (notifErr) {
         console.error('Failed to create resolution notification:', notifErr);
@@ -198,9 +201,10 @@ const resolveCredit = async (req, res) => {
     }
 
     res.status(200).json({
-      message: debtor.status === 'RESOLVED' ? 'Credit debt fully resolved' : 'Partial payment recorded',
+      message:
+        debtor.status === 'RESOLVED' ? 'Credit debt fully resolved' : 'Partial payment recorded',
       debtor,
-      transaction: incomeTx
+      transaction: incomeTx,
     });
   } catch (error) {
     console.error('Error resolving credit:', error);
@@ -214,7 +218,7 @@ const updateDebtorPhone = async (req, res) => {
     const { id } = req.params;
     const { phoneNumber } = req.body;
     const user = await WelcomeUser.findById(req.user.id).select('email');
-    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
+    const debtor = user && (await Debtor.findOne({ _id: id, merchantEmail: user.email }));
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
@@ -223,7 +227,9 @@ const updateDebtorPhone = async (req, res) => {
     if (phoneNumber === undefined || phoneNumber === null || String(phoneNumber).trim() === '') {
       debtor.phoneNumber = undefined;
       await debtor.save();
-      return res.status(200).json({ message: 'WhatsApp number removed', phoneNumber: null, debtor });
+      return res
+        .status(200)
+        .json({ message: 'WhatsApp number removed', phoneNumber: null, debtor });
     }
 
     const normalized = normalizeWhatsAppNumber(phoneNumber);
@@ -258,11 +264,10 @@ const logReminder = async (req, res) => {
     const { id } = req.params;
     const { channel, message } = req.body;
     const user = await WelcomeUser.findById(req.user.id);
-    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
+    const debtor = user && (await Debtor.findOne({ _id: id, merchantEmail: user.email }));
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
-
 
     // Validate debtor is active with a phone number
     if (debtor.status === 'RESOLVED' || debtor.status === 'PAID_OFF') {
@@ -337,5 +342,5 @@ module.exports = {
   addCreditTransaction,
   logRepayment,
   resolveCredit,
-  logReminder
+  logReminder,
 };

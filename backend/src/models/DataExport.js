@@ -43,7 +43,7 @@ const dataExportSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound index for user export listing, newest first

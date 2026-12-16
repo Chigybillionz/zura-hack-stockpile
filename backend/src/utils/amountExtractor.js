@@ -114,13 +114,44 @@ function wordsToNumber(wordsStr) {
 }
 
 const NUMBER_WORD_LIST = [
-  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
-  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen',
-  'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy',
-  'eighty', 'ninety', 'hundred', 'thousand', 'million', 'and'
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+  'hundred',
+  'thousand',
+  'million',
+  'and',
 ].join('|');
 
-const SPOKEN_PHRASE_REGEX = new RegExp(`\\b((?:(?:${NUMBER_WORD_LIST})\\s*)+)(?:\\s*(?:naira|kobo|cash))?\\b`, 'gi');
+const SPOKEN_PHRASE_REGEX = new RegExp(
+  `\\b((?:(?:${NUMBER_WORD_LIST})\\s*)+)(?:\\s*(?:naira|kobo|cash))?\\b`,
+  'gi',
+);
 
 /**
  * Primary extractor function.
@@ -140,39 +171,44 @@ function extractAmountFromTranscript(text) {
     const multiplier = kAbbrevMatch[2].toLowerCase() === 'm' ? 1000000 : 1000;
     return {
       amount: Math.round(num * multiplier),
-      raw: kAbbrevMatch[0]
+      raw: kAbbrevMatch[0],
     };
   }
 
   // Pattern 2: Spoken words with 'k' e.g. "five k", "ten k", "twenty k"
-  const wordKMatch = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred)\s*k\b/i.exec(clean);
+  const wordKMatch =
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred)\s*k\b/i.exec(
+      clean,
+    );
   if (wordKMatch) {
     const val = NUMBER_WORDS[wordKMatch[1]];
     if (val) {
       return {
         amount: val * 1000,
-        raw: wordKMatch[0]
+        raw: wordKMatch[0],
       };
     }
   }
 
   // Pattern 3: Hausa patterns like "dubu biyar" (5,000), "dubu goma" (10,000), "dubu biyu" (2,000)
-  const hausaDubuMatch = /\bdubu\s+(daya|biyu|uku|hudu|biyar|shida|bakwai|takwas|tara|goma)\b/i.exec(clean);
+  const hausaDubuMatch =
+    /\bdubu\s+(daya|biyu|uku|hudu|biyar|shida|bakwai|takwas|tara|goma)\b/i.exec(clean);
   if (hausaDubuMatch) {
     const multiplier = NUMBER_WORDS[hausaDubuMatch[1]] || 1;
     return {
       amount: multiplier * 1000,
-      raw: hausaDubuMatch[0]
+      raw: hausaDubuMatch[0],
     };
   }
 
   // Pattern 4: Yoruba patterns like "egberun marun" (5,000), "egberun meji" (2,000)
-  const yorubaEgberunMatch = /\begberun\s+(okan|meji|meta|merin|marun|mefa|meje|mejo|mesan|mewa)\b/i.exec(clean);
+  const yorubaEgberunMatch =
+    /\begberun\s+(okan|meji|meta|merin|marun|mefa|meje|mejo|mesan|mewa)\b/i.exec(clean);
   if (yorubaEgberunMatch) {
     const multiplier = NUMBER_WORDS[yorubaEgberunMatch[1]] || 1;
     return {
       amount: multiplier * 1000,
-      raw: yorubaEgberunMatch[0]
+      raw: yorubaEgberunMatch[0],
     };
   }
 
@@ -182,7 +218,7 @@ function extractAmountFromTranscript(text) {
     const multiplier = NUMBER_WORDS[igboPukuMatch[1]] || 1;
     return {
       amount: multiplier * 1000,
-      raw: igboPukuMatch[0]
+      raw: igboPukuMatch[0],
     };
   }
 
@@ -192,25 +228,30 @@ function extractAmountFromTranscript(text) {
   while ((phraseMatch = SPOKEN_PHRASE_REGEX.exec(clean)) !== null) {
     const candidate = phraseMatch[1].trim();
     // Only accept if it contains a scale word or is multi-word number
-    if (/(thousand|hundred|million|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)/.test(candidate)) {
+    if (
+      /(thousand|hundred|million|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)/.test(
+        candidate,
+      )
+    ) {
       const parsed = wordsToNumber(candidate);
       if (parsed && parsed > 0) {
         return {
           amount: parsed,
-          raw: candidate
+          raw: candidate,
         };
       }
     }
   }
 
   // Pattern 7: Any explicit digits found with currency marker or context e.g. "₦5000", "for 5000", "5000 naira", "worth 30000"
-  const digitsWithContext = /(?:[₦#]|for|worth|na|is|cost|amount|of)\s*(\d{1,3}(?:,\d{3})+|\d+)/i.exec(clean);
+  const digitsWithContext =
+    /(?:[₦#]|for|worth|na|is|cost|amount|of)\s*(\d{1,3}(?:,\d{3})+|\d+)/i.exec(clean);
   if (digitsWithContext) {
     const val = parseInt(digitsWithContext[1].replace(/,/g, ''), 10);
     if (!isNaN(val) && val > 0) {
       return {
         amount: val,
-        raw: digitsWithContext[0]
+        raw: digitsWithContext[0],
       };
     }
   }
@@ -222,7 +263,7 @@ function extractAmountFromTranscript(text) {
     if (!isNaN(val) && val > 0) {
       return {
         amount: val,
-        raw: plainDigitNaira[0]
+        raw: plainDigitNaira[0],
       };
     }
   }
@@ -235,7 +276,7 @@ function extractAmountFromTranscript(text) {
     if (val >= 50) {
       return {
         amount: val,
-        raw: match[0]
+        raw: match[0],
       };
     }
   }
@@ -245,5 +286,5 @@ function extractAmountFromTranscript(text) {
 
 module.exports = {
   extractAmountFromTranscript,
-  wordsToNumber
+  wordsToNumber,
 };

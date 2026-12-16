@@ -1,24 +1,24 @@
-import { useState, useEffect } from "react";
-import { requestAccountDeletion, getDeletionStatus } from "../services/authService";
+import { useState, useEffect } from 'react';
+import { requestAccountDeletion, getDeletionStatus } from '../services/authService';
 
 const LOSS_ITEMS = [
-  { id: "ledger", icon: "ledger", label: "Complete Trade History & Ledger" },
-  { id: "voice", icon: "mic", label: "AI Voice Recordings & Transcripts" },
-  { id: "profile", icon: "id", label: "Personal Profile & KYC Documents" },
+  { id: 'ledger', icon: 'ledger', label: 'Complete Trade History & Ledger' },
+  { id: 'voice', icon: 'mic', label: 'AI Voice Recordings & Transcripts' },
+  { id: 'profile', icon: 'id', label: 'Personal Profile & KYC Documents' },
 ];
 
 const STEPS = [
   {
-    num: "1",
-    text: "Your account will be immediately deactivated and logged out from all sessions.",
+    num: '1',
+    text: 'Your account will be immediately deactivated and logged out from all sessions.',
   },
   {
-    num: "2",
+    num: '2',
     text: 'A 3–day “Cooling Off” grace period begins where data as stored in a secure vault but inaccessible.',
   },
   {
-    num: "3",
-    text: "After 30 days, our automated systems perform total erasure of all database records and physical backups.",
+    num: '3',
+    text: 'After 30 days, our automated systems perform total erasure of all database records and physical backups.',
   },
 ];
 
@@ -94,14 +94,14 @@ function Icon({ name }) {
 }
 
 export default function DeleteData({ onNavigate, onBack, email }) {
-  const [confirmText, setConfirmText] = useState("");
+  const [confirmText, setConfirmText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState('');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
 
-  const activeEmail = email || localStorage.getItem("email") || "";
-  const canDelete = confirmText.trim().toUpperCase() === "DELETE";
+  const activeEmail = email || localStorage.getItem('email') || '';
+  const canDelete = confirmText.trim().toUpperCase() === 'DELETE';
 
   useEffect(() => {
     if (activeEmail) {
@@ -111,41 +111,41 @@ export default function DeleteData({ onNavigate, onBack, email }) {
 
   const goBack = () => {
     if (onBack) onBack();
-    else if (onNavigate) onNavigate("privacy_policy");
+    else if (onNavigate) onNavigate('privacy_policy');
   };
 
   const handleDelete = async () => {
     if (!canDelete || isSubmitting) return;
 
     setIsSubmitting(true);
-    setErrorMessage("");
+    setErrorMessage('');
 
     try {
       const res = await requestAccountDeletion(confirmText.trim(), activeEmail);
       if (res && res.success) {
         setShowSuccessModal(true);
       } else {
-        throw new Error(res?.message || "Failed to process deletion request");
+        throw new Error(res?.message || 'Failed to process deletion request');
       }
     } catch (err) {
-      console.error("Deletion error:", err);
-      setErrorMessage(err.message || "Failed to submit deletion request. Please try again.");
+      console.error('Deletion error:', err);
+      setErrorMessage(err.message || 'Failed to submit deletion request. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleFinalLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    localStorage.removeItem("businessName");
-    localStorage.removeItem("profilePicture");
-    localStorage.removeItem("location");
-    localStorage.removeItem("hasPin");
+    localStorage.removeItem('token');
+    localStorage.removeItem('email');
+    localStorage.removeItem('businessName');
+    localStorage.removeItem('profilePicture');
+    localStorage.removeItem('location');
+    localStorage.removeItem('hasPin');
     if (onNavigate) {
-      onNavigate("welcome");
+      onNavigate('welcome');
     } else {
-      window.location.href = "/";
+      window.location.href = '/';
     }
   };
 
@@ -153,11 +153,7 @@ export default function DeleteData({ onNavigate, onBack, email }) {
     <main className="delete-data-page" aria-label="Delete my data">
       {/* Background Lamp Asset from User */}
       <div className="delete-data-lamp-container" aria-hidden="true">
-        <img
-          src="/lamp.png"
-          alt=""
-          className="delete-data-lamp-img"
-        />
+        <img src="/lamp.png" alt="" className="delete-data-lamp-img" />
         <div className="delete-data-lamp-glow" />
       </div>
 
@@ -167,12 +163,12 @@ export default function DeleteData({ onNavigate, onBack, email }) {
           <div className="delete-data-modal-card">
             <h3>About Right to Erasure</h3>
             <p>
-              Under the Nigeria Data Protection Act (NDPA) and global privacy standards, you have the right
-              to request permanent deletion of your account and personal records.
+              Under the Nigeria Data Protection Act (NDPA) and global privacy standards, you have
+              the right to request permanent deletion of your account and personal records.
             </p>
             <p>
-              Once initiated, your account enters a 3-day &quot;Cooling Off&quot; grace period. If you do not
-              cancel, all records will be permanently erased after 30 days.
+              Once initiated, your account enters a 3-day &quot;Cooling Off&quot; grace period. If
+              you do not cancel, all records will be permanently erased after 30 days.
             </p>
             <div className="delete-data-modal-actions">
               <button
@@ -199,7 +195,8 @@ export default function DeleteData({ onNavigate, onBack, email }) {
               Your deletion request has been registered. Your account is now deactivated and locked.
             </p>
             <p className="delete-data-modal-sub">
-              You have a <strong>3-day grace period</strong> to change your mind before permanent purge commences.
+              You have a <strong>3-day grace period</strong> to change your mind before permanent
+              purge commences.
             </p>
             <div className="delete-data-modal-actions">
               <button
@@ -224,11 +221,11 @@ export default function DeleteData({ onNavigate, onBack, email }) {
               aria-label="Back"
               onClick={goBack}
               style={{
-                background: "#ffffff",
-                backgroundColor: "#ffffff",
-                color: "#0f172a",
-                border: "1px solid #e2e8f0",
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)"
+                background: '#ffffff',
+                backgroundColor: '#ffffff',
+                color: '#0f172a',
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
               }}
             >
               <Icon name="back" />
@@ -242,9 +239,9 @@ export default function DeleteData({ onNavigate, onBack, email }) {
             aria-label="Help and information"
             onClick={() => setShowHelpModal(true)}
             style={{
-              background: "transparent",
-              color: "#64748b",
-              border: "1.5px solid #94a3b8"
+              background: 'transparent',
+              color: '#64748b',
+              border: '1.5px solid #94a3b8',
             }}
           >
             <Icon name="help" />
@@ -261,7 +258,8 @@ export default function DeleteData({ onNavigate, onBack, email }) {
 
             <h2 className="delete-data-warning-title">Permanent Deletion</h2>
             <p className="delete-data-warning-lead">
-              This action is irreversible. Once processed, you will lose access to all your platform data forever.
+              This action is irreversible. Once processed, you will lose access to all your platform
+              data forever.
             </p>
 
             <ul className="delete-data-loss-list">
@@ -308,8 +306,8 @@ export default function DeleteData({ onNavigate, onBack, email }) {
                 type="button"
                 className="delete-data-portability-btn"
                 onClick={() => {
-                  if (onNavigate) onNavigate("data_portability");
-                  else window.location.href = "/data-portability";
+                  if (onNavigate) onNavigate('data_portability');
+                  else window.location.href = '/data-portability';
                 }}
               >
                 <span>Data Portability</span>
@@ -335,7 +333,7 @@ export default function DeleteData({ onNavigate, onBack, email }) {
                 value={confirmText}
                 onChange={(e) => {
                   setConfirmText(e.target.value);
-                  setErrorMessage("");
+                  setErrorMessage('');
                 }}
                 disabled={isSubmitting}
                 autoComplete="off"
@@ -356,12 +354,12 @@ export default function DeleteData({ onNavigate, onBack, email }) {
               onClick={handleDelete}
             >
               <Icon name="trash" />
-              <span>{isSubmitting ? "Processing Deletion..." : "Permanently Delete All Data"}</span>
+              <span>{isSubmitting ? 'Processing Deletion...' : 'Permanently Delete All Data'}</span>
             </button>
           </div>
 
           <p className="delete-data-policy-footnote">
-            By clicking above, you agree to our{" "}
+            By clicking above, you agree to our{' '}
             <a
               href="#erasure-policy"
               onClick={(e) => {

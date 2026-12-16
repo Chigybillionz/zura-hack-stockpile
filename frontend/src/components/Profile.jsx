@@ -1,76 +1,83 @@
-import { useState, useEffect } from "react";
-import { getProfileMetrics, getUserProfile, uploadProfilePicture } from "../services/authService";
-import AppShell from "./layout/AppShell";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useState, useEffect } from 'react';
+import { getProfileMetrics, getUserProfile, uploadProfilePicture } from '../services/authService';
+import AppShell from './layout/AppShell';
+import { useLanguage } from '../i18n/LanguageContext';
 
-function getSections(businessName, email, t, currentLanguageLabel, displayLocation, displayCategory) {
+function getSections(
+  businessName,
+  email,
+  t,
+  currentLanguageLabel,
+  displayLocation,
+  displayCategory,
+) {
   return [
     {
-      title: t("profile_business_details"),
+      title: t('profile_business_details'),
       items: [
         {
-          icon: "store",
-          label: t("profile_store_profile"),
-          sub: businessName || t("common_my_store"),
-          target: "storeProfile",
+          icon: 'store',
+          label: t('profile_store_profile'),
+          sub: businessName || t('common_my_store'),
+          target: 'storeProfile',
         },
         {
-          icon: "location",
-          label: t("store_location_label", "Store Location"),
+          icon: 'location',
+          label: t('store_location_label', 'Store Location'),
           sub: displayLocation,
-          target: "storeProfile",
+          target: 'storeProfile',
         },
         {
-          icon: "category",
-          label: t("profile_market_category"),
-          sub: displayCategory || "Wholesale Dry Goods",
-          target: "market_category",
+          icon: 'category',
+          label: t('profile_market_category'),
+          sub: displayCategory || 'Wholesale Dry Goods',
+          target: 'market_category',
         },
       ],
     },
     {
-      title: t("profile_account_settings"),
+      title: t('profile_account_settings'),
       items: [
         {
-          icon: "email",
-          label: t("profile_email_address"),
-          sub: email || t("profile_not_set"),
-          target: "email",
+          icon: 'email',
+          label: t('profile_email_address'),
+          sub: email || t('profile_not_set'),
+          target: 'email',
         },
         {
-          icon: "language",
-          label: t("profile_language"),
+          icon: 'language',
+          label: t('profile_language'),
           sub: currentLanguageLabel,
-          target: "language_setting",
+          target: 'language_setting',
         },
       ],
     },
     {
-      title: t("profile_security"),
+      title: t('profile_security'),
       items: [
         {
-          icon: "lock",
-          label: t("profile_change_pin"),
-          sub: t("profile_change_pin_sub"),
-          target: "pulse_trade_pin",
+          icon: 'lock',
+          label: t('profile_change_pin'),
+          sub: t('profile_change_pin_sub'),
+          target: 'pulse_trade_pin',
           isChangePin: true,
         },
       ],
     },
     {
-      title: t("profile_help_support"),
+      title: t('profile_help_support'),
       items: [
         {
-          icon: "support",
-          label: t("profile_contact_support"),
-          target: "contact_support",
+          icon: 'support',
+          label: t('profile_contact_support'),
+          target: 'contact_support',
         },
-        { icon: "faq", label: t("profile_faqs"), target: "faqs" },
+        { icon: 'faq', label: t('profile_faqs'), target: 'faqs' },
         {
-          icon: "shield",
-          label: t("profile_privacy_policy"),
-          sub: t("profile_how_we_protect"),
-          target: "privacy_policy",
+          icon: 'shield',
+          label: t('profile_privacy_policy'),
+          sub: t('profile_how_we_protect'),
+          target: 'privacy_policy',
         },
       ],
     },
@@ -206,12 +213,19 @@ function SettingItem({ item, onClick }) {
   );
 }
 
-export default function Profile({ onNavigate, businessName, email, profilePicture, locationStr, setLocationStr }) {
+export default function Profile({
+  onNavigate,
+  businessName,
+  email,
+  profilePicture,
+  locationStr,
+  setLocationStr,
+}) {
   const { t, language } = useLanguage();
   const [currentLocation, setCurrentLocation] = useState(
     locationStr !== undefined && locationStr !== null
       ? locationStr
-      : localStorage.getItem('location') || ""
+      : localStorage.getItem('location') || '',
   );
 
   useEffect(() => {
@@ -234,7 +248,7 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
   useEffect(() => {
     const handleLocationChanged = (e) => {
       const newLoc = e.detail !== undefined ? e.detail : localStorage.getItem('location');
-      setCurrentLocation(newLoc || "");
+      setCurrentLocation(newLoc || '');
     };
     window.addEventListener('storeLocationChanged', handleLocationChanged);
     window.addEventListener('storage', handleLocationChanged);
@@ -248,14 +262,16 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
   useEffect(() => {
     const userEmail = email || localStorage.getItem('email');
     if (userEmail) {
-      getUserProfile(userEmail).then((res) => {
-        if (res?.user && res.user.location !== undefined) {
-          const dbLocation = res.user.location || "";
-          setCurrentLocation(dbLocation);
-          localStorage.setItem("location", dbLocation);
-          if (setLocationStr) setLocationStr(dbLocation);
-        }
-      }).catch((err) => console.error("Failed to fetch fresh profile in Profile.jsx:", err));
+      getUserProfile(userEmail)
+        .then((res) => {
+          if (res?.user && res.user.location !== undefined) {
+            const dbLocation = res.user.location || '';
+            setCurrentLocation(dbLocation);
+            localStorage.setItem('location', dbLocation);
+            if (setLocationStr) setLocationStr(dbLocation);
+          }
+        })
+        .catch((err) => console.error('Failed to fetch fresh profile in Profile.jsx:', err));
     }
   }, [email, setLocationStr]);
 
@@ -271,38 +287,39 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
             setWeeklyGrowth(res.weeklyGrowth ?? 0);
           }
         })
-        .catch((err) => console.error("Failed to fetch profile metrics:", err));
+        .catch((err) => console.error('Failed to fetch profile metrics:', err));
     }
   }, [email]);
 
-  const displayLocation = currentLocation && currentLocation.trim()
-    ? currentLocation.trim()
-    : t("store_location_not_set", "Location not set");
+  const displayLocation =
+    currentLocation && currentLocation.trim()
+      ? currentLocation.trim()
+      : t('store_location_not_set', 'Location not set');
 
   const LANGUAGE_LABELS = {
-    en: "English",
-    pidgin: "Pidgin English",
-    efik: "Efik / Ibibio",
-    yo: "Yoruba",
-    ig: "Igbo",
-    ha: "Hausa",
+    en: 'English',
+    pidgin: 'Pidgin English',
+    efik: 'Efik / Ibibio',
+    yo: 'Yoruba',
+    ig: 'Igbo',
+    ha: 'Hausa',
   };
-  const currentLanguageLabel = LANGUAGE_LABELS[language] || language || "English";
+  const currentLanguageLabel = LANGUAGE_LABELS[language] || language || 'English';
 
   const [currentCategory, setCurrentCategory] = useState(
-    () => localStorage.getItem("category") || "Wholesale Dry Goods"
+    () => localStorage.getItem('category') || 'Wholesale Dry Goods',
   );
 
   useEffect(() => {
     const handleCategoryChanged = (e) => {
-      const newCat = e.detail || localStorage.getItem("category");
+      const newCat = e.detail || localStorage.getItem('category');
       if (newCat) setCurrentCategory(newCat);
     };
-    window.addEventListener("categoryChanged", handleCategoryChanged);
-    window.addEventListener("storage", handleCategoryChanged);
+    window.addEventListener('categoryChanged', handleCategoryChanged);
+    window.addEventListener('storage', handleCategoryChanged);
     return () => {
-      window.removeEventListener("categoryChanged", handleCategoryChanged);
-      window.removeEventListener("storage", handleCategoryChanged);
+      window.removeEventListener('categoryChanged', handleCategoryChanged);
+      window.removeEventListener('storage', handleCategoryChanged);
     };
   }, []);
 
@@ -312,7 +329,7 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
     t,
     currentLanguageLabel,
     displayLocation,
-    currentCategory
+    currentCategory,
   );
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [pendingAvatarBase64, setPendingAvatarBase64] = useState(null);
@@ -326,48 +343,58 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
 
   const initials = businessName
     ? businessName
-        .split(" ")
+        .split(' ')
         .map((w) => w[0])
-        .join("")
+        .join('')
         .toUpperCase()
         .slice(0, 2)
-    : "MS";
+    : 'MS';
   return (
     <AppShell
       active="profile"
       onNavigate={onNavigate}
       businessName={businessName}
-      title={t("shell_profile_title", "Profile & Settings")}
-      subtitle={t("shell_profile_subtitle", "Manage your store and account")}
+      title={t('shell_profile_title', 'Profile & Settings')}
+      subtitle={t('shell_profile_subtitle', 'Manage your store and account')}
     >
       <main className="profile-page">
         <section className="profile-phone">
           <header className="profile-nav">
             <button
               type="button"
-              aria-label={t("common_back")}
-              onClick={() => onNavigate && onNavigate("home")}
+              aria-label={t('common_back')}
+              onClick={() => onNavigate && onNavigate('home')}
             >
               <Icon name="back" />
             </button>
-            <h1>{t("profile_title")}</h1>
-            <button type="button" aria-label={t("shell_profile_title", "Settings")}>
+            <h1>{t('profile_title')}</h1>
+            <button type="button" aria-label={t('shell_profile_title', 'Settings')}>
               <Icon name="gear" />
             </button>
           </header>
 
           <section className="profile-hero">
-            <div className="profile-avatar" style={{ width: "120px", height: "120px", position: "relative", margin: "0 auto", borderRadius: "50%", overflow: "hidden" }}>
+            <div
+              className="profile-avatar"
+              style={{
+                width: '120px',
+                height: '120px',
+                position: 'relative',
+                margin: '0 auto',
+                borderRadius: '50%',
+                overflow: 'hidden',
+              }}
+            >
               {businessAvatarUrl ? (
                 <img
                   src={businessAvatarUrl}
                   alt="Business profile"
                   style={{
-                    width: "120px",
-                    height: "120px",
-                    objectFit: "cover",
-                    borderRadius: "50%",
-                    display: "block",
+                    width: '120px',
+                    height: '120px',
+                    objectFit: 'cover',
+                    borderRadius: '50%',
+                    display: 'block',
                   }}
                 />
               ) : (
@@ -375,9 +402,9 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
               )}
               <button
                 type="button"
-                aria-label={t("store_photo_change", "Edit profile photo")}
+                aria-label={t('store_photo_change', 'Edit profile photo')}
                 onClick={() => setShowAvatarPicker(true)}
-                style={{ position: "absolute", bottom: "4px", right: "4px", zIndex: 2 }}
+                style={{ position: 'absolute', bottom: '4px', right: '4px', zIndex: 2 }}
               >
                 <Icon name="pencil" />
               </button>
@@ -386,13 +413,13 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
             {showAvatarPicker && (
               <div
                 style={{
-                  position: "fixed",
+                  position: 'fixed',
                   inset: 0,
-                  backgroundColor: "rgba(0,0,0,0.35)",
+                  backgroundColor: 'rgba(0,0,0,0.35)',
                   zIndex: 99999,
-                  display: "flex",
-                  alignItems: "flex-end",
-                  justifyContent: "center",
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
                   padding: 18,
                 }}
                 role="dialog"
@@ -400,21 +427,21 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
               >
                 <div
                   style={{
-                    width: "100%",
+                    width: '100%',
                     maxWidth: 420,
                     borderRadius: 18,
-                    background: "#ffffff",
-                    boxShadow: "0 20px 60px rgba(0,0,0,0.25)",
-                    overflow: "hidden",
+                    background: '#ffffff',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
+                    overflow: 'hidden',
                   }}
                 >
                   <div
                     style={{
                       padding: 18,
-                      borderBottom: "1px solid #F3F4F6",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      justifyContent: "space-between",
+                      borderBottom: '1px solid #F3F4F6',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
                       gap: 12,
                     }}
                   >
@@ -424,21 +451,21 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                           margin: 0,
                           fontSize: 16,
                           fontWeight: 900,
-                          color: "#111827",
+                          color: '#111827',
                         }}
                       >
-                        {t("store_photo_upload", "Add business photo")}
+                        {t('store_photo_upload', 'Add business photo')}
                       </h2>
                       <p
                         style={{
-                          margin: "6px 0 0",
+                          margin: '6px 0 0',
                           fontSize: 13.5,
                           fontWeight: 600,
-                          color: "#6B7280",
+                          color: '#6B7280',
                           lineHeight: 1.45,
                         }}
                       >
-                        {t("store_photo_hint", "Choose an image from your device.")}
+                        {t('store_photo_hint', 'Choose an image from your device.')}
                       </p>
                     </div>
                     <button
@@ -448,13 +475,13 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                         setShowAvatarPicker(false);
                       }}
                       style={{
-                        background: "none",
+                        background: 'none',
                         border: 0,
-                        cursor: "pointer",
+                        cursor: 'pointer',
                         padding: 4,
-                        color: "#6B7280",
+                        color: '#6B7280',
                       }}
-                      aria-label={t("common_close", "Close")}
+                      aria-label={t('common_close', 'Close')}
                     >
                       <svg
                         width="20"
@@ -475,18 +502,24 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                   <div
                     style={{
                       padding: 18,
-                      display: "flex",
-                      flexDirection: "column",
+                      display: 'flex',
+                      flexDirection: 'column',
                       gap: 14,
                     }}
                   >
                     {/* Preview */}
                     {pendingAvatarBase64 && (
-                      <div style={{ display: "flex", justifyContent: "center", paddingBottom: 4 }}>
+                      <div style={{ display: 'flex', justifyContent: 'center', paddingBottom: 4 }}>
                         <img
                           src={pendingAvatarBase64}
                           alt="Preview"
-                          style={{ width: 90, height: 90, borderRadius: "50%", objectFit: "cover", border: "3px solid #052e16" }}
+                          style={{
+                            width: 90,
+                            height: 90,
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            border: '3px solid #052e16',
+                          }}
                         />
                       </div>
                     )}
@@ -494,19 +527,19 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                     <label
                       style={{
                         borderRadius: 14,
-                        border: "1px dashed #D1D5DB",
-                        padding: "16px 14px",
-                        textAlign: "center",
-                        cursor: "pointer",
-                        color: "#111827",
+                        border: '1px dashed #D1D5DB',
+                        padding: '16px 14px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        color: '#111827',
                         fontWeight: 900,
                       }}
                     >
-                      {t("store_photo_upload", "Upload photo")}
+                      {t('store_photo_upload', 'Upload photo')}
                       <input
                         type="file"
                         accept="image/*"
-                        style={{ display: "none" }}
+                        style={{ display: 'none' }}
                         onChange={(e) => {
                           const file = e.target.files && e.target.files[0];
                           if (!file) return;
@@ -525,60 +558,60 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                         if (pendingAvatarBase64) {
                           // Save to state + localStorage immediately
                           setBusinessAvatarUrl(pendingAvatarBase64);
-                          localStorage.setItem("profilePicture", pendingAvatarBase64);
+                          localStorage.setItem('profilePicture', pendingAvatarBase64);
                           // Save to backend
                           try {
-                            const userEmail = email || localStorage.getItem("email");
+                            const userEmail = email || localStorage.getItem('email');
                             if (userEmail) {
                               await uploadProfilePicture(userEmail, pendingAvatarBase64);
                             }
                           } catch (err) {
-                            console.error("Failed to save profile picture:", err);
+                            console.error('Failed to save profile picture:', err);
                           }
                         }
                         setPendingAvatarBase64(null);
                         setShowAvatarPicker(false);
                       }}
                       style={{
-                        width: "100%",
+                        width: '100%',
                         borderRadius: 14,
-                        padding: "14px 16px",
+                        padding: '14px 16px',
                         border: 0,
-                        background: "#052e16",
-                        color: "#ffffff",
+                        background: '#052e16',
+                        color: '#ffffff',
                         fontWeight: 900,
-                        cursor: "pointer",
-                        boxShadow: "0 14px 24px rgba(5,46,22,0.18)",
+                        cursor: 'pointer',
+                        boxShadow: '0 14px 24px rgba(5,46,22,0.18)',
                       }}
                     >
-                      {t("common_save", "Done")}
+                      {t('common_save', 'Done')}
                     </button>
                   </div>
                 </div>
               </div>
             )}
 
-            <h2>{businessName || t("common_my_store")}</h2>
-            <p>{businessName || t("common_my_store")}</p>
+            <h2>{businessName || t('common_my_store')}</h2>
+            <p>{businessName || t('common_my_store')}</p>
             <div className="profile-location">
               <Icon name="location" />
               {displayLocation}
             </div>
             <div
               style={{
-                display: "inline-flex",
-                alignItems: "center",
+                display: 'inline-flex',
+                alignItems: 'center',
                 gap: 6,
-                background: "#ecfdf5",
-                border: "1px solid #a7f3d0",
+                background: '#ecfdf5',
+                border: '1px solid #a7f3d0',
                 borderRadius: 20,
-                padding: "5px 14px",
+                padding: '5px 14px',
                 marginTop: 10,
                 fontSize: 12.5,
                 fontWeight: 700,
-                color: "#065f46",
-                cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(6,95,70,0.06)",
+                color: '#065f46',
+                cursor: 'pointer',
+                boxShadow: '0 2px 6px rgba(6,95,70,0.06)',
               }}
               onClick={() => {
                 navigator.clipboard.writeText(storeTag);
@@ -588,8 +621,14 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
               title="Click to copy your Stockpile Trader Tag"
             >
               <span>🏷️ Trader Tag: {storeTag}</span>
-              <span style={{ fontSize: 10.5, color: copiedTag ? "#10b981" : "#059669", fontWeight: 800 }}>
-                {copiedTag ? "✓ Copied!" : "(Tap to Copy)"}
+              <span
+                style={{
+                  fontSize: 10.5,
+                  color: copiedTag ? '#10b981' : '#059669',
+                  fontWeight: 800,
+                }}
+              >
+                {copiedTag ? '✓ Copied!' : '(Tap to Copy)'}
               </span>
             </div>
           </section>
@@ -597,9 +636,10 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
           <section className="profile-insights" aria-label="Quick insights">
             <article>
               <Icon name="trend" />
-              <span>{t("hist_tab_week", "THIS WEEK")}</span>
-              <strong className={weeklyGrowth > 0 ? "success" : weeklyGrowth < 0 ? "alert" : ""}>
-                {weeklyGrowth > 0 ? "+" : ""}{weeklyGrowth}%
+              <span>{t('hist_tab_week', 'THIS WEEK')}</span>
+              <strong className={weeklyGrowth > 0 ? 'success' : weeklyGrowth < 0 ? 'alert' : ''}>
+                {weeklyGrowth > 0 ? '+' : ''}
+                {weeklyGrowth}%
               </strong>
             </article>
           </section>
@@ -618,9 +658,9 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
                           // "Change Trade PIN" opens the PIN screen in change
                           // mode (PIN-only UI, no transaction/amount display).
                           if (item.isChangePin) {
-                            onNavigate(item.target, { pinMode: "change", from: "profile" });
+                            onNavigate(item.target, { pinMode: 'change', from: 'profile' });
                           } else {
-                            onNavigate(item.target, { from: "profile" });
+                            onNavigate(item.target, { from: 'profile' });
                           }
                         }
                       }}
@@ -634,15 +674,13 @@ export default function Profile({ onNavigate, businessName, email, profilePictur
           <button
             className="profile-logout"
             type="button"
-            onClick={() => onNavigate && onNavigate("logout", { from: "profile" })}
+            onClick={() => onNavigate && onNavigate('logout', { from: 'profile' })}
           >
             <Icon name="logout" />
-            {t("profile_logout")}
+            {t('profile_logout')}
           </button>
 
-          <p className="profile-version">
-            {t("profile_version")}
-          </p>
+          <p className="profile-version">{t('profile_version')}</p>
         </section>
       </main>
     </AppShell>

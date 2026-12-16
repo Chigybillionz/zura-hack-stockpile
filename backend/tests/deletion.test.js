@@ -3,12 +3,19 @@ const { test } = require('node:test');
 const { connectMemoryDatabase } = require('./helpers/memoryDatabase');
 const WelcomeUser = require('../src/models/WelcomeUser');
 const DeletionRequest = require('../src/models/DeletionRequest');
-const { requestAccountDeletion, cancelAccountDeletion, getDeletionStatus } = require('../src/services/WelcomeAuthService');
+const {
+  requestAccountDeletion,
+  cancelAccountDeletion,
+  getDeletionStatus,
+} = require('../src/services/WelcomeAuthService');
 
 test('account deletion can be requested and cancelled during the grace period', async (t) => {
   const closeDatabase = await connectMemoryDatabase();
   t.after(closeDatabase);
-  const user = await WelcomeUser.create({ email: 'deletion@example.test', password: 'runtime-generated-test-password' });
+  const user = await WelcomeUser.create({
+    email: 'deletion@example.test',
+    password: 'runtime-generated-test-password',
+  });
 
   await assert.rejects(requestAccountDeletion(user.id, 'REMOVE'), { status: 400 });
   const request = await requestAccountDeletion(user.id, 'DELETE');

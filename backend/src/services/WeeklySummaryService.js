@@ -1,14 +1,12 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-const { formatNaira: naira, formatNairaText: spokenNaira } = require("../utils/format");
-const { calculateFinancials } = require("../utils/financialEngine");
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { formatNaira: naira, formatNairaText: spokenNaira } = require('../utils/format');
+const { calculateFinancials } = require('../utils/financialEngine');
 const {
   isConfigured: elevenConfigured,
   textToSpeech: elevenTextToSpeech,
-} = require("./ElevenLabsService");
+} = require('./ElevenLabsService');
 
-const genAI = new GoogleGenerativeAI(
-  process.env.GEMINI_API_KEY || ""
-);
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 // In-memory cache: one audio per user per period (period is derived from data,
 // so identical data for the same user + period returns the cached audio instantly).
@@ -25,32 +23,32 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PERIODS = {
   daily: {
     windowMs: 1 * DAY_MS,
-    label: "Daily",
-    noun: "today",
-    scope: "Today",
-    signoff: "See you tomorrow.",
+    label: 'Daily',
+    noun: 'today',
+    scope: 'Today',
+    signoff: 'See you tomorrow.',
     periodKey: (now) => {
       const d = new Date(now);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     },
   },
   weekly: {
     windowMs: 7 * DAY_MS,
-    label: "Weekly",
-    noun: "this week",
-    scope: "This week",
-    signoff: "See you next week.",
+    label: 'Weekly',
+    noun: 'this week',
+    scope: 'This week',
+    signoff: 'See you next week.',
     periodKey: getWeekKey,
   },
   monthly: {
     windowMs: 30 * DAY_MS,
-    label: "Monthly",
-    noun: "this month",
-    scope: "This month",
-    signoff: "See you next month.",
+    label: 'Monthly',
+    noun: 'this month',
+    scope: 'This month',
+    signoff: 'See you next month.',
     periodKey: (now) => {
       const d = new Date(now);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     },
   },
 };
@@ -73,7 +71,7 @@ function getWeekKey(now = new Date()) {
  * back to look. Accepts raw Mongo docs or plain objects with
  * {type, amount, description, category, date}.
  */
-function computeWeeklyStats(transactions, businessName = "your business", period = "weekly") {
+function computeWeeklyStats(transactions, businessName = 'your business', period = 'weekly') {
   const config = PERIODS[period] || PERIODS.weekly;
   const now = new Date();
   const windowStart = new Date(now.getTime() - config.windowMs);
@@ -97,8 +95,12 @@ function computeWeeklyStats(transactions, businessName = "your business", period
 
   for (const t of scope) {
     const amount = Number(t.amount) || 0;
-    const isCreditRecovery = Boolean(t.isCreditRecovery || t.category === "Credit Repayment" || t.source?.includes("Credit Payment"));
-    const isIncome = t.type === "Income";
+    const isCreditRecovery = Boolean(
+      t.isCreditRecovery ||
+      t.category === 'Credit Repayment' ||
+      t.source?.includes('Credit Payment'),
+    );
+    const isIncome = t.type === 'Income';
 
     if (isCreditRecovery) {
       moneyOut = Math.max(0, moneyOut - amount);
@@ -111,7 +113,7 @@ function computeWeeklyStats(transactions, businessName = "your business", period
       expenseCount += 1;
     }
 
-    const cat = t.category || "Other";
+    const cat = t.category || 'Other';
     byCategory[cat] = byCategory[cat] || { in: 0, out: 0 };
     if (isCreditRecovery) {
       byCategory[cat].out = Math.max(0, byCategory[cat].out - amount);
@@ -121,7 +123,7 @@ function computeWeeklyStats(transactions, businessName = "your business", period
       byCategory[cat].out += amount;
     }
 
-    const desc = (t.description || "transaction").trim();
+    const desc = (t.description || 'transaction').trim();
     byDescription[desc] = (byDescription[desc] || 0) + amount;
   }
 
@@ -165,15 +167,16 @@ function computeWeeklyStats(transactions, businessName = "your business", period
 /* --------------------------- script + audio --------------------------- */
 
 async function generateScript(stats) {
-  const { businessName, moneyIn, moneyOut, net, transactionCount, topMoving, topCategories } = stats;
+  const { businessName, moneyIn, moneyOut, net, transactionCount, topMoving, topCategories } =
+    stats;
   const config = PERIODS[stats.period] || PERIODS.weekly;
 
   if (!process.env.GEMINI_API_KEY && !process.env.AGENTROUTER_API_KEY) {
-    throw new Error("API key not configured on server");
+    throw new Error('API key not configured on server');
   }
 
   const model = genAI.getGenerativeModel({
-    model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
+    model: process.env.GEMINI_MODEL || 'gemini-3.6-flash',
   });
 
   const prompt = `You are the voice of "Stockpile", a friendly financial co-pilot for Nigerian market traders.
@@ -181,13 +184,13 @@ Write a short spoken ${config.label.toLowerCase()} business summary script for t
 
 Business: ${businessName}
 Period: ${stats.periodKey}
-${stats.isSample ? `NOTE: No transactions were recorded ${config.noun} yet. Acknowledge this warmly, encourage the trader to keep recording sales, and do NOT dwell on zero figures.` : ""}
+${stats.isSample ? `NOTE: No transactions were recorded ${config.noun} yet. Acknowledge this warmly, encourage the trader to keep recording sales, and do NOT dwell on zero figures.` : ''}
 Transactions recorded: ${transactionCount}
 Money in: ${naira(moneyIn)} across ${stats.incomeCount} income entries
 Money out: ${naira(moneyOut)} across ${stats.expenseCount} expense entries
 Net position: ${naira(net)}
 ${topMoving ? `Top moving item: ${topMoving.description} with about ${naira(topMoving.total)} in activity` : `No single standout item ${config.noun}`}
-${topCategories.length ? `Main categories: ${topCategories.map((c) => `${c.name} (${naira(c.total)})`).join(", ")}` : ""}
+${topCategories.length ? `Main categories: ${topCategories.map((c) => `${c.name} (${naira(c.total)})`).join(', ')}` : ''}
 
 Rules:
 - 120 to 180 words, plain conversational English a trader would enjoy hearing.
@@ -201,7 +204,7 @@ Rules:
   const result = await model.generateContent(prompt);
   const text = result.response.text().trim();
   // Strip any accidental markdown or quotes around the script
-  return text.replace(/^["']|["']$/g, "").replace(/[*_#`]/g, "");
+  return text.replace(/^["']|["']$/g, '').replace(/[*_#`]/g, '');
 }
 
 // Fallback script if the text model is unavailable - the app must still speak.
@@ -230,10 +233,10 @@ function pcmToWav(pcmBuffer, sampleRate = 24000, channels = 1) {
   const byteRate = sampleRate * blockAlign;
   const header = Buffer.alloc(44);
 
-  header.write("RIFF", 0, "ascii");
+  header.write('RIFF', 0, 'ascii');
   header.writeUInt32LE(36 + pcmBuffer.length, 4);
-  header.write("WAVE", 8, "ascii");
-  header.write("fmt ", 12, "ascii");
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
   header.writeUInt32LE(16, 16); // PCM chunk size
   header.writeUInt16LE(1, 20); // PCM format
   header.writeUInt16LE(channels, 22);
@@ -241,7 +244,7 @@ function pcmToWav(pcmBuffer, sampleRate = 24000, channels = 1) {
   header.writeUInt32LE(byteRate, 28);
   header.writeUInt16LE(blockAlign, 32);
   header.writeUInt16LE(bitsPerSample, 34);
-  header.write("data", 36, "ascii");
+  header.write('data', 36, 'ascii');
   header.writeUInt32LE(pcmBuffer.length, 40);
 
   return Buffer.concat([header, pcmBuffer]);
@@ -255,29 +258,35 @@ async function generateGeminiTtsAudio(script) {
   if (!process.env.GEMINI_API_KEY) return null;
 
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
-  const voice = process.env.GEMINI_TTS_VOICE || "Kore";
+  const model = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const voice = process.env.GEMINI_TTS_VOICE || 'Kore';
 
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
         `${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Read this in a warm, clear, upbeat tone for a business owner: ${script}` }] }],
+          contents: [
+            {
+              parts: [
+                { text: `Read this in a warm, clear, upbeat tone for a business owner: ${script}` },
+              ],
+            },
+          ],
           generationConfig: {
-            responseModalities: ["AUDIO"],
+            responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
           },
         }),
-      }
+      },
     );
 
     if (!response.ok) {
-      const errText = await response.text().catch(() => "");
-      console.error("Gemini TTS request failed:", response.status, errText.slice(0, 300));
+      const errText = await response.text().catch(() => '');
+      console.error('Gemini TTS request failed:', response.status, errText.slice(0, 300));
       return null;
     }
 
@@ -285,16 +294,16 @@ async function generateGeminiTtsAudio(script) {
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const inline = parts.map((p) => p.inlineData).find(Boolean);
     if (!inline?.data) {
-      console.error("Gemini TTS response contained no audio data");
+      console.error('Gemini TTS response contained no audio data');
       return null;
     }
 
     // Gemini TTS returns raw 24kHz 16-bit mono PCM; wrap it in a WAV header.
-    const pcm = Buffer.from(inline.data, "base64");
+    const pcm = Buffer.from(inline.data, 'base64');
     const wav = pcmToWav(pcm, 24000, 1);
-    return { audioBase64: wav.toString("base64"), mimeType: "audio/wav" };
+    return { audioBase64: wav.toString('base64'), mimeType: 'audio/wav' };
   } catch (error) {
-    console.error("Gemini TTS error:", error.message);
+    console.error('Gemini TTS error:', error.message);
     return null;
   }
 }
@@ -310,10 +319,7 @@ async function generateTtsAudio(script) {
       const audio = await elevenTextToSpeech(script);
       if (audio?.audioBase64) return audio;
     } catch (error) {
-      console.error(
-        "ElevenLabs TTS failed, falling back to Gemini TTS:",
-        error.message
-      );
+      console.error('ElevenLabs TTS failed, falling back to Gemini TTS:', error.message);
     }
   }
   return generateGeminiTtsAudio(script);
@@ -328,8 +334,8 @@ async function generateTtsAudio(script) {
  * When TTS is unavailable, audioBase64 is null and the frontend falls back
  * to the browser's built-in speech synthesis using the returned script.
  */
-async function getSummary(userId, transactions, businessName, period = "weekly") {
-  const safePeriod = PERIODS[period] ? period : "weekly";
+async function getSummary(userId, transactions, businessName, period = 'weekly') {
+  const safePeriod = PERIODS[period] ? period : 'weekly';
   const stats = computeWeeklyStats(transactions, businessName, safePeriod);
 
   const cacheKey = `${userId}:${safePeriod}`;
@@ -379,7 +385,7 @@ async function getSummary(userId, transactions, businessName, period = "weekly")
 
 /** Backward-compatible alias: weekly summary. */
 async function getWeeklySummary(userId, transactions, businessName) {
-  return getSummary(userId, transactions, businessName, "weekly");
+  return getSummary(userId, transactions, businessName, 'weekly');
 }
 
 module.exports = {

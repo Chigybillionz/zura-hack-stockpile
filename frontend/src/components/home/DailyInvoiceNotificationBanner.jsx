@@ -1,9 +1,5 @@
 import { useState } from 'react';
-import {
-  ArrowRight,
-  X,
-  BellRing,
-} from 'lucide-react';
+import { ArrowRight, X, BellRing } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatNaira } from '../../utils/format';
 
@@ -59,7 +55,7 @@ export default function DailyInvoiceNotificationBanner({
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>
-                {t('home_daily_invoice', "Daily Closing Invoice Ready")}
+                {t('home_daily_invoice', 'Daily Closing Invoice Ready')}
               </span>
               <span
                 style={{
@@ -72,7 +68,11 @@ export default function DailyInvoiceNotificationBanner({
                   textTransform: 'uppercase',
                 }}
               >
-                {(moneyIn === 0 && moneyOut === 0) ? 'STARTING SLIP' : isProfit ? 'PROFIT TODAY 🎉' : 'OUTFLOW TODAY'}
+                {moneyIn === 0 && moneyOut === 0
+                  ? 'STARTING SLIP'
+                  : isProfit
+                    ? 'PROFIT TODAY 🎉'
+                    : 'OUTFLOW TODAY'}
               </span>
             </div>
 
@@ -86,14 +86,16 @@ export default function DailyInvoiceNotificationBanner({
                 textOverflow: 'ellipsis',
               }}
             >
-              {(moneyIn === 0 && moneyOut === 0) ? (
+              {moneyIn === 0 && moneyOut === 0 ? (
                 <span>No trades recorded today • Slip updates live as you record sales</span>
               ) : (
                 <>
                   In: <strong style={{ color: '#16a34a' }}>+{fmtCurrency(moneyIn)}</strong> • Out:{' '}
-                  <strong style={{ color: '#dc2626' }}>-{fmtCurrency(moneyOut)}</strong> • Conclusion:{' '}
+                  <strong style={{ color: '#dc2626' }}>-{fmtCurrency(moneyOut)}</strong> •
+                  Conclusion:{' '}
                   <strong style={{ color: isProfit ? '#16a34a' : '#dc2626' }}>
-                    {isProfit ? '+' : '-'}{fmtCurrency(net)} {isProfit ? 'Gain' : 'Outflow'}
+                    {isProfit ? '+' : '-'}
+                    {fmtCurrency(net)} {isProfit ? 'Gain' : 'Outflow'}
                   </strong>
                 </>
               )}

@@ -63,11 +63,13 @@ export async function getTodaySavingsPlan(localTransactions = []) {
     status = 'DO_NOT_SAVE';
     recommendedAmount = 0;
     if (salesRevenue === 0 && totalCashInflow === 0) {
-      reason = 'No sales recorded yet today. Start recording trades to get a personalized savings suggestion.';
+      reason =
+        'No sales recorded yet today. Start recording trades to get a personalized savings suggestion.';
     } else if (netProfit < 0) {
       reason = `Shop recorded an outflow/loss of ${formatNaira(Math.abs(netProfit))} today. Prioritize keeping funds in your shop.`;
     } else {
-      reason = 'Cash in drawer is low or negative. Protect your liquidity to meet upcoming shop obligations.';
+      reason =
+        'Cash in drawer is low or negative. Protect your liquidity to meet upcoming shop obligations.';
     }
   } else if (netProfit <= 10000 || availableCash < 20000) {
     status = 'SAVE_SMALLER';
@@ -95,7 +97,7 @@ export async function getTodaySavingsPlan(localTransactions = []) {
       status,
       recommendedAmount,
       reason,
-      profitPercentage: status === 'SAVE_TODAY' ? 20 : (status === 'SAVE_SMALLER' ? 10 : 0),
+      profitPercentage: status === 'SAVE_TODAY' ? 20 : status === 'SAVE_SMALLER' ? 10 : 0,
     },
     userAction: existingToday?.userAction || {
       status: 'PENDING',
@@ -155,7 +157,8 @@ export async function confirmSavingsDecision(action, customAmount = 0, currentPl
   setLocalSavingsRecords(updated);
 
   return {
-    message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ${formatNaira(actualSaved)}`,
+    message:
+      newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ${formatNaira(actualSaved)}`,
     record: newRecord,
   };
 }

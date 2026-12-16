@@ -1,16 +1,16 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { signup } from "../services/authService";
-import { useLanguage } from "../i18n/LanguageContext";
-import FlowLayout from "./layout/FlowLayout";
-import TermsOfService from "./TermsOfService";
-import PrivacyPolicy from "./PrivacyPolicy";
-import AuthImageSlider from "./AuthImageSlider";
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { signup } from '../services/authService';
+import { useLanguage } from '../i18n/LanguageContext';
+import FlowLayout from './layout/FlowLayout';
+import TermsOfService from './TermsOfService';
+import PrivacyPolicy from './PrivacyPolicy';
+import AuthImageSlider from './AuthImageSlider';
 
 const SIGNUP_SLIDER_IMAGES = [
-  "/signup-welcome-bg.jpg",
-  "/auth-retailer-orange.jpg",
-  "/auth-shopper-braids.jpg",
+  '/signup-welcome-bg.jpg',
+  '/auth-retailer-orange.jpg',
+  '/auth-shopper-braids.jpg',
 ];
 
 export default function Signup({
@@ -24,9 +24,9 @@ export default function Signup({
   const location = useLocation();
   const { language, setLanguage, t } = useLanguage();
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
-  const [localBusinessName, setLocalBusinessName] = useState(businessName || "");
-  const [localEmail, setLocalEmail] = useState(email || "");
-  const [password, setPassword] = useState("");
+  const [localBusinessName, setLocalBusinessName] = useState(businessName || '');
+  const [localEmail, setLocalEmail] = useState(email || '');
+  const [password, setPassword] = useState('');
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -48,11 +48,11 @@ export default function Signup({
   }, [email, localEmail]);
 
   const handleSignup = async () => {
-    const trimmedBusiness = (localBusinessName || "").trim();
-    const trimmedEmail = (localEmail || "").trim();
+    const trimmedBusiness = (localBusinessName || '').trim();
+    const trimmedEmail = (localEmail || '').trim();
 
     if (!trimmedBusiness || !trimmedEmail || !password) {
-      setError(t("signup_error_empty"));
+      setError(t('signup_error_empty'));
       return;
     }
 
@@ -62,7 +62,7 @@ export default function Signup({
     try {
       // Send the language picked on this screen so it is saved on the account.
       await signup(trimmedBusiness, trimmedEmail, password, language);
-      
+
       if (setBusinessName) setBusinessName(trimmedBusiness);
       if (setEmail) setEmail(trimmedEmail);
 
@@ -70,9 +70,9 @@ export default function Signup({
       setIsTransitioning(true);
       await new Promise((resolve) => setTimeout(resolve, 1500));
       const returnTo = location.state?.from || location.state?.returnTo;
-      onNavigate("login", { returnTo });
+      onNavigate('login', { returnTo });
     } catch (err) {
-      setError(err.message || t("signup_error_failed"));
+      setError(err.message || t('signup_error_failed'));
     } finally {
       setIsLoading(false);
       setIsTransitioning(false);
@@ -84,58 +84,58 @@ export default function Signup({
       <div
         className="mp-flow__card"
         style={{
-          display: "flex",
-          flexDirection: "column",
-          backgroundColor: "#EEF1F5",
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: '#EEF1F5',
           fontFamily: "'DM Sans', 'Helvetica Neue', Arial, sans-serif",
-          position: "relative",
+          position: 'relative',
         }}
       >
         <header
           style={{
-            position: "sticky",
+            position: 'sticky',
             top: 0,
             zIndex: 50,
-            backgroundColor: "rgba(238, 241, 245, 0.95)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "max(14px, env(safe-area-inset-top, 14px)) 20px 12px",
-            borderBottom: "1px solid rgba(0, 0, 0, 0.05)",
+            backgroundColor: 'rgba(238, 241, 245, 0.95)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: 'max(14px, env(safe-area-inset-top, 14px)) 20px 12px',
+            borderBottom: '1px solid rgba(0, 0, 0, 0.05)',
           }}
         >
-          <div 
-            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
-            onClick={() => onNavigate("landing")}
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+            onClick={() => onNavigate('landing')}
           >
             <img
               src="/stockpile-logo-transparent.png"
               alt="Stockpile Logo"
               style={{
                 height: 28,
-                width: "auto",
-                objectFit: "contain",
+                width: 'auto',
+                objectFit: 'contain',
                 flexShrink: 0,
               }}
             />
           </div>
 
-          <div style={{ position: "relative" }}>
+          <div style={{ position: 'relative' }}>
             <button
               onClick={() => setShowLanguageDropdown(!showLanguageDropdown)}
               style={{
-                display: "flex",
-                alignItems: "center",
+                display: 'flex',
+                alignItems: 'center',
                 gap: 5,
                 fontSize: 13,
                 fontWeight: 500,
-                color: "#111827",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                padding: "8px 10px",
+                color: '#111827',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px 10px',
                 borderRadius: 8,
               }}
             >
@@ -146,26 +146,32 @@ export default function Signup({
               </svg>
               {language}
               <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
-                <path d="M1 1l4 4 4-4" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M1 1l4 4 4-4"
+                  stroke="#111827"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
             {showLanguageDropdown && (
               <div
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   right: 0,
-                  top: "100%",
+                  top: '100%',
                   marginTop: 4,
                   width: 140,
-                  backgroundColor: "white",
-                  border: "1px solid #e5e7eb",
+                  backgroundColor: 'white',
+                  border: '1px solid #e5e7eb',
                   borderRadius: 12,
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                   zIndex: 50,
-                  overflow: "hidden",
+                  overflow: 'hidden',
                 }}
               >
-                {["English", "Pidgin", "Efik", "Hausa", "Yoruba", "Igbo"].map((lang) => (
+                {['English', 'Pidgin', 'Efik', 'Hausa', 'Yoruba', 'Igbo'].map((lang) => (
                   <button
                     key={lang}
                     onClick={() => {
@@ -173,18 +179,18 @@ export default function Signup({
                       setShowLanguageDropdown(false);
                     }}
                     style={{
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "10px 14px",
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '10px 14px',
                       fontSize: 13,
                       fontWeight: 500,
-                      color: "#374151",
-                      background: "white",
-                      border: "none",
-                      cursor: "pointer",
+                      color: '#374151',
+                      background: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f3f4f6")}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "white")}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f3f4f6')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'white')}
                   >
                     {lang}
                   </button>
@@ -200,19 +206,31 @@ export default function Signup({
               <rect x="1" y="5" width="32" height="22" rx="3.5" stroke="white" strokeWidth="2" />
               <path d="M1 11h32" stroke="white" strokeWidth="2" />
               <rect x="21" y="15.5" width="9" height="6" rx="2" fill="white" />
-              <path d="M5 5V3.5C5 2.12 6.12 1 7.5 1h19C27.88 1 29 2.12 29 3.5V5" stroke="white" strokeWidth="1.8" />
+              <path
+                d="M5 5V3.5C5 2.12 6.12 1 7.5 1h19C27.88 1 29 2.12 29 3.5V5"
+                stroke="white"
+                strokeWidth="1.8"
+              />
             </svg>
           }
-          title={t("signup_create_account")}
-          subtitle={t("signup_subtitle")}
+          title={t('signup_create_account')}
+          subtitle={t('signup_subtitle')}
           images={SIGNUP_SLIDER_IMAGES}
           intervalMs={2000}
         />
 
-        <div style={{ flex: 1, backgroundColor: "white", padding: "28px 24px 24px" }}>
+        <div style={{ flex: 1, backgroundColor: 'white', padding: '28px 24px 24px' }}>
           <div style={{ marginBottom: 22 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#111827", marginBottom: 8 }}>
-              {t("signup_business_label")}
+            <label
+              style={{
+                display: 'block',
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#111827',
+                marginBottom: 8,
+              }}
+            >
+              {t('signup_business_label')}
             </label>
             <input
               type="text"
@@ -222,35 +240,43 @@ export default function Signup({
                 if (error) setError(null);
               }}
               onBlur={(e) => {
-                e.target.style.borderBottomColor = "#D1D5DB";
+                e.target.style.borderBottomColor = '#D1D5DB';
                 if (setBusinessName && localBusinessName !== businessName) {
                   setBusinessName(localBusinessName);
                 }
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleSignup();
+                if (e.key === 'Enter') handleSignup();
               }}
-              placeholder={t("signup_business_placeholder")}
+              placeholder={t('signup_business_placeholder')}
               autoComplete="organization"
               style={{
-                width: "100%",
-                boxSizing: "border-box",
-                backgroundColor: "#F3F4F6",
-                border: "none",
-                borderBottom: "1.5px solid #D1D5DB",
-                borderRadius: "6px 6px 0 0",
-                padding: "12px 14px",
+                width: '100%',
+                boxSizing: 'border-box',
+                backgroundColor: '#F3F4F6',
+                border: 'none',
+                borderBottom: '1.5px solid #D1D5DB',
+                borderRadius: '6px 6px 0 0',
+                padding: '12px 14px',
                 fontSize: 15,
-                color: "#111827",
-                outline: "none",
+                color: '#111827',
+                outline: 'none',
               }}
-              onFocus={(e) => (e.target.style.borderBottomColor = "#1B3D2F")}
+              onFocus={(e) => (e.target.style.borderBottomColor = '#1B3D2F')}
             />
           </div>
 
           <div style={{ marginBottom: 22 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#111827", marginBottom: 8 }}>
-              {t("signup_email_label")}
+            <label
+              style={{
+                display: 'block',
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#111827',
+                marginBottom: 8,
+              }}
+            >
+              {t('signup_email_label')}
             </label>
             <input
               type="email"
@@ -260,73 +286,81 @@ export default function Signup({
                 if (error) setError(null);
               }}
               onBlur={(e) => {
-                e.target.style.borderBottomColor = "#D1D5DB";
+                e.target.style.borderBottomColor = '#D1D5DB';
                 if (setEmail && localEmail !== email) {
                   setEmail(localEmail);
                 }
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleSignup();
+                if (e.key === 'Enter') handleSignup();
               }}
-              placeholder={t("signup_email_placeholder")}
+              placeholder={t('signup_email_placeholder')}
               autoComplete="email"
               style={{
-                width: "100%",
-                boxSizing: "border-box",
-                backgroundColor: "#F3F4F6",
-                border: "none",
-                borderBottom: "1.5px solid #D1D5DB",
-                borderRadius: "6px 6px 0 0",
-                padding: "12px 14px",
+                width: '100%',
+                boxSizing: 'border-box',
+                backgroundColor: '#F3F4F6',
+                border: 'none',
+                borderBottom: '1.5px solid #D1D5DB',
+                borderRadius: '6px 6px 0 0',
+                padding: '12px 14px',
                 fontSize: 15,
-                color: "#111827",
-                outline: "none",
+                color: '#111827',
+                outline: 'none',
               }}
-              onFocus={(e) => (e.target.style.borderBottomColor = "#1B3D2F")}
+              onFocus={(e) => (e.target.style.borderBottomColor = '#1B3D2F')}
             />
           </div>
 
           <div style={{ marginBottom: 4 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#111827", marginBottom: 8 }}>
-              {t("signup_password_label")}
+            <label
+              style={{
+                display: 'block',
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#111827',
+                marginBottom: 8,
+              }}
+            >
+              {t('signup_password_label')}
             </label>
             <input
-              type={showPassword ? "text" : "password"}
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
                 if (error) setError(null);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleSignup();
+                if (e.key === 'Enter') handleSignup();
               }}
-              placeholder={t("signup_password_placeholder")}
+              placeholder={t('signup_password_placeholder')}
               autoComplete="new-password"
               style={{
-                width: "100%",
-                boxSizing: "border-box",
-                backgroundColor: "#F3F4F6",
-                border: "none",
-                borderBottom: "1.5px solid #D1D5DB",
-                borderRadius: "6px 6px 0 0",
-                padding: "12px 14px",
+                width: '100%',
+                boxSizing: 'border-box',
+                backgroundColor: '#F3F4F6',
+                border: 'none',
+                borderBottom: '1.5px solid #D1D5DB',
+                borderRadius: '6px 6px 0 0',
+                padding: '12px 14px',
                 fontSize: 15,
-                color: "#111827",
-                outline: "none",
+                color: '#111827',
+                outline: 'none',
               }}
-              onFocus={(e) => (e.target.style.borderBottomColor = "#1B3D2F")}
-              onBlur={(e) => (e.target.style.borderBottomColor = "#D1D5DB")}
+              onFocus={(e) => (e.target.style.borderBottomColor = '#1B3D2F')}
+              onBlur={(e) => (e.target.style.borderBottomColor = '#D1D5DB')}
             />
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
                 marginTop: 10,
               }}
             >
-              <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>
-                {showPassword ? t("signup_close_password") : t("signup_open_password")}
+              <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 500 }}>
+                {showPassword ? t('signup_close_password') : t('signup_open_password')}
               </span>
               <button
                 type="button"
@@ -335,36 +369,36 @@ export default function Signup({
                   width: 44,
                   height: 24,
                   borderRadius: 12,
-                  border: "none",
-                  backgroundColor: showPassword ? "#1B3D2F" : "#D1D5DB",
-                  position: "relative",
-                  cursor: "pointer",
-                  transition: "background-color 0.2s",
+                  border: 'none',
+                  backgroundColor: showPassword ? '#1B3D2F' : '#D1D5DB',
+                  position: 'relative',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s',
                   padding: 0,
                 }}
               >
                 <span
                   style={{
-                    position: "absolute",
+                    position: 'absolute',
                     top: 2,
                     left: showPassword ? 22 : 2,
                     width: 20,
                     height: 20,
-                    borderRadius: "50%",
-                    backgroundColor: "white",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                    transition: "left 0.2s",
+                    borderRadius: '50%',
+                    backgroundColor: 'white',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                    transition: 'left 0.2s',
                   }}
                 />
               </button>
             </div>
             {error ? (
-              <p style={{ marginTop: 7, fontSize: 12, color: "#EF4444", fontWeight: 500 }}>
+              <p style={{ marginTop: 7, fontSize: 12, color: '#EF4444', fontWeight: 500 }}>
                 {error}
               </p>
             ) : (
-              <p style={{ marginTop: 7, fontSize: 12, color: "#9CA3AF" }}>
-                {t("signup_password_hint")}
+              <p style={{ marginTop: 7, fontSize: 12, color: '#9CA3AF' }}>
+                {t('signup_password_hint')}
               </p>
             )}
           </div>
@@ -375,57 +409,91 @@ export default function Signup({
             disabled={isLoading}
             style={{
               marginTop: 24,
-              width: "100%",
-              backgroundColor: isLoading ? "#4B5563" : "#111827",
-              color: "white",
-              border: "none",
+              width: '100%',
+              backgroundColor: isLoading ? '#4B5563' : '#111827',
+              color: 'white',
+              border: 'none',
               borderRadius: 14,
-              padding: "16px 24px",
+              padding: '16px 24px',
               fontSize: 16,
               fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               gap: 10,
-              cursor: isLoading ? "not-allowed" : "pointer",
-              letterSpacing: "-0.2px",
+              cursor: isLoading ? 'not-allowed' : 'pointer',
+              letterSpacing: '-0.2px',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#1f2937")}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#111827")}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1f2937')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#111827')}
           >
-            {t("signup_button")}
+            {t('signup_button')}
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
-              <path d="M1 7h16M11 1l6 6-6 6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M1 7h16M11 1l6 6-6 6"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </div>
 
-        <div style={{ backgroundColor: "white", paddingBottom: 32, paddingTop: 12, textAlign: "center" }}>
-          <div style={{ height: 1, backgroundColor: "#F3F4F6", marginBottom: 16 }} />
+        <div
+          style={{
+            backgroundColor: 'white',
+            paddingBottom: 32,
+            paddingTop: 12,
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ height: 1, backgroundColor: '#F3F4F6', marginBottom: 16 }} />
           <a
             href="#login"
             onClick={(event) => {
               event.preventDefault();
-              onNavigate && onNavigate("login");
+              onNavigate && onNavigate('login');
             }}
             style={{
-              display: "block",
+              display: 'block',
               fontSize: 14,
               fontWeight: 600,
-              color: "#1B3D2F",
+              color: '#1B3D2F',
               marginBottom: 16,
-              textDecoration: "none",
-              cursor: "pointer",
+              textDecoration: 'none',
+              cursor: 'pointer',
             }}
           >
-            <span style={{ color: "#6B7280", fontWeight: 500 }}>{t("signup_has_account")}</span> {t("signup_log_in")}
+            <span style={{ color: '#6B7280', fontWeight: 500 }}>{t('signup_has_account')}</span>{' '}
+            {t('signup_log_in')}
           </a>
-          <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
-            <button type="button" onClick={() => setShowPrivacy(true)} style={{ fontSize: 12, color: "#9CA3AF", background: "none", border: "none", cursor: "pointer" }}>
-              {t("common_privacy")}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 24 }}>
+            <button
+              type="button"
+              onClick={() => setShowPrivacy(true)}
+              style={{
+                fontSize: 12,
+                color: '#9CA3AF',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              {t('common_privacy')}
             </button>
-            <button type="button" onClick={() => setShowTerms(true)} style={{ fontSize: 12, color: "#9CA3AF", background: "none", border: "none", cursor: "pointer" }}>
-              {t("common_terms")}
+            <button
+              type="button"
+              onClick={() => setShowTerms(true)}
+              style={{
+                fontSize: 12,
+                color: '#9CA3AF',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              {t('common_terms')}
             </button>
           </div>
         </div>
@@ -434,14 +502,14 @@ export default function Signup({
       {isTransitioning && (
         <div
           style={{
-            position: "fixed",
+            position: 'fixed',
             inset: 0,
             zIndex: 9999,
-            backgroundColor: "#1B3D2F",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
+            backgroundColor: '#1B3D2F',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
             gap: 24,
           }}
         >
@@ -449,33 +517,51 @@ export default function Signup({
             style={{
               width: 80,
               height: 80,
-              borderRadius: "50%",
-              border: "4px solid rgba(255,255,255,0.2)",
-              borderTopColor: "white",
-              animation: "spin 1s linear infinite",
+              borderRadius: '50%',
+              border: '4px solid rgba(255,255,255,0.2)',
+              borderTopColor: 'white',
+              animation: 'spin 1s linear infinite',
             }}
           />
           <p
             style={{
-              color: "white",
+              color: 'white',
               fontSize: 18,
               fontWeight: 600,
-              letterSpacing: "-0.3px",
+              letterSpacing: '-0.3px',
             }}
           >
-            {t("signup_transition")}
+            {t('signup_transition')}
           </p>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       )}
 
       {showTerms && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#fff", display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <TermsOfService onBack={() => setShowTerms(false)} />
         </div>
       )}
       {showPrivacy && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#fff", display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <PrivacyPolicy onBack={() => setShowPrivacy(false)} />
         </div>
       )}

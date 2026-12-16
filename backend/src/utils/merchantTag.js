@@ -8,9 +8,7 @@ const normalizeTraderTag = (value) =>
     .replace(/^_|_$/g, '');
 
 const getTraderTag = (user) =>
-  normalizeTraderTag(
-    user.businessName || user.email?.split('@')[0] || 'trader'
-  );
+  normalizeTraderTag(user.businessName || user.email?.split('@')[0] || 'trader');
 
 const createTraderTagRegex = (value, exact = false) => {
   const parts = String(value || '')

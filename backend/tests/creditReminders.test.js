@@ -7,15 +7,38 @@ const Notification = require('../src/models/Notification');
 const { logReminder } = require('../src/controllers/DebtorController');
 
 function response() {
-  return { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+  return {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
 }
 
 test('reminder logging records a notification and enforces its cooldown', async (t) => {
   const closeDatabase = await connectMemoryDatabase();
   t.after(closeDatabase);
-  const user = await WelcomeUser.create({ email: 'reminder@example.test', password: 'runtime-generated-test-password' });
-  const debtor = await Debtor.create({ merchantEmail: user.email, customerName: 'Customer', phoneNumber: '08031234567', totalOwed: 2500 });
-  const req = { user: { id: user.id }, params: { id: debtor.id }, body: { channel: 'whatsapp', message: 'Payment reminder' } };
+  const user = await WelcomeUser.create({
+    email: 'reminder@example.test',
+    password: 'runtime-generated-test-password',
+  });
+  const debtor = await Debtor.create({
+    merchantEmail: user.email,
+    customerName: 'Customer',
+    phoneNumber: '08031234567',
+    totalOwed: 2500,
+  });
+  const req = {
+    user: { id: user.id },
+    params: { id: debtor.id },
+    body: { channel: 'whatsapp', message: 'Payment reminder' },
+  };
   const first = response();
 
   await logReminder(req, first);
