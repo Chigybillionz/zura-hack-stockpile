@@ -156,7 +156,8 @@ const deleteTransaction = async (req, res) => {
     // Keep credit records in sync when the erased entry came from a credit sale or repayment
     if (transaction.relatedCreditId) {
       try {
-        const debtor = await Debtor.findById(transaction.relatedCreditId);
+        const owner = await WelcomeUser.findById(req.user.id).select('email');
+        const debtor = owner && await Debtor.findOne({ _id: transaction.relatedCreditId, merchantEmail: owner.email });
         if (debtor) {
           const amount = Number(transaction.amount) || 0;
           const isRepayment = Boolean(transaction.isCreditRecovery);
@@ -190,7 +191,7 @@ const deleteTransaction = async (req, res) => {
 
           if (nothingLeft && !isRepayment) {
             // The credit sale was the only thing on this record — remove it entirely
-            await Debtor.deleteOne({ _id: debtor._id });
+            await Debtor.deleteOne({ _id: debtor._id, merchantEmail: owner.email });
           } else {
             if (debtor.totalOwed <= 0) {
               debtor.totalOwed = 0;
@@ -284,7 +285,7 @@ const deleteRecentCashSales = async (req, res) => {
 
 // @desc    Lookup another Stockpile merchant by email, business name, or tag
 // @route   GET /api/transactions/lookup-merchant
-// @access  Private / protectOrEmail
+// @access  Private
 const lookupMerchant = async (req, res) => {
   try {
     const { query } = req.query;
@@ -325,7 +326,7 @@ const lookupMerchant = async (req, res) => {
 
 // @desc    Transfer shop cash / repay another Stockpile merchant
 // @route   POST /api/transactions/transfer
-// @access  Private / protectOrEmail
+// @access  Private
 const transferToMerchant = async (req, res) => {
   try {
     const { recipientIdentifier, amount, category, description, pin } = req.body;

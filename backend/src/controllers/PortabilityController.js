@@ -6,16 +6,7 @@ const WelcomeUser = require('../models/WelcomeUser');
  */
 const checkPinRequirement = async (req, res) => {
   try {
-    const userId = req.user?.id;
-    const email = req.query?.email || req.body?.email;
-
-    let user = null;
-    if (userId) {
-      user = await WelcomeUser.findById(userId);
-    }
-    if (!user && email) {
-      user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-    }
+    const user = await WelcomeUser.findById(req.user.id);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -35,11 +26,10 @@ const checkPinRequirement = async (req, res) => {
  */
 const requestExport = async (req, res) => {
   try {
-    const userId = req.user?.id;
-    const email = req.body?.email || req.query?.email;
+    const userId = req.user.id;
     const { format = 'CSV', pin } = req.body;
 
-    const result = await PortabilityService.requestExport(userId, email, format, pin);
+    const result = await PortabilityService.requestExport(userId, format, pin);
 
     return res.status(200).json({
       success: true,
@@ -65,10 +55,9 @@ const requestExport = async (req, res) => {
  */
 const getHistory = async (req, res) => {
   try {
-    const userId = req.user?.id;
-    const email = req.query?.email || req.body?.email;
+    const userId = req.user.id;
 
-    const exportsList = await PortabilityService.getUserExports(userId, email);
+    const exportsList = await PortabilityService.getUserExports(userId);
 
     return res.status(200).json({
       success: true,
@@ -89,11 +78,10 @@ const getHistory = async (req, res) => {
  */
 const downloadExport = async (req, res) => {
   try {
-    const userId = req.user?.id;
-    const email = req.query?.email;
+    const userId = req.user.id;
     const { id } = req.params;
 
-    const exportRecord = await PortabilityService.getExportForDownload(userId, email, id);
+    const exportRecord = await PortabilityService.getExportForDownload(userId, id);
 
     const isJson = exportRecord.format === 'JSON';
     const contentType = isJson ? 'application/json' : 'text/csv';

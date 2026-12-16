@@ -20,7 +20,9 @@ export const apiClient = async (endpoint, options = {}) => {
     ...(options.headers || {}),
   };
 
-  if (token) {
+  if (headers.Authorization) {
+    // Purpose-bound OTP recovery tokens override the normal access token.
+  } else if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 

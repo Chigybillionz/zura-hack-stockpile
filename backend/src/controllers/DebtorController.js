@@ -4,16 +4,16 @@ const WelcomeUser = require('../models/WelcomeUser');
 const Transaction = require('../models/Transaction');
 const { normalizeWhatsAppNumber } = require('../utils/phone');
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Get all debtors for a merchant
 const getDebtors = async (req, res) => {
   try {
-    const { email } = req.query;
-    if (!email) {
-      return res.status(400).json({ message: 'Merchant email is required' });
-    }
+    const user = await WelcomeUser.findById(req.user.id).select('email');
+    if (!user) return res.status(401).json({ message: 'Not authorized' });
 
     const debtors = await Debtor.find({ 
-      merchantEmail: new RegExp(`^${email}$`, 'i') 
+      merchantEmail: user.email
     }).sort({ updatedAt: -1 });
     res.status(200).json(debtors);
   } catch (error) {
@@ -26,7 +26,8 @@ const getDebtors = async (req, res) => {
 const getDebtorById = async (req, res) => {
   try {
     const { id } = req.params;
-    const debtor = await Debtor.findById(id);
+    const user = await WelcomeUser.findById(req.user.id).select('email');
+    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
@@ -45,17 +46,18 @@ const getDebtorById = async (req, res) => {
 // Create a new debtor or add a credit transaction to an existing one
 const addCreditTransaction = async (req, res) => {
   try {
-    const { email, customerName, phoneNumber, amount, description, dueDate } = req.body;
+    const { customerName, phoneNumber, amount, description, dueDate } = req.body;
+    const merchantUser = await WelcomeUser.findById(req.user.id);
     
-    if (!email || !customerName || !amount) {
+    if (!merchantUser || !customerName || !amount) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
     const normalizedPhone = normalizeWhatsAppNumber(phoneNumber);
 
     let debtor = await Debtor.findOne({ 
-      merchantEmail: new RegExp(`^${email}$`, 'i'), 
-      customerName: { $regex: new RegExp(`^${customerName}$`, 'i') } 
+      merchantEmail: merchantUser.email,
+      customerName: { $regex: new RegExp(`^${escapeRegex(customerName)}$`, 'i') } 
     });
 
     const transaction = {
@@ -75,7 +77,7 @@ const addCreditTransaction = async (req, res) => {
       await debtor.save();
     } else {
       debtor = new Debtor({
-        merchantEmail: email,
+        merchantEmail: merchantUser.email,
         customerName,
         phoneNumber: normalizedPhone || undefined,
         originalAmount: Number(amount),
@@ -89,7 +91,6 @@ const addCreditTransaction = async (req, res) => {
 
     // Create an Expense transaction in Transaction collection to track money out for the merchant
     try {
-      const merchantUser = await WelcomeUser.findOne({ email: new RegExp(`^${email}$`, 'i') });
       if (merchantUser) {
         await Transaction.create({
           user: merchantUser._id,
@@ -117,21 +118,18 @@ const addCreditTransaction = async (req, res) => {
 const resolveCredit = async (req, res) => {
   try {
     const { id } = req.params;
-    const { email, amount, description } = req.body;
+    const { amount, description } = req.body;
 
     if (amount === undefined || amount === null || isNaN(amount) || Number(amount) <= 0) {
       return res.status(400).json({ message: 'A valid payment amount is required' });
     }
 
-    const debtor = await Debtor.findById(id);
+    const merchantUser = await WelcomeUser.findById(req.user.id);
+    const debtor = merchantUser && await Debtor.findOne({ _id: id, merchantEmail: merchantUser.email });
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
 
-    // Verify merchant authorization if email provided
-    if (email && debtor.merchantEmail.toLowerCase() !== email.toLowerCase()) {
-      return res.status(403).json({ message: 'Not authorized to resolve this credit' });
-    }
 
     // Check if already fully resolved
     if ((debtor.status === 'RESOLVED' || debtor.status === 'PAID_OFF') && debtor.totalOwed <= 0) {
@@ -164,9 +162,6 @@ const resolveCredit = async (req, res) => {
     await debtor.save();
 
     // Find merchant user to create incoming financial transaction
-    const merchantEmail = (email || debtor.merchantEmail).toLowerCase();
-    const merchantUser = await WelcomeUser.findOne({ email: merchantEmail });
-
     let incomeTx = null;
     if (merchantUser) {
       // 1. Create Income transaction in Transaction collection
@@ -216,18 +211,11 @@ const resolveCredit = async (req, res) => {
 const updateDebtorPhone = async (req, res) => {
   try {
     const { id } = req.params;
-    const { email, phoneNumber } = req.body;
-
-    if (!email) {
-      return res.status(400).json({ message: 'Merchant email is required' });
-    }
-
-    const debtor = await Debtor.findById(id);
+    const { phoneNumber } = req.body;
+    const user = await WelcomeUser.findById(req.user.id).select('email');
+    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
-    }
-    if (debtor.merchantEmail.toLowerCase() !== email.toLowerCase()) {
-      return res.status(403).json({ message: 'Not authorized to update this debtor' });
     }
 
     // An empty value clears the number so the merchant can re-enter it.
@@ -267,21 +255,13 @@ const logRepayment = async (req, res) => {
 const logReminder = async (req, res) => {
   try {
     const { id } = req.params;
-    const { email, channel, message } = req.body;
-
-    if (!email) {
-      return res.status(400).json({ message: 'Merchant email is required' });
-    }
-
-    const debtor = await Debtor.findById(id);
+    const { channel, message } = req.body;
+    const user = await WelcomeUser.findById(req.user.id);
+    const debtor = user && await Debtor.findOne({ _id: id, merchantEmail: user.email });
     if (!debtor) {
       return res.status(404).json({ message: 'Debtor not found' });
     }
 
-    // Verify merchant ownership
-    if (debtor.merchantEmail.toLowerCase() !== email.toLowerCase()) {
-      return res.status(403).json({ message: 'Not authorized to remind this debtor' });
-    }
 
     // Validate debtor is active with a phone number
     if (debtor.status === 'RESOLVED' || debtor.status === 'PAID_OFF') {
@@ -319,7 +299,6 @@ const logReminder = async (req, res) => {
 
     // Create an in-app notification for the merchant
     try {
-      const user = await WelcomeUser.findOne({ email: email.toLowerCase() });
       if (user) {
         await Notification.create({
           user: user._id,

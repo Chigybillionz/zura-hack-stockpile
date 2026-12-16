@@ -31,14 +31,8 @@ function escapeCsv(val) {
 /**
  * Collect all data belonging to the authenticated user from the database
  */
-async function collectUserData(userId, email) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId).lean();
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() }).lean();
-  }
+async function collectUserData(userId) {
+  const user = await WelcomeUser.findById(userId).lean();
 
   if (!user) {
     throw new Error('User account not found');
@@ -233,14 +227,8 @@ function buildCsvExport(data) {
 /**
  * Request a new data export
  */
-async function requestExport(userId, email, format = 'CSV', pin = null) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function requestExport(userId, format = 'CSV', pin = null) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User not found');
@@ -266,7 +254,7 @@ async function requestExport(userId, email, format = 'CSV', pin = null) {
   }
 
   // Collect user's real data
-  const data = await collectUserData(user._id, user.email);
+  const data = await collectUserData(user._id);
 
   const normalizedFormat = String(format).toUpperCase() === 'JSON' ? 'JSON' : 'CSV';
   let exportContent = '';
@@ -325,14 +313,8 @@ async function requestExport(userId, email, format = 'CSV', pin = null) {
 /**
  * Get export history for authenticated user
  */
-async function getUserExports(userId, email) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function getUserExports(userId) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     return [];
@@ -362,14 +344,8 @@ async function getUserExports(userId, email) {
 /**
  * Retrieve a specific export file for download (strict user data isolation)
  */
-async function getExportForDownload(userId, email, exportId) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function getExportForDownload(userId, exportId) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User not found');

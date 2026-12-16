@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const { protectOrEmail } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
+const rateLimit = require('express-rate-limit');
+const validateBody = require('../middleware/validateBody');
+const { pin } = require('../validation/schemas');
+const exportLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 const {
   checkPinRequirement,
   requestExport,
@@ -8,10 +12,9 @@ const {
   downloadExport,
 } = require('../controllers/PortabilityController');
 
-// All portability endpoints require user authentication (Bearer token or email fallback)
-router.get('/check-pin', protectOrEmail, checkPinRequirement);
-router.post('/export', protectOrEmail, requestExport);
-router.get('/history', protectOrEmail, getHistory);
-router.get('/download/:id', protectOrEmail, downloadExport);
+router.get('/check-pin', protect, checkPinRequirement);
+router.post('/export', exportLimiter, protect, validateBody(pin.extend({ format: require('zod').z.string().optional() })), requestExport);
+router.get('/history', protect, getHistory);
+router.get('/download/:id', protect, downloadExport);
 
 module.exports = router;
