@@ -20,6 +20,7 @@ Branch: `cleanup/production-readiness`
 - Removed unread savings loading/stats state and the unused stats request; the savings plan/history shown to users is unchanged.
 - Deferred initial notification and Pulse data-loader calls to the next microtask so effects do not trigger synchronous state updates.
 - Added explicit hook dependencies and stable callbacks for async loaders and form sync effects; allowed the language provider's stable hook/constants exports in Fast Refresh lint.
+- Recompressed the four market category PNGs with lossless DEFLATE settings; decompressed pixel data was verified byte-for-byte identical. Combined asset size decreased by about 1.0 MB.
 
 ## Deliberately skipped
 
