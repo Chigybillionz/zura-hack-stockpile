@@ -13,7 +13,9 @@ export function getLocalSavingsRecords() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
     }
-  } catch (e) {}
+  } catch {
+    // Continue with the empty local fallback when browser storage is unavailable.
+  }
   return [];
 }
 
@@ -23,7 +25,9 @@ export function getLocalSavingsRecords() {
 export function setLocalSavingsRecords(records) {
   try {
     localStorage.setItem(LOCAL_SAVINGS_KEY, JSON.stringify(records));
-  } catch (e) {}
+  } catch {
+    // Browser storage is optional; the API remains the source of truth when available.
+  }
 }
 
 const getDayKey = (d = new Date()) => {
@@ -50,9 +54,9 @@ export async function getTodaySavingsPlan(localTransactions = []) {
   const financials = calculateFinancials(todayTxs);
 
   const { netProfit, salesRevenue, availableCash, totalCashInflow } = financials;
-  let status = 'SAVE_TODAY';
-  let recommendedAmount = 0;
-  let reason = '';
+  let status;
+  let recommendedAmount;
+  let reason;
 
   if (netProfit <= 0 || availableCash <= 0) {
     status = 'DO_NOT_SAVE';
@@ -118,8 +122,8 @@ export async function confirmSavingsDecision(action, customAmount = 0, currentPl
   // Local fallback
   const now = new Date();
   const dayKey = getDayKey(now);
-  let actualSaved = 0;
-  let newStatus = 'SAVED';
+  let actualSaved;
+  let newStatus;
 
   if (action === 'SKIP') {
     newStatus = 'SKIPPED';
@@ -164,8 +168,8 @@ export async function getSavingsHistory() {
     if (Array.isArray(res) && res.length > 0) {
       return res;
     }
-  } catch (err) {
-    // fallback to local
+  } catch {
+    // Use local records when the API is unavailable.
   }
   return getLocalSavingsRecords();
 }
@@ -179,8 +183,8 @@ export async function getSavingsStats() {
     if (res && res.totalSaved !== undefined) {
       return res;
     }
-  } catch (err) {
-    // fallback
+  } catch {
+    // Use locally cached records when the API is unavailable.
   }
 
   const local = getLocalSavingsRecords();
