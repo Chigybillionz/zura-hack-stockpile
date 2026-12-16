@@ -10,6 +10,8 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
+    "format": "prettier --write \"backend/src/**/*\" \"frontend/src/**/*\"",
+    "format:check": "prettier --check \"backend/src/**/*\" \"frontend/src/**/*\"",
     "start": "npm --prefix backend start",
     "test": "npm --prefix frontend test && npm --prefix backend test"
   },
