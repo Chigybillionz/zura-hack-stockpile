@@ -8,6 +8,7 @@ Branch: `cleanup/production-readiness`
 - Changed request logging to record method, response status, and duration without URLs or query data.
 - Removed the hardcoded JWT signing fallback; token issuance now requires the configured `JWT_SECRET`.
 - Removed duplicate translation keys whose later values were already the effective values at runtime.
+- Scoped local variables in financial engine switch cases to remove declaration hazards without changing calculations.
 
 ## Deliberately skipped
 

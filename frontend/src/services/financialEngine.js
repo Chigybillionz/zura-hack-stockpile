@@ -170,21 +170,23 @@ export function calculateFinancials(transactions = [], options = {}) {
     const tx = { ...rawTx, financialClass: fClass, computedAmount: rawAmt };
 
     switch (fClass) {
-      case 'SALES_REVENUE':
+      case 'SALES_REVENUE': {
         salesRevenue += rawAmt;
         cashSales += rawAmt;
         const cogsAmount = computeCogsForTransaction(rawTx, productCatalog);
         totalCogs += cogsAmount;
         categorizedBreakdown.revenue.push(tx);
         break;
+      }
 
-      case 'CREDIT_SALE':
+      case 'CREDIT_SALE': {
         salesRevenue += rawAmt;
         creditSales += rawAmt;
         const creditCogs = computeCogsForTransaction(rawTx, productCatalog);
         totalCogs += creditCogs;
         categorizedBreakdown.revenue.push(tx);
         break;
+      }
 
       case 'CREDIT_REPAYMENT':
         // Cash collected from previous debtors - increases cash, NOT new sales revenue
