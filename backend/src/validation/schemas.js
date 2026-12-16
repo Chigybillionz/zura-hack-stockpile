@@ -19,6 +19,8 @@ module.exports = {
     category: z.string().trim().min(1).max(80), description: z.string().trim().min(1).max(500),
     date: z.coerce.date().optional(), costPrice: z.coerce.number().finite().nonnegative().optional(),
     quantity: z.coerce.number().finite().positive().optional(), cogs: z.coerce.number().finite().nonnegative().optional(),
+    financialClass: z.string().trim().max(80).nullable().optional(),
+    isCreditRecovery: z.boolean().optional(), relatedCreditId: z.string().nullable().optional(),
   }),
   transfer: z.object({ recipientIdentifier: z.string().trim().min(2).max(254), amount: positiveAmount,
     category: z.string().trim().max(80).optional(), description: z.string().trim().max(500).optional(), pin: pin.optional() }),
