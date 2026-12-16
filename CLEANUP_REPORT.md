@@ -43,12 +43,16 @@ Branch: `cleanup/production-readiness`
 - Converted backend tests to `node:test` files and replaced direct database integration scripts with tests that connect only to a pinned `mongodb-memory-server` instance. Added auth-token and cross-trader debtor access tests.
 - Rewrote the README, moved Gemini and Vercel deployment guides into `docs/`, and documented the voice-to-ledger request flow in `docs/ARCHITECTURE.md`.
 - Added a push/pull-request GitHub Actions workflow, an MIT `LICENSE`, and a contributor setup and commit guide.
+- Added root Prettier format and format-check scripts and wired the source-tree check into CI.
+- Removed unused frontend React type packages, Autoprefixer, standalone Tailwind/PostCSS packages, and the unreferenced legacy Tailwind v3 config; the active Tailwind v4 plugin remains in use.
+- Lazy-loaded route screens from `routes.jsx`. The initial JavaScript chunk decreased from about 756 kB to 289.38 kB (199.73 kB to 93.11 kB gzipped), and the Vite large-chunk warning is gone.
 
 ## Deliberately skipped
 
 - The deployed Vercel domain could not be confirmed from repository configuration; Render currently has `https://zura-hack-stockpile.vercel.app` as the CORS origin. Confirm this alias or replace it in Render's `CORS_ORIGINS` before deployment. No wildcard Vercel origin was added.
 - MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
-- Route-level JavaScript splitting and extraction of the large screen components were deferred. Lazy routes can add a loading state between existing screens, which risks diverging from the demo. The current main JavaScript bundle remains 833.71 kB (220.11 kB gzipped) and triggers Vite's 500 kB warning.
+- The requested WebP conversion of the four market category images remains incomplete. No local WebP conversion tool is available in this environment; the prior lossless PNG optimization preserves exact decoded pixels but leaves assets above the requested 200 kB target. Do not replace them with regenerated imagery because that would alter the demo visuals.
+- Extraction of the named oversized screen components and backend services/controllers remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; remaining files need smaller follow-up changes.
 - Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
 - The jscpd scan still reports repeated CSS responsive rules and repeated JSX shells. They were left untouched in this pass because consolidating responsive selectors or replacing separate page markup can alter rendered behavior; the requested named-file decompositions also need focused, screen-by-screen validation.
 - The configured Vercel URL could not be reached from the available web checker, so the deployed app's live availability and repo link ownership were not independently confirmed. The README identifies the Vercel host from the existing Render CORS configuration and Git remote.
@@ -73,3 +77,6 @@ Branch: `cleanup/production-readiness`
 - Backend and frontend `npm audit --omit=dev` report zero vulnerabilities after updating the backend production lockfile.
 - Phase 1 validation uses the existing database-free backend test suite; database integration suites remain skipped to avoid unverified database writes.
 - The four category PNGs decreased from 6,812,894 bytes combined to 5,807,450 bytes combined. Their decompressed pixel data is unchanged.
+- After `f222437`, frontend lint, build, frontend tests, and backend tests passed (4 frontend and 26 backend tests). The build still had a 756.55 kB entry chunk warning before route splitting.
+- After `7a3e8d7`, format check, lint, build, and both test suites passed.
+- After `8fbded8`, format check, lint, build, and both test suites passed. The initial JavaScript chunk is 289.38 kB (93.11 kB gzipped); route screens are separate chunks.
