@@ -60,6 +60,9 @@ app.use((error, req, res, next) => {
 
 async function startServer() {
   if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is required. Set it before starting the backend.');
+  if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGINS?.trim()) {
+    throw new Error('CORS_ORIGINS is required in production.');
+  }
   const mongoUri = process.env.MONGO_URI || (process.env.NODE_ENV === 'production' ? null : 'mongodb://localhost:27017/marketpulse');
   if (!mongoUri) throw new Error('MONGO_URI is required in production.');
   await mongoose.connect(mongoUri);
