@@ -2,13 +2,13 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/app.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
     "test": "node tests/financialEngineTest.js && node tests/test_amount_extractor.js && node tests/traderTagTest.js && node --test tests/test_recent_cash_sales.js && node tests/test_login_email_normalization.js && node tests/test_trade_pin_email_normalization.js"
   },
   "engines": {
