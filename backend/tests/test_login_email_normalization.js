@@ -1,10 +1,12 @@
 const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const WelcomeUser = require('../src/models/WelcomeUser');
 const { login } = require('../src/services/WelcomeAuthService');
 
 async function runLoginEmailNormalizationTest() {
   const originalFindOne = WelcomeUser.findOne;
+  const originalSign = jwt.sign;
   const hashedPassword = await bcrypt.hash('correct-password', 10);
   let lookup;
 
@@ -17,6 +19,7 @@ async function runLoginEmailNormalizationTest() {
       deletionStatus: 'ACTIVE',
     };
   };
+  jwt.sign = () => 'unit-test-token';
 
   try {
     const result = await login('  MERCHANT@Example.com  ', 'correct-password');
@@ -27,6 +30,7 @@ async function runLoginEmailNormalizationTest() {
     console.log('PASS: login normalizes the email before lookup');
   } finally {
     WelcomeUser.findOne = originalFindOne;
+    jwt.sign = originalSign;
   }
 }
 
