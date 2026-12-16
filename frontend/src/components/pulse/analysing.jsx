@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transcribeAndAnalyze } from '../../services/geminiService';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -27,18 +27,6 @@ function UserIcon() {
   );
 }
 
-function SparklesIcon() {
-  return (
-    <svg viewBox="0 0 72 72" aria-hidden="true">
-      <path d="M30 14c2.8 9.2 7.8 14.2 17 17-9.2 2.8-14.2 7.8-17 17-2.8-9.2-7.8-14.2-17-17 9.2-2.8 14.2-7.8 17-17Z" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M50 7c1.5 5.2 4.3 8 9.5 9.5C54.3 18 51.5 20.8 50 26c-1.5-5.2-4.3-8-9.5-9.5C45.7 15 48.5 12.2 50 7Z" fill="currentColor" />
-      <path d="M51 43c1.5 5.2 4.3 8 9.5 9.5C55.3 54 52.5 56.8 51 62c-1.5-5.2-4.3-8-9.5-9.5C46.7 51 49.5 48.2 51 43Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-
-
 export default function Analysing({ onNavigate, businessName }) {
   const location = useLocation();
   const { t } = useLanguage();
@@ -46,11 +34,6 @@ export default function Analysing({ onNavigate, businessName }) {
   const [quotaRetrySec, setQuotaRetrySec] = useState(null);
   // Shown when the first request lands on a slept backend / cold model.
   const [showWarmupHint, setShowWarmupHint] = useState(false);
-
-  // Guard against duplicate analysis runs. React StrictMode (dev) mounts,
-  // unmounts and remounts effects once, which previously fired TWO
-  // analyze-voice requests per recording — doubling Gemini quota usage.
-  const analyzedAudioRef = useRef(null);
 
   useEffect(() => {
     if (!onNavigate) return undefined;

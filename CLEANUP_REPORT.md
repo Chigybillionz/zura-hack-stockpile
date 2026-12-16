@@ -14,6 +14,7 @@ Branch: `cleanup/production-readiness`
 - Clarified local savings fallbacks and removed redundant initial assignments without changing fallback results.
 - Declared the notification count loader before its effect and documented its silent fallback.
 - Removed unused frontend parameters, state values, catches, and imports while retaining existing requests and state updates.
+- Removed an unused analysis guard ref and icon helper; the prior ref was never read and did not affect requests or screens.
 
 ## Deliberately skipped
 
