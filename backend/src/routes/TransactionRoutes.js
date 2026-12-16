@@ -12,7 +12,7 @@ const {
 const { protect } = require('../middleware/authMiddleware');
 const validateBody = require('../middleware/validateBody');
 const schemas = require('../validation/schemas');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const strictLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 
 router.route('/financial-summary').get(protect, getFinancialSummary);

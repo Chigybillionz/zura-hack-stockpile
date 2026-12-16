@@ -60,10 +60,8 @@ export default function Signup({
     setError(null);
 
     try {
-      console.log("Sending signup request to backend...");
       // Send the language picked on this screen so it is saved on the account.
       await signup(trimmedBusiness, trimmedEmail, password, language);
-      console.log("Signup successful!");
       
       if (setBusinessName) setBusinessName(trimmedBusiness);
       if (setEmail) setEmail(trimmedEmail);

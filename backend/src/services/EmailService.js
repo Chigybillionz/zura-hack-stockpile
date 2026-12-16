@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const logger = require('../utils/logger');
 
 let transporter;
 
@@ -94,7 +95,7 @@ const sendResetCodeEmail = async (toEmail, code) => {
       `,
     });
 
-    console.log('[Stockpile EmailService] Trade PIN email sent: %s', info.messageId);
+    logger.info('[Stockpile EmailService] Trade PIN email sent: %s', info.messageId);
     return { delivered: true, messageId: info.messageId, code };
   } catch (error) {
     console.error('[Stockpile EmailService] Error sending email via SMTP:', error.message);
@@ -130,7 +131,7 @@ const sendPasswordResetCodeEmail = async (toEmail, code) => {
       `,
     });
 
-    console.log('[Stockpile EmailService] Password reset email sent: %s', info.messageId);
+    logger.info('[Stockpile EmailService] Password reset email sent: %s', info.messageId);
     return { delivered: true, messageId: info.messageId, code };
   } catch (error) {
     console.error('[Stockpile EmailService] Error sending password reset email via SMTP:', error.message);

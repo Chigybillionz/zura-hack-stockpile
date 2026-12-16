@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const validateBody = require('../middleware/validateBody');
 const { pin } = require('../validation/schemas');
 const exportLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });

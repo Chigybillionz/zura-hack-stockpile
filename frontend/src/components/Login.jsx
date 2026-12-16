@@ -53,9 +53,7 @@ export default function Login({
     setError(null);
 
     try {
-      console.log("Sending login request to backend...");
       const res = await login(emailToUse, password);
-      console.log("Login successful!");
       
       // Save token if returned
       if (res && res.token) {

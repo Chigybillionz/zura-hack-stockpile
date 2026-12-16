@@ -38,7 +38,7 @@ Branch: `cleanup/production-readiness`
 - Extracted route definitions from `App.jsx` into `routes.jsx` and `paths.js` without changing route paths or guards.
 - Ran `npx jscpd frontend/src backend/src`: 155 clone blocks remain (CSS 66, JavaScript 26, JSX 63; 4.93% of analyzed lines). The scan no longer reports duplicated financial-engine or phone-normalization implementations.
 - Renamed lowercase React component files to PascalCase with `git mv`, corrected the `listeng.jsx` filename to `Listening.jsx`, and updated imports while keeping the app's route IDs unchanged.
-- Renamed `frontend/public/marketcateoryimages/` to `market-category-images/` and updated the four category asset URLs.
+- Corrected the market-category image directory typo and updated all four asset URLs.
 - Split backend startup into `src/app.js`, `src/server.js`, and `src/config/{env,db}.js`; importing the app no longer opens a listener or connects to MongoDB.
 - Converted backend tests to `node:test` files and replaced direct database integration scripts with tests that connect only to a pinned `mongodb-memory-server` instance. Added auth-token and cross-trader debtor access tests.
 - Rewrote the README, moved Gemini and Vercel deployment guides into `docs/`, and documented the voice-to-ledger request flow in `docs/ARCHITECTURE.md`.

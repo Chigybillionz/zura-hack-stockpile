@@ -106,8 +106,6 @@ export class VoiceRecorder {
 
       // Start recording with a timeslice to get frequent data events
       this.mediaRecorder.start(250);
-      console.log("Recording started at:", this.startTime.toISOString());
-      console.log("Using mime type:", selectedMimeType || this.mediaRecorder.mimeType || "default");
       return true;
     } catch (error) {
       console.error("Error accessing microphone:", error);
@@ -161,7 +159,6 @@ export class VoiceRecorder {
           audioBlob.duration = duration;
           audioBlob.recordedSize = audioBlob.size;
 
-          console.log(`Recording stopped. Format: ${effectiveMimeType}, Size: ${audioBlob.size} bytes, Duration: ${duration}s`);
           
           this.stopMediaStream();
           this.stream = null;

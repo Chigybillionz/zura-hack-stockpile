@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+const logger = require('./utils/logger');
 
 const app = express();
 const configuredOrigins = (process.env.CORS_ORIGINS || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000,http://localhost:5173'))
@@ -19,7 +20,7 @@ app.use(express.urlencoded({ limit: '1mb', extended: true }));
 
 if (process.env.NODE_ENV !== 'production') {
   app.use((req, res, next) => {
-    res.once('finish', () => console.log(`${req.method} ${req.path} ${res.statusCode}`));
+    res.once('finish', () => logger.info(`${req.method} ${req.path} ${res.statusCode}`));
     next();
   });
 }
