@@ -3,6 +3,7 @@ const Notification = require('../models/Notification');
 const WelcomeUser = require('../models/WelcomeUser');
 const Transaction = require('../models/Transaction');
 const { normalizeWhatsAppNumber } = require('../utils/phone');
+const { formatNaira } = require('../utils/format');
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -183,7 +184,7 @@ const resolveCredit = async (req, res) => {
           user: merchantUser._id,
           type: 'general',
           title: debtor.status === 'RESOLVED' ? 'Credit Debt Resolved' : 'Credit Payment Received',
-          message: `${debtor.customerName} paid ₦${paymentAmount.toLocaleString()} towards credit.${debtor.status === 'RESOLVED' ? ' Account is fully settled.' : ` Remaining balance: ₦${debtor.totalOwed.toLocaleString()}.`}`,
+          message: `${debtor.customerName} paid ${formatNaira(paymentAmount)} towards credit.${debtor.status === 'RESOLVED' ? ' Account is fully settled.' : ` Remaining balance: ${formatNaira(debtor.totalOwed)}.`}`,
           data: {
             debtorId: debtor._id,
             transactionId: incomeTx._id,
@@ -304,7 +305,7 @@ const logReminder = async (req, res) => {
           user: user._id,
           type: 'credit_reminder',
           title: 'Payment Reminder Sent',
-          message: `Reminder sent to ${debtor.customerName} for ₦${debtor.totalOwed.toLocaleString()} via ${channel || 'WhatsApp'}.`,
+          message: `Reminder sent to ${debtor.customerName} for ${formatNaira(debtor.totalOwed)} via ${channel || 'WhatsApp'}.`,
           data: {
             debtorId: debtor._id,
             customerName: debtor.customerName,

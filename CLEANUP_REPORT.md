@@ -31,12 +31,18 @@ Branch: `cleanup/production-readiness`
 - Deferred initial notification and Pulse data-loader calls to the next microtask so effects do not trigger synchronous state updates.
 - Added explicit hook dependencies and stable callbacks for async loaders and form sync effects; allowed the language provider's stable hook/constants exports in Fast Refresh lint.
 - Recompressed the four market category PNGs with lossless DEFLATE settings; decompressed pixel data was verified byte-for-byte identical. Combined asset size decreased by about 1.0 MB.
+- Established `backend/src/utils/financialEngine.js` as the canonical money calculation module; the frontend now imports it through a thin adapter, preserving the existing calculations across both runtimes.
+- Reused the backend phone normalizer in the frontend WhatsApp service and added shared number, naira, date, and time formatters used by backend messages and frontend screens.
+- Kept the existing API service as the shared network/error layer and updated the savings and WhatsApp helpers to use shared utilities rather than repeated local logic.
+- Split translation dictionaries by language and load selected non-English dictionaries lazily; added a test that each language has the same key set as English.
+- Extracted route definitions from `App.jsx` into `routes.jsx` and `paths.js` without changing route paths or guards.
 
 ## Deliberately skipped
 
 - The deployed Vercel domain could not be confirmed from repository configuration; Render currently has `https://zura-hack-stockpile.vercel.app` as the CORS origin. Confirm this alias or replace it in Render's `CORS_ORIGINS` before deployment. No wildcard Vercel origin was added.
 - MongoDB integration scripts (`test_credit_resolution.js`, `test_credit_reminders.js`, `test_portability.js`, `test_deletion.js`, and `test_profile_metrics.js`) were not run. They connect using `MONGO_URI` or default to a local database and create, update, or delete records. The local URI was not verified as disposable.
 - Route-level JavaScript splitting and extraction of the large screen components were deferred. Lazy routes can add a loading state between existing screens, which risks diverging from the demo. The current main JavaScript bundle remains 833.71 kB (220.11 kB gzipped) and triggers Vite's 500 kB warning.
+- Extraction of the other oversized UI and backend service/controller files remains outstanding. Their inline form, request, and state lifecycles need narrower component/service boundaries to avoid changing screens, API shapes, or timing. The shared financial engine and route definitions are completed; the remaining files will be handled in smaller follow-up changes.
 - Pre-existing visual edits in `frontend/src/App.css`, `frontend/src/components/home/QuickActionsGrid.jsx`, `frontend/src/components/layout/MobileMenu.jsx`, `frontend/src/components/layout/Sidebar.jsx`, `frontend/src/styles/responsive.css`, and untracked `frontend/src/components/icons/` remain unmodified in the working tree.
 - Pre-existing edits in `frontend/src/components/coach/VoiceCoach.jsx` and `frontend/src/components/profile.jsx` were preserved, with narrow lint fixes applied. Their whole-file changes were included in commit `bf77bd8` when those files were staged; review that combined commit diff if the original edits need separate attribution.
 - Outer workspace build logs were left untouched.

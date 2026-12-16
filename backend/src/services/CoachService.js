@@ -3,15 +3,12 @@ const Debtor = require("../models/Debtor");
 const WelcomeUser = require("../models/WelcomeUser");
 const { calculateFinancials } = require("../utils/financialEngine");
 const { generateTtsAudio } = require("./WeeklySummaryService");
+const { formatNaira } = require("../utils/format");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function formatNaira(amount) {
-  return `\u20A6${Math.round(Number(amount) || 0).toLocaleString("en-NG")}`;
 }
 
 function filterByDays(transactions, days) {

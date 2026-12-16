@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { calculateFinancials, filterTodayTransactions } from '../../services/financialEngine';
+import { formatNaira } from '../../utils/format';
 
 export default function DailyProfitLossCard({
   moneyIn = 0,
@@ -49,7 +50,7 @@ export default function DailyProfitLossCard({
   const effectiveNetCashFlow = netCashFlow !== null && netCashFlow !== undefined ? netCashFlow : (todayFinancials.netCashFlow || (moneyIn - moneyOut));
   const isProfit = effectiveProfit >= 0;
 
-  const fmtCurrency = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
+  const fmtCurrency = (n) => formatNaira(n, { absolute: true, round: true });
 
   return (
     <section style={{ padding: '4px 20px 14px 20px' }}>

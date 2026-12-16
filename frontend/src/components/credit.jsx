@@ -5,6 +5,7 @@ import NavigationBar from './home/NavigationBar';
 import { getDebtors, logReminder, resolveCredit } from '../services/debtorService';
 import { buildWhatsAppLink, formatWhatsAppNumber, normalizeWhatsAppNumber } from '../services/whatsapp';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatDate } from '../utils/format';
 
 function MessageIcon() {
   return (
@@ -129,7 +130,7 @@ function DebtorCard({ debtor, businessName, email, onNavigate, onRemindSuccess, 
           <strong className={isOverdue ? "credit-amount-overdue" : ""}>
             ₦{debtor.totalOwed.toLocaleString()}
           </strong>
-          <span>{new Date(debtor.dueDate || debtor.updatedAt).toLocaleDateString()}</span>
+          <span>{formatDate(debtor.dueDate || debtor.updatedAt)}</span>
         </div>
       </div>
 
@@ -176,7 +177,7 @@ function ResolvedDebtorCard({ debtor, onNavigate, t }) {
     : null;
 
   const resolvedAmt = debtor.resolvedAmount || debtor.originalAmount || debtor.totalOwed || 0;
-  const resolvedDate = new Date(debtor.resolvedAt || debtor.updatedAt).toLocaleDateString();
+  const resolvedDate = formatDate(debtor.resolvedAt || debtor.updatedAt);
 
   return (
     <article 

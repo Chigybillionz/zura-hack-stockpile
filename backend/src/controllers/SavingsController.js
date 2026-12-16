@@ -1,6 +1,7 @@
 const SavingsRecord = require('../models/SavingsRecord');
 const Transaction = require('../models/Transaction');
 const { calculateFinancials } = require('../utils/financialEngine');
+const { formatNaira } = require('../utils/format');
 
 const getDayKey = (d = new Date()) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -18,7 +19,7 @@ function generateSavingsRecommendation(financials) {
     if (salesRevenue === 0 && totalCashInflow === 0) {
       reason = "No sales recorded yet today. Start recording your trades to get a personalized savings suggestion.";
     } else if (netProfit < 0) {
-      reason = `Shop recorded an outflow/loss of ₦${Math.abs(netProfit).toLocaleString()} today. Prioritize preserving working capital over saving.`;
+      reason = `Shop recorded an outflow/loss of ${formatNaira(Math.abs(netProfit))} today. Prioritize preserving working capital over saving.`;
     } else if (availableCash <= 0) {
       reason = "Cash in drawer is low or negative. Keep all incoming cash to handle upcoming supplier and shop bills.";
     }
@@ -40,7 +41,7 @@ function generateSavingsRecommendation(financials) {
     return {
       status: 'SAVE_SMALLER',
       recommendedAmount,
-      reason: `You made a modest profit of ₦${netProfit.toLocaleString()} today. Save a gentle ₦${recommendedAmount.toLocaleString()} to build consistency without stressing your shop's cash float.`,
+      reason: `You made a modest profit of ${formatNaira(netProfit)} today. Save a gentle ${formatNaira(recommendedAmount)} to build consistency without stressing your shop's cash float.`,
       profitPercentage: 10,
     };
   }
@@ -54,7 +55,7 @@ function generateSavingsRecommendation(financials) {
   return {
     status: 'SAVE_TODAY',
     recommendedAmount,
-    reason: `Great trading day! Net profit is ₦${netProfit.toLocaleString()} with good cash in hand. We suggest saving ₦${recommendedAmount.toLocaleString()} (20%) and keeping ₦${remainingCash.toLocaleString()} for supplier purchases and bills.`,
+    reason: `Great trading day! Net profit is ${formatNaira(netProfit)} with good cash in hand. We suggest saving ${formatNaira(recommendedAmount)} (20%) and keeping ${formatNaira(remainingCash)} for supplier purchases and bills.`,
     profitPercentage: 20,
   };
 }
@@ -187,7 +188,7 @@ const confirmSavings = async (req, res) => {
     await record.save();
 
     res.status(200).json({
-      message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Successfully saved ₦${actualSaved.toLocaleString()}`,
+      message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Successfully saved ${formatNaira(actualSaved)}`,
       record,
     });
   } catch (error) {

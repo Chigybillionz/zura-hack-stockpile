@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Bell, Check, CheckCheck, Trash2, Package, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatDate } from '../../utils/format';
 import {
   getNotifications,
   getUnreadCount,
@@ -20,7 +21,7 @@ function timeAgo(dateStr, t) {
   if (hours < 24) return t ? t("notif_hours_ago", { hours: hours }) : `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return t ? t("notif_days_ago", { days: days }) : `${days}d ago`;
-  return date.toLocaleDateString('en-NG', { month: 'short', day: 'numeric' });
+  return formatDate(date, 'en-NG', { month: 'short', day: 'numeric' });
 }
 
 export default function NotificationBell() {

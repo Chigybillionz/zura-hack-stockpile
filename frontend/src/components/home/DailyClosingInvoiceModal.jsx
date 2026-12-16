@@ -7,6 +7,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { calculateFinancials, filterTodayTransactions } from '../../services/financialEngine';
+import { formatNaira } from '../../utils/format';
 
 export default function DailyClosingInvoiceModal({
   isOpen,
@@ -51,7 +52,7 @@ export default function DailyClosingInvoiceModal({
     : 0;
   const keepInBusiness = Math.max(0, effectiveProfit - suggestedSave);
 
-  const fmtCurrency = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
+  const fmtCurrency = (n) => formatNaira(n, { absolute: true, round: true });
 
   // Filter transactions into today's income vs expenses
   const incomeTxs = transactionsList.filter((tx) => tx.isPositive || tx.type === 'credit' || tx.type === 'recovery');

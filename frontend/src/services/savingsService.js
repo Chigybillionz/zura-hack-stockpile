@@ -1,5 +1,6 @@
 import apiClient from './api';
 import { calculateFinancials, filterTodayTransactions } from './financialEngine';
+import { formatNaira } from '../utils/format';
 
 const LOCAL_SAVINGS_KEY = 'stockpile_savings_records';
 
@@ -64,7 +65,7 @@ export async function getTodaySavingsPlan(localTransactions = []) {
     if (salesRevenue === 0 && totalCashInflow === 0) {
       reason = 'No sales recorded yet today. Start recording trades to get a personalized savings suggestion.';
     } else if (netProfit < 0) {
-      reason = `Shop recorded an outflow/loss of ₦${Math.abs(netProfit).toLocaleString()} today. Prioritize keeping funds in your shop.`;
+      reason = `Shop recorded an outflow/loss of ${formatNaira(Math.abs(netProfit))} today. Prioritize keeping funds in your shop.`;
     } else {
       reason = 'Cash in drawer is low or negative. Protect your liquidity to meet upcoming shop obligations.';
     }
@@ -73,14 +74,14 @@ export async function getTodaySavingsPlan(localTransactions = []) {
     const rawTarget = Math.round((netProfit * 0.1) / 500) * 500 || 500;
     const cashCap = Math.max(500, Math.round((availableCash * 0.15) / 500) * 500);
     recommendedAmount = Math.min(rawTarget, cashCap);
-    reason = `You made a modest profit of ₦${netProfit.toLocaleString()} today. Save a gentle ₦${recommendedAmount.toLocaleString()} to build your discipline.`;
+    reason = `You made a modest profit of ${formatNaira(netProfit)} today. Save a gentle ${formatNaira(recommendedAmount)} to build your discipline.`;
   } else {
     status = 'SAVE_TODAY';
     const rawTarget = Math.round((netProfit * 0.2) / 500) * 500 || 1000;
     const cashCap = Math.max(1000, Math.round((availableCash * 0.35) / 500) * 500);
     recommendedAmount = Math.min(rawTarget, cashCap);
     const remainingCash = Math.max(0, availableCash - recommendedAmount);
-    reason = `Great day! Net profit is ₦${netProfit.toLocaleString()}. Save ₦${recommendedAmount.toLocaleString()} (20%) and keep ₦${remainingCash.toLocaleString()} for restock and bills.`;
+    reason = `Great day! Net profit is ${formatNaira(netProfit)}. Save ${formatNaira(recommendedAmount)} (20%) and keep ${formatNaira(remainingCash)} for restock and bills.`;
   }
 
   // Check local saved status
@@ -154,7 +155,7 @@ export async function confirmSavingsDecision(action, customAmount = 0, currentPl
   setLocalSavingsRecords(updated);
 
   return {
-    message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ₦${actualSaved.toLocaleString()}`,
+    message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ${formatNaira(actualSaved)}`,
     record: newRecord,
   };
 }

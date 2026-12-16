@@ -4,6 +4,7 @@ import AppShell from "../layout/AppShell";
 import NavigationBar from "../home/NavigationBar";
 import { getSummary } from "../../services/geminiService";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { formatDate } from "../../utils/format";
 
 const base64ToBlobUrl = (base64, mimeType) => {
   const byteChars = atob(base64);
@@ -29,10 +30,10 @@ const PERIOD_META = {
 const getPeriodRangeLabel = (period) => {
   const now = new Date();
   if (period === "daily") {
-    return `Today • ${now.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}`;
+    return `Today • ${formatDate(now, "en-NG", { weekday: "long", day: "numeric", month: "long" })}`;
   }
   if (period === "monthly") {
-    return now.toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+    return formatDate(now, "en-NG", { month: "long", year: "numeric" });
   }
   // Weekly: Monday – Sunday of the current week.
   const monday = new Date(now);
@@ -40,7 +41,7 @@ const getPeriodRangeLabel = (period) => {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
   const fmt = (d) =>
-    d.toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "short" });
+    formatDate(d, "en-NG", { weekday: "short", day: "numeric", month: "short" });
   return `This Week • ${fmt(monday)} – ${fmt(sunday)}`;
 };
 

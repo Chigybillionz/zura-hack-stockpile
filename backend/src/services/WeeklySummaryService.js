@@ -1,4 +1,5 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { formatNaira: naira, formatNairaText: spokenNaira } = require("../utils/format");
 const { calculateFinancials } = require("../utils/financialEngine");
 const {
   isConfigured: elevenConfigured,
@@ -64,14 +65,6 @@ function getWeekKey(now = new Date()) {
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
   const weekNo = Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
   return `${date.getUTCFullYear()}-W${weekNo}`;
-}
-
-function naira(n) {
-  return `\u20A6${Math.round(n).toLocaleString("en-NG")}`;
-}
-
-function spokenNaira(n) {
-  return `${Math.round(n).toLocaleString("en-NG")} naira`;
 }
 
 /**

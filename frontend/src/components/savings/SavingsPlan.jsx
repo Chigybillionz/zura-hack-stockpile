@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { formatNaira } from '../../utils/format';
 import {
   PiggyBank,
   CheckCircle2,
@@ -49,7 +50,7 @@ export default function SavingsPlan({
     Promise.resolve().then(loadAllSavingsData);
   }, [loadAllSavingsData]);
 
-  const fmt = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
+  const fmt = (n) => formatNaira(n, { absolute: true, round: true });
 
   const handleMarkSetAside = async () => {
     if (!plan) return;

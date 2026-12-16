@@ -5,6 +5,7 @@ import {
   BellRing,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatNaira } from '../../utils/format';
 
 export default function DailyInvoiceNotificationBanner({
   moneyIn = 0,
@@ -19,7 +20,7 @@ export default function DailyInvoiceNotificationBanner({
   const net = moneyIn - moneyOut;
   const isProfit = net >= 0;
 
-  const fmtCurrency = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
+  const fmtCurrency = (n) => formatNaira(n, { absolute: true, round: true });
 
   return (
     <div style={{ padding: '8px 20px 4px 20px' }}>

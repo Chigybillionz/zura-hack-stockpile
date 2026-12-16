@@ -5,6 +5,7 @@ const Debtor = require('../models/Debtor');
 const NotificationSettings = require('../models/NotificationSettings');
 const Notification = require('../models/Notification');
 const DataExport = require('../models/DataExport');
+const { formatDate } = require('../utils/format');
 
 /**
  * Format bytes into human-readable string (e.g. 4.2 KB, 1.8 MB)
@@ -160,7 +161,7 @@ function buildCsvExport(data) {
   lines.push(`Business Type,${escapeCsv(data.user.businessType)}`);
   lines.push(`Market Category,${escapeCsv(data.user.category)}`);
   lines.push(`Selected Language,${escapeCsv(data.user.language)}`);
-  lines.push(`Member Since,${escapeCsv(data.user.createdAt ? new Date(data.user.createdAt).toLocaleDateString() : 'N/A')}`);
+  lines.push(`Member Since,${escapeCsv(data.user.createdAt ? formatDate(data.user.createdAt) : 'N/A')}`);
   lines.push('');
 
   // 2. Transactions & Trade History
@@ -171,7 +172,7 @@ function buildCsvExport(data) {
   } else {
     data.transactions.forEach((t) => {
       lines.push(
-        `${escapeCsv(t.date ? new Date(t.date).toLocaleDateString() : '')},${escapeCsv(t.type)},${escapeCsv(
+        `${escapeCsv(t.date ? formatDate(t.date) : '')},${escapeCsv(t.type)},${escapeCsv(
           t.category
         )},${t.amount || 0},${escapeCsv(t.description)}`
       );
@@ -189,7 +190,7 @@ function buildCsvExport(data) {
       const entriesCount = Array.isArray(d.transactions) ? d.transactions.length : 0;
       lines.push(
         `${escapeCsv(d.customerName)},${escapeCsv(d.phoneNumber || 'N/A')},${d.totalOwed || 0},${escapeCsv(
-          d.dueDate ? new Date(d.dueDate).toLocaleDateString() : 'N/A'
+          d.dueDate ? formatDate(d.dueDate) : 'N/A'
         )},${escapeCsv(d.status)},${entriesCount}`
       );
     });
@@ -214,7 +215,7 @@ function buildCsvExport(data) {
   } else {
     data.notifications.forEach((n) => {
       lines.push(
-        `${escapeCsv(n.createdAt ? new Date(n.createdAt).toLocaleDateString() : '')},${escapeCsv(n.type)},${escapeCsv(
+        `${escapeCsv(n.createdAt ? formatDate(n.createdAt) : '')},${escapeCsv(n.type)},${escapeCsv(
           n.title
         )},${escapeCsv(n.message)}`
       );
@@ -294,7 +295,7 @@ async function requestExport(userId, format = 'CSV', pin = null) {
       id: newExport._id,
       name: newExport.fileName,
       type: newExport.format,
-      date: new Date(newExport.createdAt).toLocaleDateString('en-US', {
+      date: formatDate(newExport.createdAt, 'en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -329,7 +330,7 @@ async function getUserExports(userId) {
     id: rec._id,
     name: rec.fileName,
     type: rec.format,
-    date: new Date(rec.createdAt).toLocaleDateString('en-US', {
+    date: formatDate(rec.createdAt, 'en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

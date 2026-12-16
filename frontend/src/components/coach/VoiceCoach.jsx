@@ -19,12 +19,11 @@ import { VoiceRecorder } from "../../services/voiceRecorder";
 import { getCoachSnapshot, askBusinessCoach } from "../../services/geminiService";
 import { useLanguage } from "../../i18n/LanguageContext";
 import SparkleIcon from "../icons/SparkleIcon";
+import { formatNaira } from "../../utils/format";
 
 const COACH_LANGUAGES = ["English", "Pidgin", "Efik", "Yoruba", "Igbo", "Hausa"];
 
-function fmtNaira(val) {
-  return `\u20A6${Math.round(Number(val) || 0).toLocaleString("en-NG")}`;
-}
+const fmtNaira = (value) => formatNaira(value, { round: true });
 
 function base64ToBlobUrl(base64, mimeType) {
   const byteChars = atob(base64);

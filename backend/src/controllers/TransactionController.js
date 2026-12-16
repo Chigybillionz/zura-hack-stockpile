@@ -5,6 +5,7 @@ const WelcomeUser = require('../models/WelcomeUser');
 const Debtor = require('../models/Debtor');
 const Notification = require('../models/Notification');
 const { calculateFinancials, classifyTransaction } = require('../utils/financialEngine');
+const { formatNaira } = require('../utils/format');
 const {
   normalizeTraderTag,
   getTraderTag,
@@ -481,7 +482,7 @@ const transferToMerchant = async (req, res) => {
         user: recipientUser._id,
         type: 'general',
         title: 'Money Received in Shop Cash',
-        message: `You received ₦${numAmount.toLocaleString()} from ${payerName}${description ? ` (${description})` : ''}. Credited to your Available Cash.`,
+        message: `You received ${formatNaira(numAmount)} from ${payerName}${description ? ` (${description})` : ''}. Credited to your Available Cash.`,
         data: {
           payerEmail: payerUser.email,
           payerName: payerName,
