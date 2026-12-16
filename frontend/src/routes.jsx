@@ -6,22 +6,22 @@ import HowItWorksPage from './components/landing_page/HowItWorksPage';
 import PricingPage from './components/landing_page/PricingPage';
 import Login from './components/Login';
 import Signup from './components/Signup';
-import Homepage from './components/home/homepage';
-import Listeng from './components/pulse/listeng';
-import PulseTradePin from './components/pulse/trade_pin';
-import ForgotPin from './components/pulse/forgot_pin';
+import Homepage from './components/home/Homepage';
+import Listening from './components/pulse/Listening';
+import PulseTradePin from './components/pulse/PulseTradePin';
+import ForgotPin from './components/pulse/ForgotPin';
 import ForgotPassword from './components/ForgotPassword';
-import Analysing from './components/pulse/analysing';
-import History from './components/history';
-import Credit from './components/credit';
+import Analysing from './components/pulse/Analysing';
+import History from './components/History';
+import Credit from './components/Credit';
 import SavingsPlan from './components/savings/SavingsPlan';
-import WeeklyPulse from './components/pulse/weekly_pulse';
+import WeeklyPulse from './components/pulse/WeeklyPulse';
 import VoiceCoach from './components/coach/VoiceCoach';
-import Profile from './components/profile';
+import Profile from './components/Profile';
 import StoreProfile from './components/StoreProfile';
 import Email from './components/Email';
-import MarketCategory from './components/market_category';
-import LanguageSetting from './components/language_setting';
+import MarketCategory from './components/MarketCategory';
+import LanguageSetting from './components/LanguageSetting';
 import ContactSupport from './components/ContactSupport';
 import Faqs from './components/Faqs';
 import DebtorProfile from './components/DebtorProfile';
@@ -30,8 +30,8 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import DeleteData from './components/DeleteData';
 import DataPortability from './components/DataPortability';
-import Ledger from './components/ledger';
-import AIConfirmation from './components/ai_confirmation';
+import Ledger from './components/Ledger';
+import AIConfirmation from './components/AIConfirmation';
 import AppShell from './components/layout/AppShell';
 
 // Single source of truth: page id (used everywhere as onNavigate("id")) -> URL path.
@@ -175,7 +175,7 @@ export function AppRoutes({ location, handleNavigate, email, setEmail, businessN
               title="Stockpile"
               subtitle="Record a trade update for analysis"
             >
-              <Listeng onNavigate={handleNavigate} businessName={businessName} />
+              <Listening onNavigate={handleNavigate} businessName={businessName} />
             </AppShell>
           </RequireAuth>
         }

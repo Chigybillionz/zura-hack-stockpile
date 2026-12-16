@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, ArrowRight, ArrowUp, ArrowDown, Wallet } from 'lucide-react';
 import { VoiceRecorder } from '../../services/voiceRecorder';
 import { transcribeAndAnalyze } from '../../services/geminiService';
-import { VoiceWaveform } from './motionPrimitives';
+import { VoiceWaveform } from './MotionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';

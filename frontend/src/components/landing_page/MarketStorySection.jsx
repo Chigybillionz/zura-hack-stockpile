@@ -4,7 +4,7 @@
  * section enters the viewport, and the visual card slides in calmly.
  */
 
-import { AnimatedCounter } from './motionPrimitives';
+import { AnimatedCounter } from './MotionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function MarketStorySection() {

@@ -3,7 +3,7 @@ import englishTranslations from "./en";
 import { isSupportedLanguage, loadTranslations, supportedLanguages } from "./translations";
 
 /**
- * Maps the ids used by language_setting.jsx ("en", "pidgin", "efik", "yo", "ig", "ha")
+ * Maps the ids used by LanguageSetting.jsx ("en", "pidgin", "efik", "yo", "ig", "ha")
  * to the dictionary keys in the per-language dictionaries.
  */
 export const LANGUAGE_IDS = {

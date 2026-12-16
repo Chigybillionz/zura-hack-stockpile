@@ -33,7 +33,7 @@ function StopIcon() {
   );
 }
 
-export default function Listeng({ onNavigate, businessName }) {
+export default function Listening({ onNavigate, businessName }) {
   const { t } = useLanguage();
   const tRef = useRef(t);
 

@@ -9,7 +9,7 @@
 
 import { BarChart2, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
 import useInView from '../../hooks/useInView';
-import { AnimatedCounter } from './motionPrimitives';
+import { AnimatedCounter } from './MotionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
