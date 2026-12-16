@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Volume2, Play } from 'lucide-react';
 
-export default function MarketPulse({ onNavigate }) {
+export default function DailyVoicePulse({ onNavigate }) {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
 

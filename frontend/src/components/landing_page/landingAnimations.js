@@ -1,5 +1,5 @@
 /**
- * MarketPulse landing page — scroll reveal system (Phase 2).
+ * Stockpile landing page — scroll reveal system.
  *
  * How it works:
  * - CSS owns the animation: `[data-reveal]` elements start hidden

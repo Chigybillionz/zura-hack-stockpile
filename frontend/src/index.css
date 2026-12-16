@@ -36,7 +36,7 @@ button {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   MarketPulse landing motion system (Phase 2)
+   Stockpile landing motion system
    - Scroll reveals are CSS-driven: [data-reveal] elements start
      hidden and transition in when JS adds `.is-revealed`.
    - Delays come from the --reveal-delay custom property set by

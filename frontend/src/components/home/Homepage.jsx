@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Header from "./Header";
 import BalanceCard from "./BalanceCard";
-import MarketPulse from "./MarketPulse";
+import DailyVoicePulse from "./DailyVoicePulse";
 import TransactionList from "./TransactionList";
 import FloatingMic from "./FloatingMic";
 import NavigationBar from "./NavigationBar";
@@ -128,7 +128,7 @@ export default function Homepage({
         subtitle="Daily Voice Advice & Market Summary"
       >
         <div style={{ padding: "16px 20px" }}>
-          <MarketPulse
+          <DailyVoicePulse
             onNavigate={(target, state) => {
               setShowPulseDrawer(false);
               onNavigate(target, state);
@@ -172,7 +172,7 @@ export default function Homepage({
                 transactionsList={transactionsList}
                 onNavigate={onNavigate}
               />
-              <MarketPulse onNavigate={onNavigate} />
+              <DailyVoicePulse onNavigate={onNavigate} />
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
