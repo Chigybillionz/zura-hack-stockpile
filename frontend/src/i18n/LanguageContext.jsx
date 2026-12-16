@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import translations from "./translations";
+import englishTranslations from "./en";
+import { isSupportedLanguage, loadTranslations, supportedLanguages } from "./translations";
 
 /**
  * Maps the ids used by language_setting.jsx ("en", "pidgin", "efik", "yo", "ig", "ha")
- * to the dictionary keys in translations.js ("English", "Pidgin", "Efik", ...).
+ * to the dictionary keys in the per-language dictionaries.
  */
 export const LANGUAGE_IDS = {
   en: "English",
@@ -23,13 +24,13 @@ export const STORAGE_KEY = "appLanguage";
  * If the account has no saved language, or an unknown one, use English.
  */
 export function resolveUserLanguage(userLanguage) {
-  return userLanguage && translations[userLanguage] ? userLanguage : DEFAULT_LANGUAGE;
+  return isSupportedLanguage(userLanguage) ? userLanguage : DEFAULT_LANGUAGE;
 }
 
 function getInitialLanguage() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && translations[saved]) return saved;
+    if (isSupportedLanguage(saved)) return saved;
   } catch {
     // localStorage unavailable (private mode) — fall through to default.
   }
@@ -40,6 +41,15 @@ const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(getInitialLanguage);
+  const [dictionary, setDictionary] = useState(englishTranslations);
+
+  useEffect(() => {
+    let active = true;
+    loadTranslations(language).then((loadedDictionary) => {
+      if (active) setDictionary(loadedDictionary);
+    });
+    return () => { active = false; };
+  }, [language]);
 
   // Keep the choice across reloads.
   useEffect(() => {
@@ -53,12 +63,12 @@ export function LanguageProvider({ children }) {
   // Listen for language changes triggered by profile load or other tabs
   useEffect(() => {
     const handleStorage = (e) => {
-      if (e.key === STORAGE_KEY && e.newValue && translations[e.newValue]) {
+      if (e.key === STORAGE_KEY && isSupportedLanguage(e.newValue)) {
         setLanguageState(e.newValue);
       }
     };
     const handleCustomChange = (e) => {
-      if (e.detail && translations[e.detail]) {
+      if (isSupportedLanguage(e.detail)) {
         setLanguageState(e.detail);
       }
     };
@@ -70,28 +80,28 @@ export function LanguageProvider({ children }) {
     };
   }, []);
 
-  const setLanguage = (lang, syncToBackend = true) => {
-    if (translations[lang]) {
-      setLanguageState(lang);
-      try {
-        localStorage.setItem(STORAGE_KEY, lang);
-      } catch {
-        // ignore
-      }
+  const setLanguage = async (lang, syncToBackend = true) => {
+    if (!isSupportedLanguage(lang)) return;
+    const loadedDictionary = await loadTranslations(lang);
+    setDictionary(loadedDictionary);
+    setLanguageState(lang);
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // ignore persistence failures
+    }
 
-      // Sync to backend if authenticated
-      if (syncToBackend) {
-        try {
-          const email = localStorage.getItem("email");
-          const token = localStorage.getItem("token");
-          if (email && token) {
-            import("../services/authService")
-              .then(({ updateLanguage }) => updateLanguage(email, lang))
-              .catch((err) => console.warn("Failed to sync language to backend:", err));
-          }
-        } catch {
-          // ignore background sync errors
+    if (syncToBackend) {
+      try {
+        const email = localStorage.getItem("email");
+        const token = localStorage.getItem("token");
+        if (email && token) {
+          import("../services/authService")
+            .then(({ updateLanguage }) => updateLanguage(email, lang))
+            .catch((err) => console.warn("Failed to sync language to backend:", err));
         }
+      } catch {
+        // ignore background sync errors
       }
     }
   };
@@ -102,8 +112,7 @@ export function LanguageProvider({ children }) {
    * Falls back to English, then to the raw key.
    */
   const t = (key, params) => {
-    let str =
-      translations[language]?.[key] ?? translations["English"]?.[key] ?? key;
+    let str = dictionary[key] ?? englishTranslations[key] ?? key;
     if (params) {
       for (const [name, value] of Object.entries(params)) {
         str = str.replaceAll(`{${name}}`, String(value));
@@ -113,7 +122,7 @@ export function LanguageProvider({ children }) {
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, supportedLanguages: Object.values(LANGUAGE_IDS) }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, supportedLanguages }}>
       {children}
     </LanguageContext.Provider>
   );
