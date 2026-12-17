@@ -6,8 +6,6 @@ export default function BalanceCard({
   moneyIn = 0,
   moneyOut = 0,
   netProfit = null,
-  salesRevenue = null,
-  operatingExpenses = null,
   businessName = '',
   email = '',
   onOpenPayment,
@@ -32,10 +30,6 @@ export default function BalanceCard({
       .replace(/_+/g, '_')
       .replace(/^_|_$/g, '');
 
-  const displayRevenue =
-    salesRevenue !== null && salesRevenue !== undefined ? salesRevenue : moneyIn;
-  const displayExpenses =
-    operatingExpenses !== null && operatingExpenses !== undefined ? operatingExpenses : moneyOut;
   const hasProfitData = netProfit !== null && netProfit !== undefined;
 
   return (
@@ -163,7 +157,7 @@ export default function BalanceCard({
               lineHeight: 1,
             }}
           >
-            {fmt(displayRevenue)}
+            {fmt(moneyIn)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 'auto' }}>
             <TrendingUp size={13} strokeWidth={2.5} color="#1a7a3f" />
@@ -208,7 +202,7 @@ export default function BalanceCard({
               lineHeight: 1,
             }}
           >
-            {fmt(displayExpenses)}
+            {fmt(moneyOut)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 'auto' }}>
             <TrendingDown size={13} strokeWidth={2.5} color="#d32f2f" />

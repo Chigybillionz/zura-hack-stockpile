@@ -46,6 +46,7 @@ Branch: `cleanup/production-readiness`
 - Added root Prettier format and format-check scripts and wired the source-tree check into CI.
 - Removed unused frontend React type packages, Autoprefixer, standalone Tailwind/PostCSS packages, and the unreferenced legacy Tailwind v3 config; the active Tailwind v4 plugin remains in use.
 - Lazy-loaded route screens from `routes.jsx`. The initial JavaScript chunk decreased from about 756 kB to 289.38 kB (199.73 kB to 93.11 kB gzipped), and the Vite large-chunk warning is gone.
+- Fixed the desktop Home inflow and outflow cards to display the same ledger totals as the closing banner. They had been fed current-day values, so previously recorded transactions appeared as zero in the top cards.
 
 ## Deliberately skipped
 
@@ -80,3 +81,4 @@ Branch: `cleanup/production-readiness`
 - After `7a3e8d7`, format check, lint, build, and both test suites passed.
 - After `8fbded8`, format check, lint, build, and both test suites passed. The initial JavaScript chunk is 289.38 kB (93.11 kB gzipped); route screens are separate chunks.
 - After `07bc84f`, format check, lint, build, and both test suites passed. All four market-category WebP assets are below 200 kB.
+- After the Home card fix, frontend lint, build, and tests pass; root formatting check and database-free backend tests pass.
