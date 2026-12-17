@@ -22,7 +22,8 @@ function sharedFinancialEnginePlugin() {
         throw new Error('Unable to transform the shared financial engine exports for Vite.');
       }
 
-      return `export default {${exportsMatch[1]}};`;
+      // Keep the engine implementation and replace only its CommonJS export block.
+      return code.replace(exportsMatch[0], `export default {${exportsMatch[1]}};`);
     },
   };
 }

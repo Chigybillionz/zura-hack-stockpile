@@ -49,6 +49,7 @@ Branch: `cleanup/production-readiness`
 - Fixed the desktop Home inflow and outflow cards to display the same ledger totals as the closing banner. They had been fed current-day values, so previously recorded transactions appeared as zero in the top cards.
 - Added a Vite dev-server transform for the shared CommonJS financial engine so browser modules receive its default export during local development, matching the production build interop.
 - Added the `SparkleIcon` component to version control because the tracked `VoiceCoach.jsx` imports it; it existed only in an untracked local folder and caused clean Vercel clones to fail during module resolution.
+- Corrected the Vite shared-engine transform to preserve the financial-engine implementation while converting only its CommonJS export block; added a regression test for the development and production module transform.
 
 ## Deliberately skipped
 
