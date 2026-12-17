@@ -4,89 +4,92 @@ const creditTransactionSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: ['CREDIT_SALE', 'REPAYMENT'],
-    required: true
+    required: true,
   },
   amount: {
     type: Number,
-    required: true
+    required: true,
   },
   date: {
     type: Date,
-    default: Date.now
+    default: Date.now,
   },
   description: {
     type: String,
-    trim: true
-  }
+    trim: true,
+  },
 });
 
 const reminderSchema = new mongoose.Schema({
   sentAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
   },
   channel: {
     type: String,
     enum: ['whatsapp', 'sms', 'email'],
-    default: 'whatsapp'
+    default: 'whatsapp',
   },
   message: {
     type: String,
-    trim: true
+    trim: true,
   },
   amountAtTime: {
-    type: Number
-  }
+    type: Number,
+  },
 });
 
-const debtorSchema = new mongoose.Schema({
-  merchantEmail: {
-    type: String,
-    required: true,
-    index: true
+const debtorSchema = new mongoose.Schema(
+  {
+    merchantEmail: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    customerName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    phoneNumber: {
+      type: String,
+      trim: true,
+    },
+    totalOwed: {
+      type: Number,
+      default: 0,
+    },
+    originalAmount: {
+      type: Number,
+      default: function () {
+        return this.totalOwed;
+      },
+    },
+    resolvedAmount: {
+      type: Number,
+      default: 0,
+    },
+    dueDate: {
+      type: Date,
+    },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'PARTIALLY_PAID', 'RESOLVED', 'PAID_OFF'],
+      default: 'ACTIVE',
+    },
+    resolvedAt: {
+      type: Date,
+    },
+    transactions: [creditTransactionSchema],
+    reminders: [reminderSchema],
+    lastRemindedAt: {
+      type: Date,
+    },
   },
-  customerName: {
-    type: String,
-    required: true,
-    trim: true
+  {
+    timestamps: true,
   },
-  phoneNumber: {
-    type: String,
-    trim: true
-  },
-  totalOwed: {
-    type: Number,
-    default: 0
-  },
-  originalAmount: {
-    type: Number,
-    default: function() {
-      return this.totalOwed;
-    }
-  },
-  resolvedAmount: {
-    type: Number,
-    default: 0
-  },
-  dueDate: {
-    type: Date
-  },
-  status: {
-    type: String,
-    enum: ['ACTIVE', 'PARTIALLY_PAID', 'RESOLVED', 'PAID_OFF'],
-    default: 'ACTIVE'
-  },
-  resolvedAt: {
-    type: Date
-  },
-  transactions: [creditTransactionSchema],
-  reminders: [reminderSchema],
-  lastRemindedAt: {
-    type: Date
-  }
-}, {
-  timestamps: true
-});
+);
 
 const Debtor = mongoose.model('Debtor', debtorSchema);
 module.exports = Debtor;

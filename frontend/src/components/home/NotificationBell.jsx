@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Bell, Check, CheckCheck, Trash2, Package, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatDate } from '../../utils/format';
 import {
   getNotifications,
   getUnreadCount,
@@ -13,14 +14,14 @@ function timeAgo(dateStr, t) {
   const now = new Date();
   const date = new Date(dateStr);
   const seconds = Math.floor((now - date) / 1000);
-  if (seconds < 60) return t ? t("notif_just_now") : 'just now';
+  if (seconds < 60) return t ? t('notif_just_now') : 'just now';
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return t ? t("notif_mins_ago", { mins: minutes }) : `${minutes}m ago`;
+  if (minutes < 60) return t ? t('notif_mins_ago', { mins: minutes }) : `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t ? t("notif_hours_ago", { hours: hours }) : `${hours}h ago`;
+  if (hours < 24) return t ? t('notif_hours_ago', { hours: hours }) : `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return t ? t("notif_days_ago", { days: days }) : `${days}d ago`;
-  return date.toLocaleDateString('en-NG', { month: 'short', day: 'numeric' });
+  if (days < 7) return t ? t('notif_days_ago', { days: days }) : `${days}d ago`;
+  return formatDate(date, 'en-NG', { month: 'short', day: 'numeric' });
 }
 
 export default function NotificationBell() {
@@ -31,6 +32,15 @@ export default function NotificationBell() {
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(false);
   const panelRef = useRef(null);
+
+  async function fetchUnreadCount() {
+    try {
+      const data = await getUnreadCount();
+      setUnreadCount(data.count || 0);
+    } catch {
+      // Keep the current badge count if notifications are unavailable.
+    }
+  }
 
   // Close panel when clicking outside
   useEffect(() => {
@@ -70,19 +80,10 @@ export default function NotificationBell() {
 
   // Fetch unread count on mount and every 60s
   useEffect(() => {
-    fetchUnreadCount();
+    Promise.resolve().then(fetchUnreadCount);
     const interval = setInterval(fetchUnreadCount, 60000);
     return () => clearInterval(interval);
   }, []);
-
-  async function fetchUnreadCount() {
-    try {
-      const data = await getUnreadCount();
-      setUnreadCount(data.count || 0);
-    } catch (err) {
-      // Silent fail — don't break UI if backend is down
-    }
-  }
 
   async function fetchNotifications() {
     setLoading(true);
@@ -108,9 +109,7 @@ export default function NotificationBell() {
     e?.stopPropagation();
     try {
       await markAsRead(id);
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, read: true } : n))
-      );
+      setNotifications((prev) => prev.map((n) => (n._id === id ? { ...n, read: true } : n)));
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
       console.error('Failed to mark as read:', err);
@@ -157,13 +156,11 @@ export default function NotificationBell() {
       <button
         className="notification-bell-btn"
         onClick={handleBellClick}
-        aria-label={`${t("notif_title")}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
+        aria-label={`${t('notif_title')}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
       >
         <Bell size={22} strokeWidth={2} />
         {unreadCount > 0 && (
-          <span className="notification-badge">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
+          <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
         )}
       </button>
 
@@ -174,28 +171,41 @@ export default function NotificationBell() {
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
-          <div
-            className="notification-panel"
-            role="region"
-            aria-label={t("notif_title")}
-          >
+          <div className="notification-panel" role="region" aria-label={t('notif_title')}>
             <div className="notification-panel-header">
-              <h3>{t("notif_title")}</h3>
+              <h3>{t('notif_title')}</h3>
               <div className="notification-panel-actions">
                 {unreadCount > 0 && (
-                  <button onClick={handleMarkAllRead} className="notification-mark-all" title={t("notif_read_all")}>
+                  <button
+                    onClick={handleMarkAllRead}
+                    className="notification-mark-all"
+                    title={t('notif_read_all')}
+                  >
                     <CheckCheck size={16} />
-                    <span>{t("notif_read_all")}</span>
+                    <span>{t('notif_read_all')}</span>
                   </button>
                 )}
-                <button onClick={() => setIsOpen(false)} className="notification-close-btn" title={t("common_close")}>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="notification-close-btn"
+                  title={t('common_close')}
+                >
                   <X size={18} />
                 </button>
               </div>
             </div>
 
             {/* Daily Invoice Direct Access */}
-            <div style={{ padding: '8px 16px', background: '#ecfdf5', borderBottom: '1px solid #d1fae5', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div
+              style={{
+                padding: '8px 16px',
+                background: '#ecfdf5',
+                borderBottom: '1px solid #d1fae5',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
               <span style={{ fontSize: 12, fontWeight: 700, color: '#064e3b' }}>
                 📋 Today's Closing Invoice
               </span>
@@ -223,13 +233,13 @@ export default function NotificationBell() {
               {loading ? (
                 <div className="notification-empty">
                   <div className="notification-spinner" />
-                  <p>{t("notif_loading")}</p>
+                  <p>{t('notif_loading')}</p>
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="notification-empty">
                   <Bell size={40} strokeWidth={1.2} />
-                  <p>{t("notif_empty_title")}</p>
-                  <span>{t("notif_empty_desc")}</span>
+                  <p>{t('notif_empty_title')}</p>
+                  <span>{t('notif_empty_desc')}</span>
                 </div>
               ) : (
                 notifications.map((notification) => (
@@ -249,20 +259,28 @@ export default function NotificationBell() {
                       <div className="notification-item-content">
                         <h4>{notification.title}</h4>
                         <p>{notification.message}</p>
-                        <span className="notification-item-time">{timeAgo(notification.createdAt, t)}</span>
+                        <span className="notification-item-time">
+                          {timeAgo(notification.createdAt, t)}
+                        </span>
                       </div>
                       <div className="notification-item-actions">
                         {!notification.read && (
-                          <button onClick={(e) => handleMarkAsRead(notification._id, e)} title={t("notif_mark_read")}>
+                          <button
+                            onClick={(e) => handleMarkAsRead(notification._id, e)}
+                            title={t('notif_mark_read')}
+                          >
                             <Check size={14} />
                           </button>
                         )}
-                        <button onClick={(e) => handleDelete(notification._id, e)} title={t("notif_delete")} className="notification-delete-btn">
+                        <button
+                          onClick={(e) => handleDelete(notification._id, e)}
+                          title={t('notif_delete')}
+                          className="notification-delete-btn"
+                        >
                           <Trash2 size={14} />
                         </button>
                       </div>
                     </div>
-
                   </div>
                 ))
               )}

@@ -1,39 +1,33 @@
-import { useState, useEffect } from "react";
-import {
-  ChevronLeft,
-  Edit3,
-  CheckCircle,
-  Shield,
-  Bell,
-  Lock,
-  Clock,
-} from "lucide-react";
+import { useState, useEffect } from 'react';
+import { apiClient } from '../services/api';
+import { ChevronLeft, Edit3, CheckCircle, Shield, Bell, Lock, Clock } from 'lucide-react';
 
 export default function Email({ onNavigate, onBack, email, setEmail }) {
-  const [isChanging, setIsChanging] = useState(false);
+  const isChanging = false;
   const [changeStatus, setChangeStatus] = useState({
     remainingChanges: 3,
     cooldownDays: 0,
     lastChangeDate: null,
   });
   const [showModal, setShowModal] = useState(false);
-  const [newEmail, setNewEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
+  const [newEmail, setNewEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Load email change status from localStorage or backend
   useEffect(() => {
     const loadEmailStatus = async () => {
       try {
-        const userEmail = email || localStorage.getItem("email");
+        const userEmail = email || localStorage.getItem('email');
         if (!userEmail) return;
 
         // Try to fetch from backend first
-        const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
-        const response = await fetch(`${apiUrl}/welcome-auth/profile?email=${encodeURIComponent(userEmail)}`);
-        
+        await apiClient(`/welcome-auth/profile/${encodeURIComponent(userEmail)}`, {
+          method: 'GET',
+        });
+
         // For now, use localStorage as fallback
-        const savedStatus = localStorage.getItem("emailChangeStatus");
+        const savedStatus = localStorage.getItem('emailChangeStatus');
         if (savedStatus) {
           setChangeStatus(JSON.parse(savedStatus));
         } else {
@@ -45,7 +39,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
           });
         }
       } catch (error) {
-        console.error("Failed to load email status:", error);
+        console.error('Failed to load email status:', error);
         setChangeStatus({
           remainingChanges: 3,
           cooldownDays: 0,
@@ -58,7 +52,9 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
   const handleChangeEmail = () => {
     if (changeStatus.remainingChanges <= 0) {
-      alert(`You've used all your email changes for this week. Please wait ${changeStatus.cooldownDays} more day(s).`);
+      alert(
+        `You've used all your email changes for this week. Please wait ${changeStatus.cooldownDays} more day(s).`,
+      );
       return;
     }
     setShowModal(true);
@@ -71,40 +67,27 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
   const handleSubmitNewEmail = async () => {
     if (!newEmail.trim()) {
-      setEmailError("Please enter an email address");
+      setEmailError('Please enter an email address');
       return;
     }
 
     if (!validateEmail(newEmail)) {
-      setEmailError("Please enter a valid email address");
+      setEmailError('Please enter a valid email address');
       return;
     }
 
     setIsSubmitting(true);
-    setEmailError("");
+    setEmailError('');
 
     try {
-      const userEmail = email || localStorage.getItem("email");
-      const apiUrl = import.meta.env.VITE_BACKEND_URL || "https://zura-hack-stockpile.onrender.com/api";
-
-      const response = await fetch(`${apiUrl}/welcome-auth/email`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({ email: userEmail, newEmail: newEmail.trim() }),
+      const data = await apiClient('/welcome-auth/email', {
+        method: 'PUT',
+        body: JSON.stringify({ newEmail: newEmail.trim() }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to update email");
-      }
 
       // Update local state
       if (setEmail) setEmail(newEmail.trim());
-      localStorage.setItem("email", newEmail.trim());
+      localStorage.setItem('email', newEmail.trim());
 
       // Update change status
       const newStatus = {
@@ -113,19 +96,19 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
         lastChangeDate: new Date().toISOString(),
       };
       setChangeStatus(newStatus);
-      localStorage.setItem("emailChangeStatus", JSON.stringify(newStatus));
+      localStorage.setItem('emailChangeStatus', JSON.stringify(newStatus));
 
       setShowModal(false);
-      setNewEmail("");
-      alert("Email updated successfully!");
+      setNewEmail('');
+      alert('Email updated successfully!');
 
       if (onBack) {
         onBack();
       } else if (onNavigate) {
-        onNavigate("profile");
+        onNavigate('profile');
       }
     } catch (err) {
-      setEmailError(err.message || "Failed to update email. Please try again.");
+      setEmailError(err.message || 'Failed to update email. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -134,21 +117,21 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
   const verificationItems = [
     {
       icon: Shield,
-      title: "Secure Trading",
-      copy: "Email addresses are encrypted and never shared with third parties.",
-      tone: "secure",
+      title: 'Secure Trading',
+      copy: 'Email addresses are encrypted and never shared with third parties.',
+      tone: 'secure',
     },
     {
       icon: Bell,
-      title: "Instant Alerts",
-      copy: "Get email alerts for successful provision deliveries and credit updates.",
-      tone: "alerts",
+      title: 'Instant Alerts',
+      copy: 'Get email alerts for successful provision deliveries and credit updates.',
+      tone: 'alerts',
     },
     {
       icon: Lock,
-      title: "Account Recovery",
-      copy: "Your email is required to reset your password or trade PIN if you forget them.",
-      tone: "secure",
+      title: 'Account Recovery',
+      copy: 'Your email is required to reset your password or trade PIN if you forget them.',
+      tone: 'secure',
     },
   ];
 
@@ -159,7 +142,9 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
           <button
             type="button"
             className="email-back"
-            onClick={() => (onBack ? onBack() : onNavigate ? onNavigate("profile") : window.history.back())}
+            onClick={() =>
+              onBack ? onBack() : onNavigate ? onNavigate('profile') : window.history.back()
+            }
             aria-label="Go back"
           >
             <ChevronLeft size={28} />
@@ -178,15 +163,12 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
             <div className="email-hero">
               <span className="email-kicker">Verified email</span>
               <h2>Keep your store connected with a secure email address.</h2>
-              <p>
-                Your verified email is used for alerts, account recovery, and
-                identity checks.
-              </p>
+              <p>Your verified email is used for alerts, account recovery, and identity checks.</p>
 
               <div className="email-hero-card">
                 <div>
                   <span>Current verified email</span>
-                  <strong>{email || "No email set"}</strong>
+                  <strong>{email || 'No email set'}</strong>
                 </div>
                 <div className="email-badge">
                   <CheckCircle size={16} />
@@ -206,8 +188,8 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
           <section className="email-panel">
             <p className="email-intro">
-              Your email address is used for account security, trade
-              notifications, and identity verification.
+              Your email address is used for account security, trade notifications, and identity
+              verification.
             </p>
 
             <div className="email-card">
@@ -220,13 +202,13 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
               </div>
 
               <div className="email-value-wrapper">
-                <p className="email-value">{email || "No email set"}</p>
+                <p className="email-value">{email || 'No email set'}</p>
                 {email && (
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(email);
-                      alert("Email copied to clipboard!");
+                      alert('Email copied to clipboard!');
                     }}
                     className="email-copy-btn"
                     aria-label="Copy email"
@@ -246,10 +228,10 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
               <Edit3 size={22} />
               <span>
                 {isChanging
-                  ? "Processing..."
+                  ? 'Processing...'
                   : changeStatus.remainingChanges <= 0
-                  ? `Change Email (Resets in ${changeStatus.cooldownDays} days)`
-                  : "Change Email Address"}
+                    ? `Change Email (Resets in ${changeStatus.cooldownDays} days)`
+                    : 'Change Email Address'}
               </span>
             </button>
 
@@ -257,8 +239,8 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
               <div className="email-cooldown-notice">
                 <Clock size={18} />
                 <p>
-                  You can change your email {changeStatus.cooldownDays} more day(s).
-                  This helps protect your account from unauthorized changes.
+                  You can change your email {changeStatus.cooldownDays} more day(s). This helps
+                  protect your account from unauthorized changes.
                 </p>
               </div>
             )}
@@ -267,10 +249,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
               {verificationItems.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <article
-                    key={item.title}
-                    className={`email-feature ${item.tone}`}
-                  >
+                  <article key={item.title} className={`email-feature ${item.tone}`}>
                     <div className="email-feature-icon">
                       <Icon size={24} />
                     </div>
@@ -293,7 +272,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
             className="email-footer-btn"
           >
             <Edit3 size={20} />
-            <span>{isChanging ? "Processing..." : "Change Email Address"}</span>
+            <span>{isChanging ? 'Processing...' : 'Change Email Address'}</span>
           </button>
         </footer>
       </div>
@@ -319,7 +298,8 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
 
             <div className="email-modal-body">
               <p className="email-modal-description">
-                Enter your new email address below. You can change your email up to 3 times per week.
+                Enter your new email address below. You can change your email up to 3 times per
+                week.
               </p>
 
               <div className="email-modal-form">
@@ -332,23 +312,21 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
                   value={newEmail}
                   onChange={(e) => {
                     setNewEmail(e.target.value);
-                    setEmailError("");
+                    setEmailError('');
                   }}
                   placeholder="your@email.com"
                   className="email-modal-input"
                   autoFocus
                 />
 
-                {emailError && (
-                  <p className="email-modal-error">{emailError}</p>
-                )}
+                {emailError && <p className="email-modal-error">{emailError}</p>}
 
                 <div className="email-modal-info">
                   <CheckCircle size={16} />
                   <span>
                     {changeStatus.remainingChanges > 0
                       ? `You have ${changeStatus.remainingChanges} change(s) remaining this week`
-                      : "No changes remaining this week"}
+                      : 'No changes remaining this week'}
                   </span>
                 </div>
               </div>
@@ -367,7 +345,7 @@ export default function Email({ onNavigate, onBack, email, setEmail }) {
                   disabled={isSubmitting}
                   className="email-modal-submit"
                 >
-                  {isSubmitting ? "Updating..." : "Update Email"}
+                  {isSubmitting ? 'Updating...' : 'Update Email'}
                 </button>
               </div>
             </div>

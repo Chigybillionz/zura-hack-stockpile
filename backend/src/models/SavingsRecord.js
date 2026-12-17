@@ -67,7 +67,7 @@ const savingsRecordSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound unique index: only 1 savings record per user per day

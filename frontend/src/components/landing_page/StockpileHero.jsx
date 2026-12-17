@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './StockpileHero.css';
 
 const WORDS = [
@@ -49,7 +49,10 @@ export default function StockpileHero({ onNavigate }) {
   const iconTintRef = useRef(null);
   const slotWordRef = useRef(null);
   const btnVoiceRef = useRef(null);
-  const glRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const glSpeakRef = useRef(null);
+  const glTrackRef = useRef(null);
+  const glCollectRef = useRef(null);
+  const glStockpileRef = useRef(null);
 
   // Listen to auth changes in localStorage
   useEffect(() => {
@@ -61,6 +64,8 @@ export default function StockpileHero({ onNavigate }) {
   }, []);
 
   useEffect(() => {
+    const glRefs = [glSpeakRef, glTrackRef, glCollectRef, glStockpileRef];
+
     // Preload 3D icons
     WORDS.forEach((item) => {
       const img = new Image();
@@ -171,7 +176,7 @@ export default function StockpileHero({ onNavigate }) {
         const el = glRefs[i].current;
         if (!el) continue;
 
-        const distFromStart = ((cycleTime - i * SLOT_DUR) % TOTAL_DUR + TOTAL_DUR) % TOTAL_DUR;
+        const distFromStart = (((cycleTime - i * SLOT_DUR) % TOTAL_DUR) + TOTAL_DUR) % TOTAL_DUR;
         let layerOpacity = 0;
         if (distFromStart < 0.385) {
           layerOpacity = 0.5 + 0.5 * (distFromStart / 0.385);
@@ -236,7 +241,8 @@ export default function StockpileHero({ onNavigate }) {
   };
 
   const handleScrollDown = () => {
-    const el = document.getElementById('product-showcase') || document.getElementById('voice-section');
+    const el =
+      document.getElementById('product-showcase') || document.getElementById('voice-section');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     } else {
@@ -295,22 +301,14 @@ export default function StockpileHero({ onNavigate }) {
           >
             Debtors <span className="nav-chevron" />
           </button>
-          <button
-            type="button"
-            className="nav-link"
-            onClick={() => handleNav('pricing')}
-          >
+          <button type="button" className="nav-link" onClick={() => handleNav('pricing')}>
             Pricing <span className="nav-chevron" />
           </button>
 
           <div className="nav-actions">
             {!isLoggedIn ? (
               <>
-                <button
-                  type="button"
-                  className="btn-nav-login"
-                  onClick={() => handleNav('login')}
-                >
+                <button type="button" className="btn-nav-login" onClick={() => handleNav('login')}>
                   Log in
                 </button>
                 <button
@@ -323,18 +321,10 @@ export default function StockpileHero({ onNavigate }) {
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  className="btn-open-ledger"
-                  onClick={() => handleNav('home')}
-                >
+                <button type="button" className="btn-open-ledger" onClick={() => handleNav('home')}>
                   Open Ledger
                 </button>
-                <button
-                  type="button"
-                  className="btn-nav-login"
-                  onClick={() => handleNav('logout')}
-                >
+                <button type="button" className="btn-nav-login" onClick={() => handleNav('logout')}>
                   Log out
                 </button>
               </>
@@ -346,15 +336,20 @@ export default function StockpileHero({ onNavigate }) {
       {/* ─── Hero Panel (Top 75%) ─── */}
       <section id="hero-panel">
         {/* 4 Stacked Gradient Layers */}
-        <div ref={glRefs[0]} className="gradient-layer gl-speak" style={{ opacity: 1 }} />
-        <div ref={glRefs[1]} className="gradient-layer gl-track" style={{ opacity: 0 }} />
-        <div ref={glRefs[2]} className="gradient-layer gl-collect" style={{ opacity: 0 }} />
-        <div ref={glRefs[3]} className="gradient-layer gl-stockpile" style={{ opacity: 0 }} />
+        <div ref={glSpeakRef} className="gradient-layer gl-speak" style={{ opacity: 1 }} />
+        <div ref={glTrackRef} className="gradient-layer gl-track" style={{ opacity: 0 }} />
+        <div ref={glCollectRef} className="gradient-layer gl-collect" style={{ opacity: 0 }} />
+        <div ref={glStockpileRef} className="gradient-layer gl-stockpile" style={{ opacity: 0 }} />
 
         {/* SVG Fractal Grain Texture */}
         <svg className="grain-overlay" xmlns="http://www.w3.org/2000/svg">
           <filter id="stockpile-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves={3} stitchTiles="stitch" />
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.65"
+              numOctaves={3}
+              stitchTiles="stitch"
+            />
             <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
           </filter>
           <rect width="100%" height="100%" filter="url(#stockpile-grain)" />
@@ -449,12 +444,7 @@ export default function StockpileHero({ onNavigate }) {
         </div>
 
         {/* Scroll Hint positioned on the raised notch */}
-        <div
-          className="scroll-hint"
-          onClick={handleScrollDown}
-          role="button"
-          tabIndex={0}
-        >
+        <div className="scroll-hint" onClick={handleScrollDown} role="button" tabIndex={0}>
           <span>↓ Scroll to learn more</span>
         </div>
 

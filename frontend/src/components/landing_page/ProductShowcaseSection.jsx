@@ -9,8 +9,8 @@
 
 import { useEffect } from 'react';
 import { Wallet } from 'lucide-react';
-import useInView from './useInView';
-import { AnimatedCounter } from './motionPrimitives';
+import useInView from '../../hooks/useInView';
+import { AnimatedCounter } from './MotionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -18,7 +18,9 @@ const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const staged = (visible, delay, extraTransform = 'translateY(18px)') => ({
   opacity: visible ? 1 : 0,
   transform: visible ? 'none' : extraTransform,
-  transition: visible ? `opacity 650ms ${MP_EASE} ${delay}ms, transform 650ms ${MP_EASE} ${delay}ms` : 'none',
+  transition: visible
+    ? `opacity 650ms ${MP_EASE} ${delay}ms, transform 650ms ${MP_EASE} ${delay}ms`
+    : 'none',
 });
 
 const ICON_PROPS = {
@@ -138,12 +140,8 @@ function FeatureCard({ feature, index }) {
 
       {/* Content */}
       <div className="flex-1">
-        <h3 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">
-          {feature.title}
-        </h3>
-        <p className="font-medium leading-relaxed text-gray-600">
-          {feature.description}
-        </p>
+        <h3 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">{feature.title}</h3>
+        <p className="font-medium leading-relaxed text-gray-600">{feature.description}</p>
 
         {/* Highlight */}
         <div className="showcase-check mt-4 flex items-start gap-2">
@@ -159,9 +157,7 @@ function FeatureCard({ feature, index }) {
               clipRule="evenodd"
             />
           </svg>
-          <span className="text-sm font-semibold text-green-700">
-            {feature.highlight}
-          </span>
+          <span className="text-sm font-semibold text-green-700">{feature.highlight}</span>
         </div>
       </div>
 
@@ -193,10 +189,7 @@ export default function ProductShowcaseSection() {
       frame = 0;
       const rect = section.getBoundingClientRect();
       const viewport = window.innerHeight || 1;
-      const progress = Math.min(
-        Math.max((viewport - rect.top) / (viewport + rect.height), 0),
-        1
-      );
+      const progress = Math.min(Math.max((viewport - rect.top) / (viewport + rect.height), 0), 1);
       section.style.setProperty('--parallax', `${((0.5 - progress) * 24).toFixed(2)}px`);
     };
 
@@ -261,7 +254,8 @@ export default function ProductShowcaseSection() {
             data-reveal-delay="160"
             className="text-base font-medium text-gray-600 md:text-lg"
           >
-            {t('landing_showcase_subtitle') || 'Four powerful tools that work together to give you complete control over your finances.'}
+            {t('landing_showcase_subtitle') ||
+              'Four powerful tools that work together to give you complete control over your finances.'}
           </p>
         </div>
 
@@ -273,11 +267,7 @@ export default function ProductShowcaseSection() {
               className={`flex flex-col gap-6 lg:gap-8 ${column === 1 ? 'showcase-column--right' : ''}`}
             >
               {FEATURES.slice(column * 2, column * 2 + 2).map((feature, row) => (
-                <FeatureCard
-                  key={feature.title}
-                  feature={feature}
-                  index={column * 2 + row}
-                />
+                <FeatureCard key={feature.title} feature={feature} index={column * 2 + row} />
               ))}
             </div>
           ))}
@@ -303,7 +293,9 @@ export default function ProductShowcaseSection() {
                   className="h-8 w-8 object-contain"
                 />
                 <div>
-                  <p className="text-sm font-bold text-gray-900 font-['Inter_Tight',sans-serif]">Stockpile</p>
+                  <p className="text-sm font-bold text-gray-900 font-['Inter_Tight',sans-serif]">
+                    Stockpile
+                  </p>
                   <p className="text-xs text-gray-500 font-medium">Merchant Live Ledger</p>
                 </div>
               </div>
@@ -352,8 +344,19 @@ export default function ProductShowcaseSection() {
               {[
                 {
                   icon: (
-                    <svg className="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="h-4 w-4 text-green-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                   ),
                   iconClass: 'bg-green-100',
@@ -364,8 +367,19 @@ export default function ProductShowcaseSection() {
                 },
                 {
                   icon: (
-                    <svg className="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="h-4 w-4 text-red-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                   ),
                   iconClass: 'bg-red-100',
@@ -389,7 +403,9 @@ export default function ProductShowcaseSection() {
                   style={staged(sectionInView, 600 + index * 140)}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-full ${row.iconClass}`}>
+                    <div
+                      className={`flex h-8 w-8 items-center justify-center rounded-full ${row.iconClass}`}
+                    >
                       {row.icon}
                     </div>
                     <div>
@@ -404,8 +420,14 @@ export default function ProductShowcaseSection() {
           </div>
 
           {/* Decorative corner elements */}
-          <div className="pointer-events-none absolute right-4 top-4 h-16 w-16 rounded-tl-3xl border-l-2 border-t-2 border-green-200" aria-hidden="true" />
-          <div className="pointer-events-none absolute bottom-4 left-4 h-16 w-16 rounded-br-3xl border-b-2 border-r-2 border-blue-200" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute right-4 top-4 h-16 w-16 rounded-tl-3xl border-l-2 border-t-2 border-green-200"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute bottom-4 left-4 h-16 w-16 rounded-br-3xl border-b-2 border-r-2 border-blue-200"
+            aria-hidden="true"
+          />
         </div>
       </div>
     </section>

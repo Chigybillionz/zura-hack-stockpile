@@ -1,5 +1,6 @@
 import apiClient from './api';
 import { calculateFinancials, filterTodayTransactions } from './financialEngine';
+import { formatNaira } from '../utils/format';
 
 const LOCAL_SAVINGS_KEY = 'stockpile_savings_records';
 
@@ -13,7 +14,9 @@ export function getLocalSavingsRecords() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
     }
-  } catch (e) {}
+  } catch {
+    // Continue with the empty local fallback when browser storage is unavailable.
+  }
   return [];
 }
 
@@ -23,7 +26,9 @@ export function getLocalSavingsRecords() {
 export function setLocalSavingsRecords(records) {
   try {
     localStorage.setItem(LOCAL_SAVINGS_KEY, JSON.stringify(records));
-  } catch (e) {}
+  } catch {
+    // Browser storage is optional; the API remains the source of truth when available.
+  }
 }
 
 const getDayKey = (d = new Date()) => {
@@ -50,33 +55,35 @@ export async function getTodaySavingsPlan(localTransactions = []) {
   const financials = calculateFinancials(todayTxs);
 
   const { netProfit, salesRevenue, availableCash, totalCashInflow } = financials;
-  let status = 'SAVE_TODAY';
-  let recommendedAmount = 0;
-  let reason = '';
+  let status;
+  let recommendedAmount;
+  let reason;
 
   if (netProfit <= 0 || availableCash <= 0) {
     status = 'DO_NOT_SAVE';
     recommendedAmount = 0;
     if (salesRevenue === 0 && totalCashInflow === 0) {
-      reason = 'No sales recorded yet today. Start recording trades to get a personalized savings suggestion.';
+      reason =
+        'No sales recorded yet today. Start recording trades to get a personalized savings suggestion.';
     } else if (netProfit < 0) {
-      reason = `Shop recorded an outflow/loss of ₦${Math.abs(netProfit).toLocaleString()} today. Prioritize keeping funds in your shop.`;
+      reason = `Shop recorded an outflow/loss of ${formatNaira(Math.abs(netProfit))} today. Prioritize keeping funds in your shop.`;
     } else {
-      reason = 'Cash in drawer is low or negative. Protect your liquidity to meet upcoming shop obligations.';
+      reason =
+        'Cash in drawer is low or negative. Protect your liquidity to meet upcoming shop obligations.';
     }
   } else if (netProfit <= 10000 || availableCash < 20000) {
     status = 'SAVE_SMALLER';
     const rawTarget = Math.round((netProfit * 0.1) / 500) * 500 || 500;
     const cashCap = Math.max(500, Math.round((availableCash * 0.15) / 500) * 500);
     recommendedAmount = Math.min(rawTarget, cashCap);
-    reason = `You made a modest profit of ₦${netProfit.toLocaleString()} today. Save a gentle ₦${recommendedAmount.toLocaleString()} to build your discipline.`;
+    reason = `You made a modest profit of ${formatNaira(netProfit)} today. Save a gentle ${formatNaira(recommendedAmount)} to build your discipline.`;
   } else {
     status = 'SAVE_TODAY';
     const rawTarget = Math.round((netProfit * 0.2) / 500) * 500 || 1000;
     const cashCap = Math.max(1000, Math.round((availableCash * 0.35) / 500) * 500);
     recommendedAmount = Math.min(rawTarget, cashCap);
     const remainingCash = Math.max(0, availableCash - recommendedAmount);
-    reason = `Great day! Net profit is ₦${netProfit.toLocaleString()}. Save ₦${recommendedAmount.toLocaleString()} (20%) and keep ₦${remainingCash.toLocaleString()} for restock and bills.`;
+    reason = `Great day! Net profit is ${formatNaira(netProfit)}. Save ${formatNaira(recommendedAmount)} (20%) and keep ${formatNaira(remainingCash)} for restock and bills.`;
   }
 
   // Check local saved status
@@ -90,7 +97,7 @@ export async function getTodaySavingsPlan(localTransactions = []) {
       status,
       recommendedAmount,
       reason,
-      profitPercentage: status === 'SAVE_TODAY' ? 20 : (status === 'SAVE_SMALLER' ? 10 : 0),
+      profitPercentage: status === 'SAVE_TODAY' ? 20 : status === 'SAVE_SMALLER' ? 10 : 0,
     },
     userAction: existingToday?.userAction || {
       status: 'PENDING',
@@ -118,8 +125,8 @@ export async function confirmSavingsDecision(action, customAmount = 0, currentPl
   // Local fallback
   const now = new Date();
   const dayKey = getDayKey(now);
-  let actualSaved = 0;
-  let newStatus = 'SAVED';
+  let actualSaved;
+  let newStatus;
 
   if (action === 'SKIP') {
     newStatus = 'SKIPPED';
@@ -150,7 +157,8 @@ export async function confirmSavingsDecision(action, customAmount = 0, currentPl
   setLocalSavingsRecords(updated);
 
   return {
-    message: newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ₦${actualSaved.toLocaleString()}`,
+    message:
+      newStatus === 'SKIPPED' ? 'Savings skipped for today' : `Saved ${formatNaira(actualSaved)}`,
     record: newRecord,
   };
 }
@@ -164,8 +172,8 @@ export async function getSavingsHistory() {
     if (Array.isArray(res) && res.length > 0) {
       return res;
     }
-  } catch (err) {
-    // fallback to local
+  } catch {
+    // Use local records when the API is unavailable.
   }
   return getLocalSavingsRecords();
 }
@@ -179,8 +187,8 @@ export async function getSavingsStats() {
     if (res && res.totalSaved !== undefined) {
       return res;
     }
-  } catch (err) {
-    // fallback
+  } catch {
+    // Use locally cached records when the API is unavailable.
   }
 
   const local = getLocalSavingsRecords();

@@ -9,9 +9,9 @@ export default function PricingPage({ onNavigate }) {
 
   const handleGetStarted = () => {
     if (onNavigate) {
-      onNavigate("signup");
+      onNavigate('signup');
     } else {
-      navigate("/signup");
+      navigate('/signup');
     }
   };
 
@@ -33,9 +33,9 @@ export default function PricingPage({ onNavigate }) {
       features: [
         'Basic voice entry (up to 50/mo)',
         'Standard reporting dashboard',
-        'Email support'
+        'Email support',
       ],
-      buttonText: 'Start for Free'
+      buttonText: 'Start for Free',
     },
     {
       id: 'Pro',
@@ -48,9 +48,9 @@ export default function PricingPage({ onNavigate }) {
         'Unlimited voice entry',
         'Advanced AI analytics & forecasting',
         'Priority chat support',
-        'Export to popular accounting software'
+        'Export to popular accounting software',
       ],
-      buttonText: 'Get Pro'
+      buttonText: 'Get Pro',
     },
     {
       id: 'Enterprise',
@@ -63,10 +63,10 @@ export default function PricingPage({ onNavigate }) {
         'Everything in Pro',
         'Dedicated account manager',
         'Custom API integration',
-        'On-premise deployment options'
+        'On-premise deployment options',
       ],
-      buttonText: 'Contact Sales'
-    }
+      buttonText: 'Contact Sales',
+    },
   ];
 
   return (
@@ -87,102 +87,127 @@ export default function PricingPage({ onNavigate }) {
       {/* Pricing Cards */}
       <section className="w-full px-4 sm:px-6 lg:px-12 pb-24 max-w-7xl mx-auto flex-1">
         <div className="grid md:grid-cols-3 gap-8 md:gap-6 lg:gap-8 items-stretch pt-8">
-          
           {plans.map((plan) => {
             const isActive = activePlan === plan.id;
 
             return (
-              <div 
+              <div
                 key={plan.id}
                 onClick={() => setActivePlan(plan.id)}
                 className={`cursor-pointer bg-white rounded-2xl md:rounded-[2rem] p-8 md:p-10 flex flex-col transition-all duration-300 ${
-                  isActive 
-                    ? 'border-4 border-[#064E3B] shadow-xl md:-translate-y-4 z-10 relative' 
+                  isActive
+                    ? 'border-4 border-[#064E3B] shadow-xl md:-translate-y-4 z-10 relative'
                     : 'border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-1 opacity-90 hover:opacity-100'
                 }`}
               >
                 {/* Badge for Pro plan */}
                 {plan.badge && (
-                  <div className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-xs font-bold uppercase tracking-widest py-1.5 px-4 rounded-full shadow-md transition-colors ${
-                    isActive ? 'bg-orange-500' : 'bg-gray-400'
-                  }`}>
-                     {plan.badge}
+                  <div
+                    className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-xs font-bold uppercase tracking-widest py-1.5 px-4 rounded-full shadow-md transition-colors ${
+                      isActive ? 'bg-orange-500' : 'bg-gray-400'
+                    }`}
+                  >
+                    {plan.badge}
                   </div>
                 )}
 
-                <h3 className={`text-3xl font-bold mb-2 text-center transition-colors ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}>
+                <h3
+                  className={`text-3xl font-bold mb-2 text-center transition-colors ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}
+                >
                   {plan.title}
                 </h3>
                 <p className="text-gray-500 text-sm font-medium text-center mb-8 h-10">
                   {plan.subtitle}
                 </p>
-                
+
                 <div className="text-center mb-10 h-16 flex items-center justify-center">
-                   {plan.isCustom ? (
-                     <div className="flex flex-col items-center justify-center">
-                        <span className={`text-4xl font-black leading-[1.1] ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}>
-                          {plan.price}
-                        </span>
-                        <div className="text-transparent font-medium mt-1">/mo</div>
-                     </div>
-                   ) : (
-                     <div>
-                        <span className={`text-5xl font-black ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}>
-                          {plan.price}
-                        </span>
-                        <span className="text-gray-500 font-medium">{plan.period}</span>
-                     </div>
-                   )}
+                  {plan.isCustom ? (
+                    <div className="flex flex-col items-center justify-center">
+                      <span
+                        className={`text-4xl font-black leading-[1.1] ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}
+                      >
+                        {plan.price}
+                      </span>
+                      <div className="text-transparent font-medium mt-1">/mo</div>
+                    </div>
+                  ) : (
+                    <div>
+                      <span
+                        className={`text-5xl font-black ${isActive ? 'text-[#064E3B]' : 'text-gray-800'}`}
+                      >
+                        {plan.price}
+                      </span>
+                      <span className="text-gray-500 font-medium">{plan.period}</span>
+                    </div>
+                  )}
                 </div>
 
                 <ul className="space-y-4 mb-10 flex-1">
-                   {plan.features.map((feature, index) => (
-                     <li key={index} className="flex items-start gap-3">
-                        <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 transition-colors ${isActive ? 'text-[#064E3B]' : 'text-gray-400'}`} />
-                        <span className={`text-sm font-medium transition-colors ${isActive ? 'text-gray-800' : 'text-gray-500'}`}>
-                          {feature}
-                        </span>
-                     </li>
-                   ))}
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <CheckCircle2
+                        className={`w-5 h-5 shrink-0 mt-0.5 transition-colors ${isActive ? 'text-[#064E3B]' : 'text-gray-400'}`}
+                      />
+                      <span
+                        className={`text-sm font-medium transition-colors ${isActive ? 'text-gray-800' : 'text-gray-500'}`}
+                      >
+                        {feature}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
 
-                <button 
+                <button
                   onClick={(e) => {
                     e.stopPropagation(); // prevent clicking button from also triggering card click
                     handleGetStarted();
-                  }} 
+                  }}
                   className={`w-full py-3.5 rounded-xl font-bold transition-all ${
-                    isActive 
-                      ? 'bg-[#064E3B] text-white hover:bg-[#043d2e] shadow-lg' 
+                    isActive
+                      ? 'bg-[#064E3B] text-white hover:bg-[#043d2e] shadow-lg'
                       : 'bg-[#EBF3FF] text-[#064E3B] hover:bg-[#dce9fa]'
                   }`}
                 >
-                   {plan.buttonText}
+                  {plan.buttonText}
                 </button>
               </div>
             );
           })}
-
         </div>
       </section>
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white pt-10 pb-10 mt-auto">
-         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-               <span className="text-lg md:text-xl font-extrabold text-[#064E3B]">Stockpile</span>
-            </div>
-            
-            <div className="flex items-center gap-8 text-sm font-bold text-gray-500">
-               <button onClick={() => handleNavClick('privacy_policy')} className="hover:text-gray-900 transition-colors">Privacy Policy</button>
-               <button onClick={() => handleNavClick('terms_of_service')} className="hover:text-gray-900 transition-colors">Terms of Service</button>
-               <button onClick={() => handleNavClick('faqs')} className="hover:text-gray-900 transition-colors">Help Center</button>
-            </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <span className="text-lg md:text-xl font-extrabold text-[#064E3B]">Stockpile</span>
+          </div>
 
-            <div className="text-sm font-semibold text-gray-400">
-               © 2026 Stockpile. All rights reserved.
-            </div>
-         </div>
+          <div className="flex items-center gap-8 text-sm font-bold text-gray-500">
+            <button
+              onClick={() => handleNavClick('privacy_policy')}
+              className="hover:text-gray-900 transition-colors"
+            >
+              Privacy Policy
+            </button>
+            <button
+              onClick={() => handleNavClick('terms_of_service')}
+              className="hover:text-gray-900 transition-colors"
+            >
+              Terms of Service
+            </button>
+            <button
+              onClick={() => handleNavClick('faqs')}
+              className="hover:text-gray-900 transition-colors"
+            >
+              Help Center
+            </button>
+          </div>
+
+          <div className="text-sm font-semibold text-gray-400">
+            © 2026 Stockpile. All rights reserved.
+          </div>
+        </div>
       </footer>
     </div>
   );

@@ -1,13 +1,7 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export default function HomeServiceDrawer({
-  isOpen,
-  onClose,
-  title,
-  subtitle,
-  children,
-}) {
+export default function HomeServiceDrawer({ isOpen, onClose, title, subtitle, children }) {
   // Prevent background body scrolling when drawer is open
   useEffect(() => {
     if (isOpen) {

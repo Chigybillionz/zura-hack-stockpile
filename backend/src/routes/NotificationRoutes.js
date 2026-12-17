@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { protect, protectOrEmail } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 const {
   getNotifications,
   getUnreadCount,
@@ -12,8 +12,8 @@ const {
 } = require('../controllers/NotificationController');
 
 // Settings routes
-router.get('/settings', protectOrEmail, getNotificationSettings);
-router.put('/settings', protectOrEmail, updateNotificationSettings);
+router.get('/settings', protect, getNotificationSettings);
+router.put('/settings', protect, updateNotificationSettings);
 
 // All routes are protected (require JWT)
 router.get('/', protect, getNotifications);

@@ -1,60 +1,60 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 const DATA_POINTS = [
   {
-    id: "voice",
-    title: "Voice Recordings",
-    body: "Used strictly for real-time market command analysis and sentiment detection.",
-    icon: "mic",
+    id: 'voice',
+    title: 'Voice Recordings',
+    body: 'Used strictly for real-time market command analysis and sentiment detection.',
+    icon: 'mic',
   },
   {
-    id: "location",
-    title: "Location",
-    body: "To optimize server latency and provide region-specific market news and alerts.",
-    icon: "pin",
+    id: 'location',
+    title: 'Location',
+    body: 'To optimize server latency and provide region-specific market news and alerts.',
+    icon: 'pin',
   },
   {
-    id: "email",
-    title: "Email Address",
-    body: "Used for account authentication, important notifications, and communication related to your account.",
-    icon: "mail",
+    id: 'email',
+    title: 'Email Address',
+    body: 'Used for account authentication, important notifications, and communication related to your account.',
+    icon: 'mail',
   },
 ];
 
 const USAGE_POINTS = [
   {
-    id: "ai",
-    title: "AI Analysis",
-    body: "Your voice prompts are converted to text and processed locally where possible to ensure your strategies remain yours alone.",
+    id: 'ai',
+    title: 'AI Analysis',
+    body: 'Your voice prompts are converted to text and processed locally where possible to ensure your strategies remain yours alone.',
   },
   {
-    id: "security",
-    title: "Institutional Security",
-    body: "We employ 256-bit AES encryption for all data at rest and TLS 1.3 for all data in transit, mirroring the standards of global financial institutions.",
+    id: 'security',
+    title: 'Institutional Security',
+    body: 'We employ 256-bit AES encryption for all data at rest and TLS 1.3 for all data in transit, mirroring the standards of global financial institutions.',
   },
   {
-    id: "fraud",
-    title: "Fraud Prevention",
-    body: "Real-time location data helps us identify unauthorized login attempts from unfamiliar geographic regions.",
+    id: 'fraud',
+    title: 'Fraud Prevention',
+    body: 'Real-time location data helps us identify unauthorized login attempts from unfamiliar geographic regions.',
   },
 ];
 
 const RIGHTS = [
   {
-    id: "portability",
-    title: "Data Portability",
-    body: "Request a copy of all your trade history and profile data at any time.",
-    icon: "download",
-    tone: "neutral",
-    target: "data_portability",
+    id: 'portability',
+    title: 'Data Portability',
+    body: 'Request a copy of all your trade history and profile data at any time.',
+    icon: 'download',
+    tone: 'neutral',
+    target: 'data_portability',
   },
   {
-    id: "erasure",
-    title: "Right to Erasure",
-    body: "Request permanent deletion of your account and all associated voice data.",
-    icon: "trash",
-    tone: "danger",
-    target: "delete_data",
+    id: 'erasure',
+    title: 'Right to Erasure',
+    body: 'Request permanent deletion of your account and all associated voice data.',
+    icon: 'trash',
+    tone: 'danger',
+    target: 'delete_data',
   },
 ];
 
@@ -89,7 +89,9 @@ function Icon({ name }) {
         <path d="m8.5 12 2.5 2.5 4.5-5" />
       </>
     ),
-    rights: <path d="M12 3 5 6v5c0 4.2 2.9 7.7 7 9 4.1-1.3 7-4.8 7-9V6l-7-3ZM9.5 12l1.8 1.8 3.5-3.8" />,
+    rights: (
+      <path d="M12 3 5 6v5c0 4.2 2.9 7.7 7 9 4.1-1.3 7-4.8 7-9V6l-7-3ZM9.5 12l1.8 1.8 3.5-3.8" />
+    ),
     download: <path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" />,
     trash: (
       <>
@@ -129,7 +131,7 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
   const dismiss = () => {
     if (onClose) onClose();
     else if (onBack) onBack();
-    else if (onNavigate) onNavigate("profile");
+    else if (onNavigate) onNavigate('profile');
   };
 
   const handleAccept = () => {
@@ -143,12 +145,7 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
     <main className="privacy-page" aria-label="Privacy policy">
       <section className="privacy-shell">
         <header className="privacy-topbar">
-          <button
-            className="privacy-back"
-            type="button"
-            aria-label="Go back"
-            onClick={dismiss}
-          >
+          <button className="privacy-back" type="button" aria-label="Go back" onClick={dismiss}>
             <Icon name="back" />
           </button>
           <h1>Privacy Policy</h1>
@@ -190,10 +187,9 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
               How We Use Your Data
             </h3>
             <p className="privacy-lead">
-              Stockpile leverages your information to create a bespoke
-              trading environment. Our proprietary AI models analyze
-              high-frequency data to provide you with a competitive edge in the
-              Nigerian markets.
+              Stockpile leverages your information to create a bespoke trading environment. Our
+              proprietary AI models analyze high-frequency data to provide you with a competitive
+              edge in the Nigerian markets.
             </p>
 
             <ul className="privacy-usage">
@@ -213,8 +209,8 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
           <section className="privacy-compliance">
             <h3>Compliance Guaranteed</h3>
             <p>
-              We strictly adhere to the Nigeria Data Protection Act (NDPA) and
-              global GDPR standards for maximum transparency.
+              We strictly adhere to the Nigeria Data Protection Act (NDPA) and global GDPR standards
+              for maximum transparency.
             </p>
           </section>
 
@@ -247,7 +243,11 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
                     <small>{isLoggedIn ? right.body : 'Login to access this feature'}</small>
                   </span>
                   <span className="privacy-right-chevron">
-                    {!isLoggedIn && <span style={{fontSize: '12px', color: '#666', marginRight: '8px'}}>🔒</span>}
+                    {!isLoggedIn && (
+                      <span style={{ fontSize: '12px', color: '#666', marginRight: '8px' }}>
+                        🔒
+                      </span>
+                    )}
                     <Icon name="chevron" />
                   </span>
                 </button>
@@ -257,8 +257,7 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
 
           <section className="privacy-footnote">
             <p>
-              Have questions about our privacy practices? Our compliance team is
-              available 24/7.
+              Have questions about our privacy practices? Our compliance team is available 24/7.
             </p>
             <a className="privacy-mail" href="mailto:privacy@stockpile.ai">
               <Icon name="mail" />
@@ -268,12 +267,12 @@ export default function PrivacyPolicy({ onNavigate, onClose, onBack }) {
         </div>
 
         <footer className="privacy-footer">
-          <button 
-            className={`privacy-accept ${isAccepted ? 'is-accepted' : ''}`} 
-            type="button" 
+          <button
+            className={`privacy-accept ${isAccepted ? 'is-accepted' : ''}`}
+            type="button"
             onClick={handleAccept}
           >
-            <span>{isAccepted ? "Confirmed" : "I Understand"}</span>
+            <span>{isAccepted ? 'Confirmed' : 'I Understand'}</span>
             <Icon name="checkmark" />
           </button>
           <small>By clicking, you confirm you have read the policy.</small>

@@ -5,13 +5,17 @@ services:
     env: node
     plan: free
     rootDir: backend
-    buildCommand: npm install
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 20.19.5
+      - key: CORS_ORIGINS
+        value: https://zura-hack-stockpile.vercel.app,http://localhost:3000,http://localhost:5173
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET

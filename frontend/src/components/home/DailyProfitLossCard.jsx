@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import {
-  Eye,
-  EyeOff,
-  Lock,
-  ChevronRight,
-  PiggyBank,
-} from 'lucide-react';
+import { Eye, EyeOff, Lock, ChevronRight, PiggyBank } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { calculateFinancials, filterTodayTransactions } from '../../services/financialEngine';
+import { formatNaira } from '../../utils/format';
 
 export default function DailyProfitLossCard({
   moneyIn = 0,
@@ -41,15 +36,26 @@ export default function DailyProfitLossCard({
 
   // Audited Financial Calculations: True Profit vs Cash Flow
   const todayFinancials = calculateFinancials(filterTodayTransactions(transactionsList || []));
-  const effectiveProfit = netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
-  const effectiveRevenue = salesRevenue !== null && salesRevenue !== undefined ? salesRevenue : (todayFinancials.salesRevenue || moneyIn);
-  const effectiveCogs = totalCogs !== null && totalCogs !== undefined ? totalCogs : todayFinancials.totalCogs;
-  const effectiveOpex = operatingExpenses !== null && operatingExpenses !== undefined ? operatingExpenses : todayFinancials.operatingExpenses;
+  const effectiveProfit =
+    netProfit !== null && netProfit !== undefined ? netProfit : todayFinancials.netProfit;
+  const effectiveRevenue =
+    salesRevenue !== null && salesRevenue !== undefined
+      ? salesRevenue
+      : todayFinancials.salesRevenue || moneyIn;
+  const effectiveCogs =
+    totalCogs !== null && totalCogs !== undefined ? totalCogs : todayFinancials.totalCogs;
+  const effectiveOpex =
+    operatingExpenses !== null && operatingExpenses !== undefined
+      ? operatingExpenses
+      : todayFinancials.operatingExpenses;
   const effectiveCostAndExpenses = effectiveCogs + effectiveOpex;
-  const effectiveNetCashFlow = netCashFlow !== null && netCashFlow !== undefined ? netCashFlow : (todayFinancials.netCashFlow || (moneyIn - moneyOut));
+  const effectiveNetCashFlow =
+    netCashFlow !== null && netCashFlow !== undefined
+      ? netCashFlow
+      : todayFinancials.netCashFlow || moneyIn - moneyOut;
   const isProfit = effectiveProfit >= 0;
 
-  const fmtCurrency = (n) => `₦${Math.abs(Math.round(n || 0)).toLocaleString('en-NG')}`;
+  const fmtCurrency = (n) => formatNaira(n, { absolute: true, round: true });
 
   return (
     <section style={{ padding: '4px 20px 14px 20px' }}>
@@ -88,7 +94,14 @@ export default function DailyProfitLossCard({
         />
 
         {/* Section Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isCardLocked ? 0 : 14 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: isCardLocked ? 0 : 14,
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span
               style={{
@@ -164,7 +177,6 @@ export default function DailyProfitLossCard({
                 <span>Hide Card</span>
               </button>
             )}
-
           </div>
         </div>
 
@@ -212,7 +224,14 @@ export default function DailyProfitLossCard({
                 <Lock size={20} />
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.2px' }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 800,
+                    color: '#ffffff',
+                    letterSpacing: '-0.2px',
+                  }}
+                >
                   Daily Profit Figures Locked
                 </div>
                 <div style={{ fontSize: 11, color: 'rgba(255, 255, 255, 0.75)', marginTop: 2 }}>
@@ -252,15 +271,32 @@ export default function DailyProfitLossCard({
                     letterSpacing: '-1px',
                     margin: 0,
                     lineHeight: 1.1,
-                    color: (effectiveRevenue === 0 && effectiveCostAndExpenses === 0) ? '#a7f3d0' : isProfit ? '#4ade80' : '#fca5a5',
+                    color:
+                      effectiveRevenue === 0 && effectiveCostAndExpenses === 0
+                        ? '#a7f3d0'
+                        : isProfit
+                          ? '#4ade80'
+                          : '#fca5a5',
                   }}
                 >
-                  {(effectiveRevenue === 0 && effectiveCostAndExpenses === 0) ? '₦0' : `${isProfit ? '+' : '-'}${fmtCurrency(effectiveProfit)}`}
+                  {effectiveRevenue === 0 && effectiveCostAndExpenses === 0
+                    ? '₦0'
+                    : `${isProfit ? '+' : '-'}${fmtCurrency(effectiveProfit)}`}
                 </h2>
                 <span
                   style={{
-                    background: (effectiveRevenue === 0 && effectiveCostAndExpenses === 0) ? '#064e3b' : isProfit ? '#14532d' : '#7f1d1d',
-                    color: (effectiveRevenue === 0 && effectiveCostAndExpenses === 0) ? '#a7f3d0' : isProfit ? '#86efac' : '#fecaca',
+                    background:
+                      effectiveRevenue === 0 && effectiveCostAndExpenses === 0
+                        ? '#064e3b'
+                        : isProfit
+                          ? '#14532d'
+                          : '#7f1d1d',
+                    color:
+                      effectiveRevenue === 0 && effectiveCostAndExpenses === 0
+                        ? '#a7f3d0'
+                        : isProfit
+                          ? '#86efac'
+                          : '#fecaca',
                     padding: '3px 8px',
                     borderRadius: 8,
                     fontSize: 11,
@@ -269,11 +305,11 @@ export default function DailyProfitLossCard({
                     letterSpacing: 1,
                   }}
                 >
-                  {(effectiveRevenue === 0 && effectiveCostAndExpenses === 0)
+                  {effectiveRevenue === 0 && effectiveCostAndExpenses === 0
                     ? 'READY FOR TODAY 🏁'
                     : isProfit
-                    ? t('home_profit_verdict', 'PROFIT (GAIN) TODAY 🎉')
-                    : t('home_loss_verdict', 'OUTFLOW / LOSS TODAY ⚠️')}
+                      ? t('home_profit_verdict', 'PROFIT (GAIN) TODAY 🎉')
+                      : t('home_loss_verdict', 'OUTFLOW / LOSS TODAY ⚠️')}
                 </span>
               </div>
 
@@ -286,11 +322,11 @@ export default function DailyProfitLossCard({
                   lineHeight: 1.4,
                 }}
               >
-                {(effectiveRevenue === 0 && effectiveCostAndExpenses === 0)
+                {effectiveRevenue === 0 && effectiveCostAndExpenses === 0
                   ? 'No money in or money out logged yet today. Tap the mic to record your first sale or expense!'
                   : isProfit
-                  ? `Sales revenue was ${fmtCurrency(effectiveRevenue)}. Cost of goods sold was ${fmtCurrency(effectiveCogs)} and shop expenses were ${fmtCurrency(effectiveOpex)}. Real net profit is ${fmtCurrency(effectiveProfit)}.`
-                  : `Cost of goods (${fmtCurrency(effectiveCogs)}) and expenses (${fmtCurrency(effectiveOpex)}) exceeded sales revenue (${fmtCurrency(effectiveRevenue)}) today.`}
+                    ? `Sales revenue was ${fmtCurrency(effectiveRevenue)}. Cost of goods sold was ${fmtCurrency(effectiveCogs)} and shop expenses were ${fmtCurrency(effectiveOpex)}. Real net profit is ${fmtCurrency(effectiveProfit)}.`
+                    : `Cost of goods (${fmtCurrency(effectiveCogs)}) and expenses (${fmtCurrency(effectiveOpex)}) exceeded sales revenue (${fmtCurrency(effectiveRevenue)}) today.`}
               </p>
             </div>
 
@@ -310,7 +346,14 @@ export default function DailyProfitLossCard({
             >
               {/* Step 1: Sales Revenue */}
               <div style={{ textAlign: 'left' }}>
-                <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 700,
+                    color: '#94a3b8',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   1. Sales Revenue
                 </span>
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#4ade80' }}>
@@ -323,7 +366,14 @@ export default function DailyProfitLossCard({
 
               {/* Step 2: Cost of Goods & Expenses */}
               <div style={{ textAlign: 'left' }}>
-                <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 700,
+                    color: '#94a3b8',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   2. Cost & Expenses
                 </span>
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#f87171' }}>
@@ -336,13 +386,26 @@ export default function DailyProfitLossCard({
 
               {/* Step 3: Real Net Profit */}
               <div style={{ textAlign: 'left' }}>
-                <span style={{ fontSize: 9, fontWeight: 700, color: isProfit ? '#86efac' : '#fca5a5', textTransform: 'uppercase' }}>
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 700,
+                    color: isProfit ? '#86efac' : '#fca5a5',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   3. Net Profit
                 </span>
-                <div style={{ fontSize: 15, fontWeight: 900, color: isProfit ? '#34d399' : '#f87171' }}>
-                  {isProfit ? `+${fmtCurrency(effectiveProfit)}` : `-${fmtCurrency(effectiveProfit)}`}
+                <div
+                  style={{ fontSize: 15, fontWeight: 900, color: isProfit ? '#34d399' : '#f87171' }}
+                >
+                  {isProfit
+                    ? `+${fmtCurrency(effectiveProfit)}`
+                    : `-${fmtCurrency(effectiveProfit)}`}
                 </div>
-                <span style={{ fontSize: 10, fontWeight: 700, color: isProfit ? '#86efac' : '#fca5a5' }}>
+                <span
+                  style={{ fontSize: 10, fontWeight: 700, color: isProfit ? '#86efac' : '#fca5a5' }}
+                >
                   {isProfit ? 'Gain' : 'Loss'}
                 </span>
               </div>
@@ -361,15 +424,24 @@ export default function DailyProfitLossCard({
                 gap: 4,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <span style={{ fontWeight: 600 }}>Cash In Drawer / Flow:</span>
-                <span style={{ fontWeight: 800, color: effectiveNetCashFlow >= 0 ? '#86efac' : '#fca5a5' }}>
-                  {effectiveNetCashFlow >= 0 ? '+' : '-'}{fmtCurrency(effectiveNetCashFlow)}
+                <span
+                  style={{
+                    fontWeight: 800,
+                    color: effectiveNetCashFlow >= 0 ? '#86efac' : '#fca5a5',
+                  }}
+                >
+                  {effectiveNetCashFlow >= 0 ? '+' : '-'}
+                  {fmtCurrency(effectiveNetCashFlow)}
                 </span>
               </div>
               {todayFinancials.inventoryPurchases > 0 && (
                 <div style={{ fontSize: 10.5, color: '#a7f3d0' }}>
-                  📦 {fmtCurrency(todayFinancials.inventoryPurchases)} spent on supplier purchases (goods for resale, not lost!)
+                  📦 {fmtCurrency(todayFinancials.inventoryPurchases)} spent on supplier purchases
+                  (goods for resale, not lost!)
                 </div>
               )}
             </div>
@@ -394,9 +466,31 @@ export default function DailyProfitLossCard({
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
                   <PiggyBank size={14} color="#86efac" />
-                  <span>Savings Advice: Suggested to take home <strong>{fmtCurrency(Math.min(Math.max(500, Math.round((effectiveProfit * 0.2) / 500) * 500), Math.max(1000, Math.round(((todayFinancials.availableCash || 0) * 0.35) / 500) * 500)))}</strong></span>
+                  <span>
+                    Savings Advice: Suggested to take home{' '}
+                    <strong>
+                      {fmtCurrency(
+                        Math.min(
+                          Math.max(500, Math.round((effectiveProfit * 0.2) / 500) * 500),
+                          Math.max(
+                            1000,
+                            Math.round(((todayFinancials.availableCash || 0) * 0.35) / 500) * 500,
+                          ),
+                        ),
+                      )}
+                    </strong>
+                  </span>
                 </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10.5, color: '#86efac', fontWeight: 800 }}>
+                <span
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: 10.5,
+                    color: '#86efac',
+                    fontWeight: 800,
+                  }}
+                >
                   View Advice <ChevronRight size={13} />
                 </span>
               </div>

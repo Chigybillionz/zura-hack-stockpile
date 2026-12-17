@@ -5,9 +5,9 @@ export default function FinalCTA({ onNavigate }) {
   const { t } = useLanguage();
   const handleGetStarted = () => {
     if (onNavigate) {
-      onNavigate("signup");
+      onNavigate('signup');
     } else if (window.navigate) {
-      window.navigate("/signup");
+      window.navigate('/signup');
     }
   };
 
@@ -36,7 +36,8 @@ export default function FinalCTA({ onNavigate }) {
           {/* Kicker */}
           <div
             data-reveal="cta-entrance"
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-green-200 text-xs font-bold uppercase tracking-wider mb-8">
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-green-200 text-xs font-bold uppercase tracking-wider mb-8"
+          >
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
@@ -49,7 +50,8 @@ export default function FinalCTA({ onNavigate }) {
 
           <h2
             data-reveal="cta-entrance"
-            className="text-3xl md:text-4xl lg:text-5xl font-extrabold mb-6 md:mb-8 tracking-tight">
+            className="text-3xl md:text-4xl lg:text-5xl font-extrabold mb-6 md:mb-8 tracking-tight"
+          >
             {t('landing_cta_title1') || 'Join the Future of'}
             <br />
             {t('landing_cta_title2') || 'Market Trading Today'}
@@ -57,26 +59,33 @@ export default function FinalCTA({ onNavigate }) {
 
           <p
             data-reveal="cta-entrance"
-            className="text-green-100 max-w-2xl mx-auto mb-10 md:mb-12 text-base md:text-lg font-medium leading-relaxed">
-            {t('landing_cta_subtitle') || 'Stop stressing over lost receipts and confused ledgers. Let your voice do the bookkeeping while you focus on growing your business.'}
+            className="text-green-100 max-w-2xl mx-auto mb-10 md:mb-12 text-base md:text-lg font-medium leading-relaxed"
+          >
+            {t('landing_cta_subtitle') ||
+              'Stop stressing over lost receipts and confused ledgers. Let your voice do the bookkeeping while you focus on growing your business.'}
           </p>
 
           {/* CTA Buttons */}
           <div
             data-reveal="cta-entrance"
-            className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          >
             <button
               onClick={handleGetStarted}
               className="bg-white text-[#064E3B] px-8 py-4 md:px-10 md:py-5 rounded-2xl font-bold text-base md:text-lg flex items-center gap-3 mx-auto hover:bg-gray-100 hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl group-hover:animate-pulse-hover"
             >
               {t('landing_cta_create_account') || 'Create Free Account'}
-              <ArrowRight size={22} strokeWidth={2.5} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight
+                size={22}
+                strokeWidth={2.5}
+                className="group-hover:translate-x-1 transition-transform"
+              />
             </button>
             <button
               className="text-white border border-white/30 px-8 py-4 md:px-10 md:py-5 rounded-2xl font-bold text-base md:text-lg flex items-center gap-3 mx-auto hover:bg-white/10 transition-all duration-300"
               onClick={() => {
-                if (onNavigate) onNavigate("features");
-                else navigate("/features");
+                if (onNavigate) onNavigate('features');
+                else navigate('/features');
               }}
             >
               {t('landing_cta_learn_more') || 'Learn More'}
@@ -86,7 +95,8 @@ export default function FinalCTA({ onNavigate }) {
           {/* Trust indicators */}
           <div
             data-reveal="cta-entrance"
-            className="flex flex-wrap items-center justify-center gap-8 mt-10 md:mt-12">
+            className="flex flex-wrap items-center justify-center gap-8 mt-10 md:mt-12"
+          >
             <div className="flex items-center gap-2 text-green-200/80 text-sm">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path

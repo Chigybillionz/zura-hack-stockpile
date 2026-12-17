@@ -35,7 +35,7 @@ const notificationSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound index for efficient queries: user's unread notifications, newest first

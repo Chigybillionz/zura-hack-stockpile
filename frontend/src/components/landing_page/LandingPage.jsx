@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import StockpileHero from './StockpileHero';
 import ProductShowcaseSection from './ProductShowcaseSection';
 import VoiceAISection from './VoiceAISection';

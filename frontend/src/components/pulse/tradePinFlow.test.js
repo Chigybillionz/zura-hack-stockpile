@@ -1,24 +1,24 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import { createTransactionCommitter } from "./tradePinFlow.js";
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createTransactionCommitter } from './tradePinFlow.js';
 
-test("a confirmed transaction is verified, saved, and completed only once", async () => {
+test('a confirmed transaction is verified, saved, and completed only once', async () => {
   const committer = createTransactionCommitter();
   const events = [];
   let releaseAuthorization;
   const authorizationGate = new Promise((resolve) => {
     releaseAuthorization = resolve;
   });
-  const transaction = { id: "tx-1" };
+  const transaction = { id: 'tx-1' };
 
   const commit = () =>
     committer({
       authorize: async () => {
-        events.push("verify");
+        events.push('verify');
         await authorizationGate;
       },
       save: async () => {
-        events.push("save");
+        events.push('save');
         return transaction;
       },
       onComplete: (entry) => {
@@ -31,14 +31,14 @@ test("a confirmed transaction is verified, saved, and completed only once", asyn
   releaseAuthorization();
 
   assert.deepEqual(await Promise.all([firstSubmission, duplicateSubmission]), [true, false]);
-  assert.deepEqual(events, ["verify", "save", "home:tx-1"]);
+  assert.deepEqual(events, ['verify', 'save', 'home:tx-1']);
   assert.equal(await commit(), false);
-  assert.deepEqual(events, ["verify", "save", "home:tx-1"]);
+  assert.deepEqual(events, ['verify', 'save', 'home:tx-1']);
 });
 
-test("a failed save can be retried without treating it as completed", async () => {
+test('a failed save can be retried without treating it as completed', async () => {
   const committer = createTransactionCommitter();
-  const saveError = new Error("Save failed");
+  const saveError = new Error('Save failed');
 
   await assert.rejects(
     committer({
@@ -46,14 +46,14 @@ test("a failed save can be retried without treating it as completed", async () =
       save: async () => {
         throw saveError;
       },
-      onComplete: () => assert.fail("failed saves must not navigate home"),
+      onComplete: () => assert.fail('failed saves must not navigate home'),
     }),
     saveError,
   );
 
   const completed = await committer({
     authorize: async () => {},
-    save: async () => ({ id: "tx-2" }),
+    save: async () => ({ id: 'tx-2' }),
     onComplete: () => {},
   });
 

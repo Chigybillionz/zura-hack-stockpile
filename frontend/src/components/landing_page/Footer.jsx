@@ -1,4 +1,3 @@
-import React from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function Footer({ onNavigate }) {
@@ -59,7 +58,7 @@ export default function Footer({ onNavigate }) {
             <p className="text-sm text-gray-500 leading-relaxed mb-5 max-w-sm">
               {getCopy(
                 'landing_footer_desc',
-                'Voice-first bookkeeping, sales ledger, and debtor management built for fast-moving shops and traders across Africa.'
+                'Voice-first bookkeeping, sales ledger, and debtor management built for fast-moving shops and traders across Africa.',
               )}
             </p>
 
@@ -214,7 +213,10 @@ export default function Footer({ onNavigate }) {
         <div className="border-t border-gray-200/80 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500">
           <div className="text-center md:text-left">
             <p className="font-medium">
-              {getCopy('landing_footer_rights', '© 2026 Stockpile Technologies Ltd. All rights reserved.')}
+              {getCopy(
+                'landing_footer_rights',
+                '© 2026 Stockpile Technologies Ltd. All rights reserved.',
+              )}
             </p>
             <p className="mt-1 text-[11px] text-gray-400">
               <a
@@ -233,8 +235,8 @@ export default function Footer({ onNavigate }) {
                 className="hover:text-emerald-700 transition-colors"
               >
                 Realtime
-              </a>
-              {' '}and{' '}
+              </a>{' '}
+              and{' '}
               <a
                 href="https://icons8.com/icon/2672/voice"
                 target="_blank"

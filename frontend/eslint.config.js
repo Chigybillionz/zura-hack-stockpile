@@ -13,6 +13,20 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
+    rules: {
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowExportNames: [
+            'LANGUAGE_IDS',
+            'DEFAULT_LANGUAGE',
+            'STORAGE_KEY',
+            'resolveUserLanguage',
+            'useLanguage',
+          ],
+        },
+      ],
+    },
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },

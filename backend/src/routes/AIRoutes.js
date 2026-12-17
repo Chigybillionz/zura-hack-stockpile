@@ -6,16 +6,16 @@ const {
   getCoachSnapshot,
   askBusinessCoach,
 } = require('../controllers/AIGeminiController');
-const { protect, protectOrEmail } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
 // POST /api/ai/analyze-voice (protected - each call spends shared AI quota)
 router.post('/analyze-voice', protect, transcribeAndAnalyze);
 
 // GET /api/ai/coach (live ledger snapshot for Voice AI Business Coach)
-router.get('/coach', protectOrEmail, getCoachSnapshot);
+router.get('/coach', protect, getCoachSnapshot);
 
 // POST /api/ai/coach (ask your ledger by voice or text)
-router.post('/coach', protectOrEmail, askBusinessCoach);
+router.post('/coach', protect, askBusinessCoach);
 
 // GET /api/ai/summary?period=daily|weekly|monthly (protected - uses the
 // logged-in user's transactions)

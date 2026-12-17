@@ -1,0 +1,11 @@
+node_modules/
+**/node_modules/
+**/dist/
+build.log
+**/package-lock.json
+frontend/src/App.css
+frontend/src/components/home/QuickActionsGrid.jsx
+frontend/src/components/layout/MobileMenu.jsx
+frontend/src/components/layout/Sidebar.jsx
+frontend/src/styles/responsive.css
+frontend/src/components/icons/

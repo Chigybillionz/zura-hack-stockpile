@@ -103,20 +103,26 @@ export const sendResetCode = async (email) => {
  * Verifies the 4-digit reset code
  */
 export const verifyResetCode = async (email, code) => {
-  return apiClient('/welcome-auth/forgot-pin/verify-code', {
+  const result = await apiClient('/welcome-auth/forgot-pin/verify-code', {
     method: 'POST',
     body: JSON.stringify({ email, code }),
   });
+  sessionStorage.setItem('pinRecoveryToken', result.resetToken);
+  return result;
 };
 
 /**
  * Sets a new trade PIN using a verified reset code
  */
 export const resetPin = async (email, code, newPin) => {
-  return apiClient('/welcome-auth/forgot-pin/reset-pin', {
+  const resetToken = sessionStorage.getItem('pinRecoveryToken');
+  const result = await apiClient('/welcome-auth/forgot-pin/reset-pin', {
     method: 'POST',
-    body: JSON.stringify({ email, code, newPin }),
+    headers: { Authorization: `Bearer ${resetToken || ''}` },
+    body: JSON.stringify({ newPin }),
   });
+  sessionStorage.removeItem('pinRecoveryToken');
+  return result;
 };
 
 /**
@@ -133,20 +139,26 @@ export const sendPasswordResetCode = async (email) => {
  * Verifies the 4-digit password reset code
  */
 export const verifyPasswordResetCode = async (email, code) => {
-  return apiClient('/welcome-auth/forgot-password/verify-code', {
+  const result = await apiClient('/welcome-auth/forgot-password/verify-code', {
     method: 'POST',
     body: JSON.stringify({ email, code }),
   });
+  sessionStorage.setItem('passwordRecoveryToken', result.resetToken);
+  return result;
 };
 
 /**
  * Resets the account password using a verified code
  */
 export const resetPassword = async (email, code, newPassword) => {
-  return apiClient('/welcome-auth/forgot-password/reset-password', {
+  const resetToken = sessionStorage.getItem('passwordRecoveryToken');
+  const result = await apiClient('/welcome-auth/forgot-password/reset-password', {
     method: 'POST',
-    body: JSON.stringify({ email, code, newPassword }),
+    headers: { Authorization: `Bearer ${resetToken || ''}` },
+    body: JSON.stringify({ newPassword }),
   });
+  sessionStorage.removeItem('passwordRecoveryToken');
+  return result;
 };
 
 /**

@@ -9,7 +9,9 @@ const DEFAULT_COUNTRY_CODE = '234'; // Nigeria
 function normalizeWhatsAppNumber(raw, defaultCountryCode = DEFAULT_COUNTRY_CODE) {
   if (raw === undefined || raw === null) return null;
 
-  let digits = String(raw).trim().replace(/[^\d+]/g, '');
+  let digits = String(raw)
+    .trim()
+    .replace(/[^\d+]/g, '');
   if (!digits) return null;
 
   if (digits.startsWith('+')) digits = digits.slice(1);
@@ -21,7 +23,7 @@ function normalizeWhatsAppNumber(raw, defaultCountryCode = DEFAULT_COUNTRY_CODE)
   // Local format: 0803 123 4567
   if (digits.startsWith('0')) {
     digits = defaultCountryCode + digits.slice(1);
-  // Local format without the leading zero: 803 123 4567
+    // Local format without the leading zero: 803 123 4567
   } else if (digits.length === 10) {
     digits = defaultCountryCode + digits;
   }

@@ -6,11 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  * first intersection and the flag stays true.
  * Falls back to the visible state when the observer or motion is unavailable.
  */
-export default function useInView({
-  threshold = 0.15,
-  rootMargin = '0px',
-  once = true,
-} = {}) {
+export default function useInView({ threshold = 0.15, rootMargin = '0px', once = true } = {}) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
@@ -37,7 +33,7 @@ export default function useInView({
           }
         });
       },
-      { threshold, rootMargin }
+      { threshold, rootMargin },
     );
 
     observer.observe(el);

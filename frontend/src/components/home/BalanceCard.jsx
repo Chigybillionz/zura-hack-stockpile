@@ -19,7 +19,7 @@ export default function BalanceCard({
     const abs = Math.abs(val);
     const sign = val < 0 ? '-' : '';
     if (abs >= 1_000_000) return `${sign}₦${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`;
-    if (abs >= 1_000)     return `${sign}₦${Math.round(abs / 1_000)}k`;
+    if (abs >= 1_000) return `${sign}₦${Math.round(abs / 1_000)}k`;
     return `${sign}₦${abs}`;
   };
 
@@ -32,17 +32,33 @@ export default function BalanceCard({
       .replace(/_+/g, '_')
       .replace(/^_|_$/g, '');
 
-  const displayRevenue = salesRevenue !== null && salesRevenue !== undefined ? salesRevenue : moneyIn;
-  const displayExpenses = operatingExpenses !== null && operatingExpenses !== undefined ? operatingExpenses : moneyOut;
+  const displayRevenue =
+    salesRevenue !== null && salesRevenue !== undefined ? salesRevenue : moneyIn;
+  const displayExpenses =
+    operatingExpenses !== null && operatingExpenses !== undefined ? operatingExpenses : moneyOut;
   const hasProfitData = netProfit !== null && netProfit !== undefined;
 
   return (
     <section style={{ padding: '8px 20px 12px 20px' }}>
-
       {/* ── Stockpile sub-heading with Payment Action ── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 16,
+        }}
+      >
         <div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: '#1a1a1a', margin: 0, letterSpacing: '-0.3px' }}>
+          <h2
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#1a1a1a',
+              margin: 0,
+              letterSpacing: '-0.3px',
+            }}
+          >
             Stockpile
           </h2>
           <p style={{ fontSize: 13, color: '#777', margin: '2px 0 0', fontWeight: 500 }}>
@@ -109,7 +125,6 @@ export default function BalanceCard({
 
       {/* ── Three metric cards ── */}
       <div style={{ display: 'flex', gap: 10 }}>
-
         {/* MONEY IN / REVENUE */}
         <div
           style={{
@@ -128,10 +143,26 @@ export default function BalanceCard({
             minHeight: 105,
           }}
         >
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: 1.5 }}>
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              color: '#aaa',
+              textTransform: 'uppercase',
+              letterSpacing: 1.5,
+            }}
+          >
             {t('home_money_in', 'SALES REVENUE')}
           </span>
-          <span style={{ fontSize: 22, fontWeight: 800, color: '#1a1a1a', letterSpacing: '-0.5px', lineHeight: 1 }}>
+          <span
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#1a1a1a',
+              letterSpacing: '-0.5px',
+              lineHeight: 1,
+            }}
+          >
             {fmt(displayRevenue)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 'auto' }}>
@@ -157,15 +188,33 @@ export default function BalanceCard({
             minHeight: 105,
           }}
         >
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: 1.5 }}>
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              color: '#aaa',
+              textTransform: 'uppercase',
+              letterSpacing: 1.5,
+            }}
+          >
             {t('home_money_out', 'SHOP EXPENSES')}
           </span>
-          <span style={{ fontSize: 22, fontWeight: 800, color: '#d32f2f', letterSpacing: '-0.5px', lineHeight: 1 }}>
+          <span
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#d32f2f',
+              letterSpacing: '-0.5px',
+              lineHeight: 1,
+            }}
+          >
             {fmt(displayExpenses)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 'auto' }}>
             <TrendingDown size={13} strokeWidth={2.5} color="#d32f2f" />
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#d32f2f' }}>Operating Outflow</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#d32f2f' }}>
+              Operating Outflow
+            </span>
           </div>
         </div>
 
@@ -186,20 +235,45 @@ export default function BalanceCard({
             minHeight: 105,
           }}
         >
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: 1.5 }}>
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              color: '#aaa',
+              textTransform: 'uppercase',
+              letterSpacing: 1.5,
+            }}
+          >
             {t('home_balance', 'AVAILABLE CASH')}
           </span>
-          <span style={{ fontSize: 22, fontWeight: 800, color: '#1a1a1a', letterSpacing: '-0.5px', lineHeight: 1 }}>
+          <span
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#1a1a1a',
+              letterSpacing: '-0.5px',
+              lineHeight: 1,
+            }}
+          >
             {fmt(balance)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 'auto' }}>
-            <BarChart2 size={13} strokeWidth={2.5} color={hasProfitData ? (netProfit >= 0 ? '#1a7a3f' : '#d32f2f') : '#888'} />
-            <span style={{ fontSize: 11, fontWeight: 700, color: hasProfitData ? (netProfit >= 0 ? '#1a7a3f' : '#d32f2f') : '#888' }}>
+            <BarChart2
+              size={13}
+              strokeWidth={2.5}
+              color={hasProfitData ? (netProfit >= 0 ? '#1a7a3f' : '#d32f2f') : '#888'}
+            />
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: hasProfitData ? (netProfit >= 0 ? '#1a7a3f' : '#d32f2f') : '#888',
+              }}
+            >
               {hasProfitData ? `Net: ${netProfit >= 0 ? '+' : ''}${fmt(netProfit)}` : 'In Hand'}
             </span>
           </div>
         </div>
-
       </div>
     </section>
   );

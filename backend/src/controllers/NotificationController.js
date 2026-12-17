@@ -1,6 +1,5 @@
 const Notification = require('../models/Notification');
 const NotificationSettings = require('../models/NotificationSettings');
-const WelcomeUser = require('../models/WelcomeUser');
 
 // @desc    Get all notifications for the logged-in user
 // @route   GET /api/notifications
@@ -38,14 +37,10 @@ const getUnreadCount = async (req, res) => {
 // @access  Private
 const markAsRead = async (req, res) => {
   try {
-    const notification = await Notification.findById(req.params.id);
+    const notification = await Notification.findOne({ _id: req.params.id, user: req.user.id });
 
     if (!notification) {
       return res.status(404).json({ message: 'Notification not found' });
-    }
-
-    if (notification.user.toString() !== req.user.id) {
-      return res.status(401).json({ message: 'Not authorized' });
     }
 
     notification.read = true;
@@ -62,10 +57,7 @@ const markAsRead = async (req, res) => {
 // @access  Private
 const markAllAsRead = async (req, res) => {
   try {
-    await Notification.updateMany(
-      { user: req.user.id, read: false },
-      { $set: { read: true } }
-    );
+    await Notification.updateMany({ user: req.user.id, read: false }, { $set: { read: true } });
     res.status(200).json({ message: 'All notifications marked as read' });
   } catch (error) {
     console.error('Mark All As Read Error:', error);
@@ -78,14 +70,10 @@ const markAllAsRead = async (req, res) => {
 // @access  Private
 const deleteNotification = async (req, res) => {
   try {
-    const notification = await Notification.findById(req.params.id);
+    const notification = await Notification.findOne({ _id: req.params.id, user: req.user.id });
 
     if (!notification) {
       return res.status(404).json({ message: 'Notification not found' });
-    }
-
-    if (notification.user.toString() !== req.user.id) {
-      return res.status(401).json({ message: 'Not authorized' });
     }
 
     await notification.deleteOne();
@@ -96,28 +84,12 @@ const deleteNotification = async (req, res) => {
   }
 };
 
-// Helper to resolve user ID from req.user or fallback email
-const resolveUserId = async (req) => {
-  if (req.user?.id) {
-    return req.user.id;
-  }
-  const email = req.query?.email || req.body?.email;
-  if (email) {
-    const user = await WelcomeUser.findOne({ email });
-    if (user) return user._id;
-  }
-  return null;
-};
-
 // @desc    Get notification settings for the authenticated user
 // @route   GET /api/notifications/settings
 // @access  Private
 const getNotificationSettings = async (req, res) => {
   try {
-    const userId = await resolveUserId(req);
-    if (!userId) {
-      return res.status(401).json({ message: 'Not authorized' });
-    }
+    const userId = req.user.id;
 
     let settings = await NotificationSettings.findOne({ user: userId });
 
@@ -151,16 +123,9 @@ const getNotificationSettings = async (req, res) => {
 // @access  Private
 const updateNotificationSettings = async (req, res) => {
   try {
-    const userId = await resolveUserId(req);
-    if (!userId) {
-      return res.status(401).json({ message: 'Not authorized' });
-    }
+    const userId = req.user.id;
 
-    const {
-      dailySummary,
-      dailySummaryTime,
-      priceChangeAlerts,
-    } = req.body;
+    const { dailySummary, dailySummaryTime, priceChangeAlerts } = req.body;
 
     // Validate dailySummaryTime format if provided
     if (dailySummaryTime !== undefined && dailySummaryTime !== '') {
@@ -172,13 +137,14 @@ const updateNotificationSettings = async (req, res) => {
 
     const updateData = {};
     if (dailySummary !== undefined) updateData.dailySummary = Boolean(dailySummary);
-    if (dailySummaryTime !== undefined && dailySummaryTime !== '') updateData.dailySummaryTime = dailySummaryTime;
+    if (dailySummaryTime !== undefined && dailySummaryTime !== '')
+      updateData.dailySummaryTime = dailySummaryTime;
     if (priceChangeAlerts !== undefined) updateData.priceChangeAlerts = Boolean(priceChangeAlerts);
 
     const settings = await NotificationSettings.findOneAndUpdate(
       { user: userId },
       { $set: updateData },
-      { returnDocument: 'after', upsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, runValidators: true },
     );
 
     res.status(200).json({

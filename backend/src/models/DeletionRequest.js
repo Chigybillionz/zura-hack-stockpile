@@ -47,7 +47,7 @@ const deletionRequestSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 deletionRequestSchema.index({ user: 1, status: 1 });

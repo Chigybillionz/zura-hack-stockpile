@@ -1,11 +1,11 @@
 :root {
   --u: min(calc(100vw / 1440), calc(100vh / 960));
-  --ink: #0D0D0C;
+  --ink: #0d0d0c;
   --ink-56: rgba(13, 13, 12, 0.56);
   --ink-42: rgba(13, 13, 12, 0.42);
   --ink-09: rgba(13, 13, 12, 0.09);
-  --cream: #FBF6EF;
-  --font: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --cream: #fbf6ef;
+  --font: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .stockpile-hero-root {
@@ -58,7 +58,7 @@
   background:
     radial-gradient(circle at 86% 76%, rgb(246, 222, 104) 0%, transparent 65%),
     radial-gradient(circle at 32% 105%, rgb(246, 222, 104) 0%, transparent 70%),
-    linear-gradient(180deg, #F2ECDF 0%, #F4EBC6 100%);
+    linear-gradient(180deg, #f2ecdf 0%, #f4ebc6 100%);
 }
 
 /* Track: Peach and Apricot */
@@ -66,7 +66,7 @@
   background:
     radial-gradient(circle at 86% 76%, rgb(249, 150, 84) 0%, transparent 65%),
     radial-gradient(circle at 32% 105%, rgb(249, 150, 84) 0%, transparent 70%),
-    linear-gradient(180deg, #F8DCC7 0%, #F9CBA9 100%);
+    linear-gradient(180deg, #f8dcc7 0%, #f9cba9 100%);
 }
 
 /* Collect: Warm Sage Mint */
@@ -74,7 +74,7 @@
   background:
     radial-gradient(circle at 86% 76%, rgb(150, 206, 150) 0%, transparent 65%),
     radial-gradient(circle at 32% 105%, rgb(150, 206, 150) 0%, transparent 70%),
-    linear-gradient(180deg, #E9EBE0 0%, #DFE9D4 100%);
+    linear-gradient(180deg, #e9ebe0 0%, #dfe9d4 100%);
 }
 
 /* Stockpile: Rose Lilac */
@@ -82,7 +82,7 @@
   background:
     radial-gradient(circle at 86% 76%, rgb(222, 150, 200) 0%, transparent 65%),
     radial-gradient(circle at 32% 105%, rgb(222, 150, 200) 0%, transparent 70%),
-    linear-gradient(180deg, #F0E4E6 0%, #ECD6E2 100%);
+    linear-gradient(180deg, #f0e4e6 0%, #ecd6e2 100%);
 }
 
 /* SVG Grain Texture Overlay */
@@ -286,7 +286,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--tint, #E9C22E);
+  background: var(--tint, #e9c22e);
   mix-blend-mode: color;
   mask-size: contain;
   mask-position: center;
@@ -361,7 +361,10 @@
 }
 
 .stockpile-hero-root #btn-start-voice {
-  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
 }
 
 .stockpile-hero-root .hero-caption {

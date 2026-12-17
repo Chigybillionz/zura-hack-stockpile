@@ -5,6 +5,7 @@ const Debtor = require('../models/Debtor');
 const NotificationSettings = require('../models/NotificationSettings');
 const Notification = require('../models/Notification');
 const DataExport = require('../models/DataExport');
+const { formatDate } = require('../utils/format');
 
 /**
  * Format bytes into human-readable string (e.g. 4.2 KB, 1.8 MB)
@@ -31,14 +32,8 @@ function escapeCsv(val) {
 /**
  * Collect all data belonging to the authenticated user from the database
  */
-async function collectUserData(userId, email) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId).lean();
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() }).lean();
-  }
+async function collectUserData(userId) {
+  const user = await WelcomeUser.findById(userId).lean();
 
   if (!user) {
     throw new Error('User account not found');
@@ -166,7 +161,9 @@ function buildCsvExport(data) {
   lines.push(`Business Type,${escapeCsv(data.user.businessType)}`);
   lines.push(`Market Category,${escapeCsv(data.user.category)}`);
   lines.push(`Selected Language,${escapeCsv(data.user.language)}`);
-  lines.push(`Member Since,${escapeCsv(data.user.createdAt ? new Date(data.user.createdAt).toLocaleDateString() : 'N/A')}`);
+  lines.push(
+    `Member Since,${escapeCsv(data.user.createdAt ? formatDate(data.user.createdAt) : 'N/A')}`,
+  );
   lines.push('');
 
   // 2. Transactions & Trade History
@@ -177,9 +174,9 @@ function buildCsvExport(data) {
   } else {
     data.transactions.forEach((t) => {
       lines.push(
-        `${escapeCsv(t.date ? new Date(t.date).toLocaleDateString() : '')},${escapeCsv(t.type)},${escapeCsv(
-          t.category
-        )},${t.amount || 0},${escapeCsv(t.description)}`
+        `${escapeCsv(t.date ? formatDate(t.date) : '')},${escapeCsv(t.type)},${escapeCsv(
+          t.category,
+        )},${t.amount || 0},${escapeCsv(t.description)}`,
       );
     });
   }
@@ -195,8 +192,8 @@ function buildCsvExport(data) {
       const entriesCount = Array.isArray(d.transactions) ? d.transactions.length : 0;
       lines.push(
         `${escapeCsv(d.customerName)},${escapeCsv(d.phoneNumber || 'N/A')},${d.totalOwed || 0},${escapeCsv(
-          d.dueDate ? new Date(d.dueDate).toLocaleDateString() : 'N/A'
-        )},${escapeCsv(d.status)},${entriesCount}`
+          d.dueDate ? formatDate(d.dueDate) : 'N/A',
+        )},${escapeCsv(d.status)},${entriesCount}`,
       );
     });
   }
@@ -207,8 +204,8 @@ function buildCsvExport(data) {
   lines.push('Daily Summary,Summary Time,Price Change Alerts');
   lines.push(
     `${data.notificationSettings.dailySummary ? 'Enabled' : 'Disabled'},${escapeCsv(
-      data.notificationSettings.dailySummaryTime || '18:00'
-    )},${data.notificationSettings.priceChangeAlerts ? 'Enabled' : 'Disabled'}`
+      data.notificationSettings.dailySummaryTime || '18:00',
+    )},${data.notificationSettings.priceChangeAlerts ? 'Enabled' : 'Disabled'}`,
   );
   lines.push('');
 
@@ -220,9 +217,9 @@ function buildCsvExport(data) {
   } else {
     data.notifications.forEach((n) => {
       lines.push(
-        `${escapeCsv(n.createdAt ? new Date(n.createdAt).toLocaleDateString() : '')},${escapeCsv(n.type)},${escapeCsv(
-          n.title
-        )},${escapeCsv(n.message)}`
+        `${escapeCsv(n.createdAt ? formatDate(n.createdAt) : '')},${escapeCsv(n.type)},${escapeCsv(
+          n.title,
+        )},${escapeCsv(n.message)}`,
       );
     });
   }
@@ -233,14 +230,8 @@ function buildCsvExport(data) {
 /**
  * Request a new data export
  */
-async function requestExport(userId, email, format = 'CSV', pin = null) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function requestExport(userId, format = 'CSV', pin = null) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User not found');
@@ -266,13 +257,26 @@ async function requestExport(userId, email, format = 'CSV', pin = null) {
   }
 
   // Collect user's real data
-  const data = await collectUserData(user._id, user.email);
+  const data = await collectUserData(user._id);
 
   const normalizedFormat = String(format).toUpperCase() === 'JSON' ? 'JSON' : 'CSV';
   let exportContent = '';
 
   const today = new Date();
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const month = monthNames[today.getMonth()];
   const year = today.getFullYear();
   const day = String(today.getDate()).padStart(2, '0');
@@ -306,7 +310,7 @@ async function requestExport(userId, email, format = 'CSV', pin = null) {
       id: newExport._id,
       name: newExport.fileName,
       type: newExport.format,
-      date: new Date(newExport.createdAt).toLocaleDateString('en-US', {
+      date: formatDate(newExport.createdAt, 'en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -325,14 +329,8 @@ async function requestExport(userId, email, format = 'CSV', pin = null) {
 /**
  * Get export history for authenticated user
  */
-async function getUserExports(userId, email) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function getUserExports(userId) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     return [];
@@ -347,7 +345,7 @@ async function getUserExports(userId, email) {
     id: rec._id,
     name: rec.fileName,
     type: rec.format,
-    date: new Date(rec.createdAt).toLocaleDateString('en-US', {
+    date: formatDate(rec.createdAt, 'en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -362,14 +360,8 @@ async function getUserExports(userId, email) {
 /**
  * Retrieve a specific export file for download (strict user data isolation)
  */
-async function getExportForDownload(userId, email, exportId) {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+async function getExportForDownload(userId, exportId) {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User not found');

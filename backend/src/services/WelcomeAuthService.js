@@ -1,19 +1,40 @@
 const WelcomeUser = require('../models/WelcomeUser');
 const DeletionRequest = require('../models/DeletionRequest');
 const Transaction = require('../models/Transaction');
+const Debtor = require('../models/Debtor');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const otpGenerator = require('otp-generator');
 const EmailService = require('./EmailService');
 
 // Helper to generate JWT
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'fallback_secret_key', {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be configured before issuing tokens');
+  }
+
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: '30d',
   });
 };
 
-const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+const generateRecoveryToken = (userId, purpose) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be configured before issuing recovery tokens');
+  }
+
+  return jwt.sign(
+    { id: String(userId), purpose, nonce: crypto.randomUUID() },
+    process.env.JWT_SECRET,
+    { expiresIn: '5m' },
+  );
+};
+
+const normalizeEmail = (email) =>
+  String(email || '')
+    .trim()
+    .toLowerCase();
 
 // Languages the app and the AI coach support.
 const ALLOWED_LANGUAGES = ['English', 'Pidgin', 'Efik', 'Yoruba', 'Igbo', 'Hausa'];
@@ -30,7 +51,7 @@ const signup = async (businessName, email, password, language) => {
     password,
     // Save the language the person picked on the signup screen, if it is valid.
     // Without one, the model default (English) applies.
-    ...(ALLOWED_LANGUAGES.includes(language) ? { language } : {})
+    ...(ALLOWED_LANGUAGES.includes(language) ? { language } : {}),
   });
 
   const token = generateToken(user._id);
@@ -61,7 +82,7 @@ const login = async (email, password) => {
     const error = new Error(
       canRestore
         ? 'Your account is pending deletion. You can restore your account within the grace period.'
-        : 'This account has been deactivated and is scheduled for permanent erasure.'
+        : 'This account has been deactivated and is scheduled for permanent erasure.',
     );
     error.status = 403;
     error.pendingDeletion = true;
@@ -77,8 +98,8 @@ const login = async (email, password) => {
 /**
  * Sets the trade PIN for a verified user
  */
-const setTradePin = async (email, pin) => {
-  const user = await WelcomeUser.findOne({ email: normalizeEmail(email) });
+const setTradePin = async (userId, pin) => {
+  const user = await WelcomeUser.findById(userId);
   if (!user) return null;
 
   // Allow overwriting an existing PIN since verification happens client-side for change PIN.
@@ -91,8 +112,8 @@ const setTradePin = async (email, pin) => {
 /**
  * Updates the user's profile details
  */
-const updateProfile = async (email, profileData) => {
-  const user = await WelcomeUser.findOne({ email });
+const updateProfile = async (userId, profileData) => {
+  const user = await WelcomeUser.findById(userId);
   if (!user) {
     throw new Error('User not found');
   }
@@ -120,11 +141,11 @@ const updateProfile = async (email, profileData) => {
 /**
  * Updates the user's preferred application language
  */
-const updateLanguage = async (email, language) => {
+const updateLanguage = async (userId, language) => {
   if (!ALLOWED_LANGUAGES.includes(language)) {
     throw new Error(`Invalid language. Allowed: ${ALLOWED_LANGUAGES.join(', ')}`);
   }
-  const user = await WelcomeUser.findOne({ email });
+  const user = await WelcomeUser.findById(userId);
   if (!user) {
     throw new Error('User not found');
   }
@@ -136,7 +157,7 @@ const updateLanguage = async (email, language) => {
 /**
  * Updates the user's market category
  */
-const updateCategory = async (email, category) => {
+const updateCategory = async (userId, category) => {
   if (typeof category !== 'string' || category.trim().length === 0) {
     throw new Error('Category must be a non-empty string');
   }
@@ -144,7 +165,7 @@ const updateCategory = async (email, category) => {
     throw new Error('Category must be under 50 characters');
   }
 
-  const user = await WelcomeUser.findOne({ email });
+  const user = await WelcomeUser.findById(userId);
   if (!user) {
     throw new Error('User not found');
   }
@@ -157,8 +178,8 @@ const updateCategory = async (email, category) => {
 /**
  * Updates the user's email with rate limiting (max 3 changes per week)
  */
-const updateEmail = async (email, newEmail) => {
-  const user = await WelcomeUser.findOne({ email });
+const updateEmail = async (userId, newEmail) => {
+  const user = await WelcomeUser.findById(userId);
   if (!user) {
     throw new Error('User not found');
   }
@@ -176,7 +197,9 @@ const updateEmail = async (email, newEmail) => {
   // Enforce rate limit: max 3 changes per week
   if (user.emailChangeCount >= 3) {
     const daysUntilReset = Math.ceil((user.emailChangeResetDate - now) / (24 * 60 * 60 * 1000));
-    throw new Error(`Email can only be changed 3 times per week. Please wait ${daysUntilReset} more day(s).`);
+    throw new Error(
+      `Email can only be changed 3 times per week. Please wait ${daysUntilReset} more day(s).`,
+    );
   }
 
   // Check if new email is already taken
@@ -185,24 +208,29 @@ const updateEmail = async (email, newEmail) => {
     throw new Error('This email is already registered');
   }
 
-  // Update email and increment counter
+  // Keep existing debtor records attached to the same account after an email change.
+  const previousEmail = user.email;
   user.email = newEmail.toLowerCase().trim();
   user.emailChangeCount += 1;
-  
+
   // Set reset date to 7 days from now if this is the 3rd change
   if (user.emailChangeCount >= 3) {
     user.emailChangeResetDate = new Date(now.getTime() + oneWeekMs);
   }
 
   await user.save();
+  await Debtor.updateMany(
+    { merchantEmail: previousEmail },
+    { $set: { merchantEmail: user.email } },
+  );
   return user;
 };
 
 /**
  * Verifies a trade PIN against the stored hash
  */
-const verifyTradePin = async (email, pin) => {
-  const user = await WelcomeUser.findOne({ email: normalizeEmail(email) });
+const verifyTradePin = async (userId, pin) => {
+  const user = await WelcomeUser.findById(userId);
   if (!user || !user.tradePin) return false;
 
   const isMatch = await bcrypt.compare(pin, user.tradePin);
@@ -212,8 +240,8 @@ const verifyTradePin = async (email, pin) => {
 /**
  * Checks if a user has a trade PIN set
  */
-const hasTradePin = async (email) => {
-  const user = await WelcomeUser.findOne({ email: normalizeEmail(email) });
+const hasTradePin = async (userId) => {
+  const user = await WelcomeUser.findById(userId);
   if (!user) return false;
   return !!user.tradePin;
 };
@@ -222,7 +250,9 @@ const hasTradePin = async (email) => {
  * Generates a 4-digit reset code and sends it via email
  */
 const generateResetPinCode = async (email) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
     throw new Error('User not found');
@@ -237,7 +267,7 @@ const generateResetPinCode = async (email) => {
   });
 
   // Save to user model with a 10-minute expiration
-  user.resetPinCode = code;
+  user.resetPinCode = `pin-reset:${code}`;
   user.resetPinExpires = new Date(Date.now() + 10 * 60 * 1000);
   await user.save();
 
@@ -250,15 +280,17 @@ const generateResetPinCode = async (email) => {
 /**
  * Verifies if the reset code is valid and not expired
  */
-const verifyResetPinCode = async (email, code) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+const verifyResetPinCode = async (email, code, purpose = 'pin-reset') => {
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const normalizedCode = String(code || '').trim();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
     throw new Error('User not found');
   }
 
-  if (!user.resetPinCode || user.resetPinCode !== normalizedCode) {
+  if (!user.resetPinCode || user.resetPinCode !== `${purpose}:${normalizedCode}`) {
     throw new Error('Invalid reset code');
   }
 
@@ -266,18 +298,21 @@ const verifyResetPinCode = async (email, code) => {
     throw new Error('Reset code has expired');
   }
 
-  return true;
+  return user;
 };
 
 /**
  * Overwrites the trade PIN using a verified reset code
  */
-const resetTradePin = async (email, code, newPin) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
-  // First verify the code is still valid
-  await verifyResetPinCode(normalizedEmail, code);
-
-  const user = await WelcomeUser.findOne({ email: normalizedEmail });
+const resetTradePin = async (userId, newPin) => {
+  const user = await WelcomeUser.findById(userId);
+  if (
+    !user?.resetPinCode?.startsWith('pin-reset:') ||
+    !user.resetPinExpires ||
+    Date.now() > new Date(user.resetPinExpires).getTime()
+  ) {
+    throw new Error('Recovery token is invalid or expired');
+  }
 
   user.tradePin = newPin;
   // Clear the reset fields
@@ -291,11 +326,15 @@ const resetTradePin = async (email, code, newPin) => {
 /**
  * Overwrites the account password using a verified reset code
  */
-const resetPassword = async (email, code, newPassword) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
-  await verifyResetPinCode(normalizedEmail, code);
-
-  const user = await WelcomeUser.findOne({ email: normalizedEmail });
+const resetPassword = async (userId, newPassword) => {
+  const user = await WelcomeUser.findById(userId);
+  if (
+    !user?.resetPinCode?.startsWith('password-reset:') ||
+    !user.resetPinExpires ||
+    Date.now() > new Date(user.resetPinExpires).getTime()
+  ) {
+    throw new Error('Recovery token is invalid or expired');
+  }
   user.password = newPassword;
   user.resetPinCode = undefined;
   user.resetPinExpires = undefined;
@@ -308,7 +347,9 @@ const resetPassword = async (email, code, newPassword) => {
  * Generates a 4-digit reset code for password reset and sends it via email
  */
 const generateResetPasswordCode = async (email) => {
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = String(email || '')
+    .trim()
+    .toLowerCase();
   const user = await WelcomeUser.findOne({ email: normalizedEmail });
   if (!user) {
     throw new Error('User not found');
@@ -321,7 +362,7 @@ const generateResetPasswordCode = async (email) => {
     digits: true,
   });
 
-  user.resetPinCode = code;
+  user.resetPinCode = `password-reset:${code}`;
   user.resetPinExpires = new Date(Date.now() + 10 * 60 * 1000);
   await user.save();
 
@@ -333,20 +374,14 @@ const generateResetPasswordCode = async (email) => {
 /**
  * Request account deletion with confirmation requirement
  */
-const requestAccountDeletion = async (userId, email, confirmationText) => {
+const requestAccountDeletion = async (userId, confirmationText) => {
   if (!confirmationText || String(confirmationText).trim().toUpperCase() !== 'DELETE') {
     const error = new Error('You must type "DELETE" exactly to confirm account deletion.');
     error.status = 400;
     throw error;
   }
 
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User account not found');
@@ -378,7 +413,7 @@ const requestAccountDeletion = async (userId, email, confirmationText) => {
       cancellationStatus: false,
       cancelledAt: null,
     },
-    { upsert: true, new: true }
+    { upsert: true, new: true },
   );
 
   return {
@@ -397,14 +432,8 @@ const requestAccountDeletion = async (userId, email, confirmationText) => {
 /**
  * Cancel a pending account deletion within the 3-day grace period
  */
-const cancelAccountDeletion = async (userId, email) => {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+const cancelAccountDeletion = async (userId) => {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     const error = new Error('User account not found');
@@ -412,7 +441,10 @@ const cancelAccountDeletion = async (userId, email) => {
     throw error;
   }
 
-  const deletionRequest = await DeletionRequest.findOne({ user: user._id, status: 'PENDING_DELETION' });
+  const deletionRequest = await DeletionRequest.findOne({
+    user: user._id,
+    status: 'PENDING_DELETION',
+  });
   if (!deletionRequest) {
     const error = new Error('No active deletion request found for this account.');
     error.status = 404;
@@ -421,7 +453,9 @@ const cancelAccountDeletion = async (userId, email) => {
 
   const now = new Date();
   if (now > new Date(deletionRequest.gracePeriodEndDate)) {
-    const error = new Error('The 3-day grace period has expired. This deletion request can no longer be cancelled.');
+    const error = new Error(
+      'The 3-day grace period has expired. This deletion request can no longer be cancelled.',
+    );
     error.status = 400;
     throw error;
   }
@@ -440,21 +474,16 @@ const cancelAccountDeletion = async (userId, email) => {
 
   return {
     success: true,
-    message: 'Deletion request cancelled successfully. Your account and data have been fully restored.',
+    message:
+      'Deletion request cancelled successfully. Your account and data have been fully restored.',
   };
 };
 
 /**
  * Get current deletion status for account
  */
-const getDeletionStatus = async (userId, email) => {
-  let user = null;
-  if (userId) {
-    user = await WelcomeUser.findById(userId);
-  }
-  if (!user && email) {
-    user = await WelcomeUser.findOne({ email: String(email).trim().toLowerCase() });
-  }
+const getDeletionStatus = async (userId) => {
+  const user = await WelcomeUser.findById(userId);
 
   if (!user) {
     return { status: 'ACTIVE', hasRequest: false };
@@ -538,6 +567,7 @@ const getProfileMetrics = async (userId) => {
 module.exports = {
   signup,
   login,
+  generateRecoveryToken,
   setTradePin,
   verifyTradePin,
   hasTradePin,

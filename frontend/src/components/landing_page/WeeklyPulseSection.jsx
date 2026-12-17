@@ -8,8 +8,8 @@
  */
 
 import { BarChart2, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
-import useInView from './useInView';
-import { AnimatedCounter } from './motionPrimitives';
+import useInView from '../../hooks/useInView';
+import { AnimatedCounter } from './MotionPrimitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -17,7 +17,9 @@ const MP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const staged = (visible, delay) => ({
   opacity: visible ? 1 : 0,
   transform: visible ? 'none' : 'translateY(18px)',
-  transition: visible ? `opacity 600ms ${MP_EASE} ${delay}ms, transform 600ms ${MP_EASE} ${delay}ms` : 'none',
+  transition: visible
+    ? `opacity 600ms ${MP_EASE} ${delay}ms, transform 600ms ${MP_EASE} ${delay}ms`
+    : 'none',
 });
 
 export default function WeeklyPulseSection() {
@@ -25,13 +27,62 @@ export default function WeeklyPulseSection() {
   const { t } = useLanguage();
 
   const weeklyData = [
-    { day: 'Monday', revenue: 127800, expenses: 84500, profit: 43300, topProduct: 'Garri', transactions: 18 },
-    { day: 'Tuesday', revenue: 156200, expenses: 92400, profit: 63800, topProduct: 'Rice', transactions: 23 },
-    { day: 'Wednesday', revenue: 142500, expenses: 78900, profit: 63600, topProduct: 'Indomie', transactions: 21 },
-    { day: 'Thursday', revenue: 189300, expenses: 112000, profit: 77300, topProduct: 'Garri', transactions: 28 },
-    { day: 'Friday', revenue: 234500, expenses: 98700, profit: 135800, topProduct: 'Rice', transactions: 35 },
-    { day: 'Saturday', revenue: 287600, expenses: 124500, profit: 163100, topProduct: 'Vegetables', transactions: 42 },
-    { day: 'Sunday', revenue: 198200, expenses: 87600, profit: 110600, topProduct: 'Fish', transactions: 29 },
+    {
+      day: 'Monday',
+      revenue: 127800,
+      expenses: 84500,
+      profit: 43300,
+      topProduct: 'Garri',
+      transactions: 18,
+    },
+    {
+      day: 'Tuesday',
+      revenue: 156200,
+      expenses: 92400,
+      profit: 63800,
+      topProduct: 'Rice',
+      transactions: 23,
+    },
+    {
+      day: 'Wednesday',
+      revenue: 142500,
+      expenses: 78900,
+      profit: 63600,
+      topProduct: 'Indomie',
+      transactions: 21,
+    },
+    {
+      day: 'Thursday',
+      revenue: 189300,
+      expenses: 112000,
+      profit: 77300,
+      topProduct: 'Garri',
+      transactions: 28,
+    },
+    {
+      day: 'Friday',
+      revenue: 234500,
+      expenses: 98700,
+      profit: 135800,
+      topProduct: 'Rice',
+      transactions: 35,
+    },
+    {
+      day: 'Saturday',
+      revenue: 287600,
+      expenses: 124500,
+      profit: 163100,
+      topProduct: 'Vegetables',
+      transactions: 42,
+    },
+    {
+      day: 'Sunday',
+      revenue: 198200,
+      expenses: 87600,
+      profit: 110600,
+      topProduct: 'Fish',
+      transactions: 29,
+    },
   ];
 
   const totalRevenue = weeklyData.reduce((sum, d) => sum + d.revenue, 0);
@@ -75,7 +126,8 @@ export default function WeeklyPulseSection() {
             data-reveal-delay="160"
             className="text-base font-medium text-gray-600 md:text-lg"
           >
-            {t('landing_weekly_subtitle') || 'Understand your business rhythm. See which days are your goldmine, what sells best, and where your money goes.'}
+            {t('landing_weekly_subtitle') ||
+              'Understand your business rhythm. See which days are your goldmine, what sells best, and where your money goes.'}
           </p>
         </div>
 
@@ -92,9 +144,7 @@ export default function WeeklyPulseSection() {
             <p className="text-2xl font-extrabold text-gray-900 md:text-3xl">
               <AnimatedCounter value={totalRevenue} prefix="₦" />
             </p>
-            <p className="mt-1 text-xs font-semibold text-green-600">
-              +12.4% vs last week
-            </p>
+            <p className="mt-1 text-xs font-semibold text-green-600">+12.4% vs last week</p>
           </div>
 
           <div
@@ -108,9 +158,7 @@ export default function WeeklyPulseSection() {
             <p className="text-2xl font-extrabold text-gray-900 md:text-3xl">
               <AnimatedCounter value={totalExpenses} prefix="₦" />
             </p>
-            <p className="mt-1 text-xs font-semibold text-red-500">
-              +3.2% vs last week
-            </p>
+            <p className="mt-1 text-xs font-semibold text-red-500">+3.2% vs last week</p>
           </div>
 
           <div
@@ -124,9 +172,7 @@ export default function WeeklyPulseSection() {
             <p className="text-2xl font-extrabold text-gray-900 md:text-3xl">
               <AnimatedCounter value={totalProfit} prefix="₦" />
             </p>
-            <p className="mt-1 text-xs font-semibold text-green-600">
-              +18.7% vs last week
-            </p>
+            <p className="mt-1 text-xs font-semibold text-green-600">+18.7% vs last week</p>
           </div>
 
           <div
@@ -140,9 +186,7 @@ export default function WeeklyPulseSection() {
             <p className="text-2xl font-extrabold text-gray-900 md:text-3xl">
               <AnimatedCounter value={totalTransactions} />
             </p>
-            <p className="mt-1 text-xs font-semibold text-gray-500">
-              42 credit, 85 cash
-            </p>
+            <p className="mt-1 text-xs font-semibold text-gray-500">42 credit, 85 cash</p>
           </div>
         </div>
 
@@ -261,9 +305,7 @@ export default function WeeklyPulseSection() {
                 </span>{' '}
                 profit
                 <br />
-                <span className="text-xs text-gray-500">
-                  Consider Monday promotions
-                </span>
+                <span className="text-xs text-gray-500">Consider Monday promotions</span>
               </p>
             </div>
           </div>
