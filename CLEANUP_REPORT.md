@@ -47,6 +47,7 @@ Branch: `cleanup/production-readiness`
 - Removed unused frontend React type packages, Autoprefixer, standalone Tailwind/PostCSS packages, and the unreferenced legacy Tailwind v3 config; the active Tailwind v4 plugin remains in use.
 - Lazy-loaded route screens from `routes.jsx`. The initial JavaScript chunk decreased from about 756 kB to 289.38 kB (199.73 kB to 93.11 kB gzipped), and the Vite large-chunk warning is gone.
 - Fixed the desktop Home inflow and outflow cards to display the same ledger totals as the closing banner. They had been fed current-day values, so previously recorded transactions appeared as zero in the top cards.
+- Added a Vite dev-server transform for the shared CommonJS financial engine so browser modules receive its default export during local development, matching the production build interop.
 
 ## Deliberately skipped
 
@@ -82,3 +83,4 @@ Branch: `cleanup/production-readiness`
 - After `8fbded8`, format check, lint, build, and both test suites passed. The initial JavaScript chunk is 289.38 kB (93.11 kB gzipped); route screens are separate chunks.
 - After `07bc84f`, format check, lint, build, and both test suites passed. All four market-category WebP assets are below 200 kB.
 - After the Home card fix, frontend lint, build, and tests pass; root formatting check and database-free backend tests pass.
+- Verified Vite serves the shared financial engine as an ES module in development. Formatting, frontend lint/build/tests, and all 26 database-free backend tests pass after the dev-server fix.
