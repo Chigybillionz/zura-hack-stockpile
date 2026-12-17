@@ -151,8 +151,6 @@ export default function Homepage({
             moneyIn={moneyIn}
             moneyOut={moneyOut}
             netProfit={netProfit}
-            salesRevenue={salesRevenue}
-            operatingExpenses={operatingExpenses}
             businessName={businessName}
             email={email}
             onOpenPayment={() => setShowPaymentModal(true)}

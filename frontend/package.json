@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test src/components/pulse/tradePinFlow.test.js src/i18n/translations.test.js src/config.test.js",
+    "test": "node --test src/components/pulse/tradePinFlow.test.js src/i18n/translations.test.js src/config.test.js src/services/financialEngine.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
