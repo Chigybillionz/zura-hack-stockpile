@@ -48,6 +48,7 @@ Branch: `cleanup/production-readiness`
 - Lazy-loaded route screens from `routes.jsx`. The initial JavaScript chunk decreased from about 756 kB to 289.38 kB (199.73 kB to 93.11 kB gzipped), and the Vite large-chunk warning is gone.
 - Fixed the desktop Home inflow and outflow cards to display the same ledger totals as the closing banner. They had been fed current-day values, so previously recorded transactions appeared as zero in the top cards.
 - Added a Vite dev-server transform for the shared CommonJS financial engine so browser modules receive its default export during local development, matching the production build interop.
+- Added the `SparkleIcon` component to version control because the tracked `VoiceCoach.jsx` imports it; it existed only in an untracked local folder and caused clean Vercel clones to fail during module resolution.
 
 ## Deliberately skipped
 
@@ -84,3 +85,4 @@ Branch: `cleanup/production-readiness`
 - After `07bc84f`, format check, lint, build, and both test suites passed. All four market-category WebP assets are below 200 kB.
 - After the Home card fix, frontend lint, build, and tests pass; root formatting check and database-free backend tests pass.
 - Verified Vite serves the shared financial engine as an ES module in development. Formatting, frontend lint/build/tests, and all 26 database-free backend tests pass after the dev-server fix.
+- Vercel reported an unresolved `SparkleIcon` import in a clean checkout. Added that single required component; clean builds and CI checks are being re-run for this correction.
